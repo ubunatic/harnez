@@ -62,4 +62,5 @@ Archived (resolved/closed) issues are in `issues/archive/`.
 | 1310 | [1310-collector-web-server-interactive-usage-dashboards-per-session-and-time-range.md](1310-collector-web-server-interactive-usage-dashboards-per-session-and-time-range.md) | Collector web server: interactive usage dashboards per session and time range | In Progress — lean sprint M1 (data API), harnez pm host |
 | 1311 | [1311-taia-session-data-as-an-optional-usage-source-plugin.md](1311-taia-session-data-as-an-optional-usage-source-plugin.md) | Taia session data as an optional usage source plugin | Open |
 | 1312 | [1312-agent-start-dry-run-refuses-to-run-without-a-prompt.md](1312-agent-start-dry-run-refuses-to-run-without-a-prompt.md) | agent start --dry-run refuses to run without a prompt | Open |
+| 1313 | [1313-harnez-agent-send-and-list-reach-taia-serve-sessions-through-taia-broker.md](1313-harnez-agent-send-and-list-reach-taia-serve-sessions-through-taia-broker.md) | harnez agent send and list reach taia serve sessions through taia broker | Open |
 <!-- harnez:end issues-active-index -->
