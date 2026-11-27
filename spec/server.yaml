@@ -61,4 +61,7 @@ runner_channel:
     - completed
     - failed
     - stopped
+usage_api:
+  refresh_interval: 30s
+  lookback: 720h
 

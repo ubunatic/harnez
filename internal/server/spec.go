@@ -40,6 +40,13 @@ type Config struct {
 	DefaultLogLines           int
 	RemoteUpgrade             RemoteUpgradeConfig
 	RunnerChannel             RunnerChannelConfig
+	UsageAPI                  UsageAPIConfig
+}
+
+// UsageAPIConfig controls the collector's read-only usage API cache.
+type UsageAPIConfig struct {
+	RefreshInterval time.Duration
+	Lookback        time.Duration
 }
 
 // RunnerChannelConfig controls the inherited launch-bound runner broker FD.
@@ -97,6 +104,10 @@ type specConfig struct {
 		TransferTimeout string `yaml:"transfer_timeout"`
 	} `yaml:"remote_upgrade"`
 	RunnerChannel rawRunnerChannel `yaml:"runner_channel"`
+	UsageAPI      struct {
+		RefreshInterval string `yaml:"refresh_interval"`
+		Lookback        string `yaml:"lookback"`
+	} `yaml:"usage_api"`
 }
 
 type rawRunnerChannel struct {
@@ -170,6 +181,20 @@ func LoadConfig() (Config, error) {
 	}
 	if err := loadRunnerChannel(&cfg, raw.RunnerChannel); err != nil {
 		return Config{}, err
+	}
+	for _, item := range []struct {
+		name   string
+		value  string
+		target *time.Duration
+	}{
+		{"refresh_interval", raw.UsageAPI.RefreshInterval, &cfg.UsageAPI.RefreshInterval},
+		{"lookback", raw.UsageAPI.Lookback, &cfg.UsageAPI.Lookback},
+	} {
+		d, err := time.ParseDuration(item.value)
+		if err != nil || d <= 0 {
+			return Config{}, fmt.Errorf("spec/server.yaml: usage_api.%s must be a positive duration", item.name)
+		}
+		*item.target = d
 	}
 	if !strings.HasSuffix(cfg.SystemdUnitName, ".service") || filepath.Base(cfg.SystemdUnitName) != cfg.SystemdUnitName {
 		return Config{}, fmt.Errorf("spec/server.yaml: systemd_unit_name must be a service filename")

@@ -48,6 +48,14 @@ the spec list, so list `~/.claude` first when keeping it (an empty list falls
 back to the spec default). Readers expand leading `~` and dedupe sessions by
 session ID in list order (first directory wins).
 
+### Usage API cache
+
+`spec/server.yaml` defines `usage_api.refresh_interval` (`30s`) and
+`usage_api.lookback` (`720h`), validated by `spec/schemas/server.schema.json`
+and loaded by `internal/server/spec.go`. The collector caches scanned Claude
+transcripts in memory for `refresh_interval` and scans with
+`since = now - lookback`.
+
 ### Project-local Harnez configuration
 Harnez repositories may also contain `.harnez/repo.yaml`, validated by
 `spec/schemas/repo.schema.json`. This is runtime project configuration, not an
