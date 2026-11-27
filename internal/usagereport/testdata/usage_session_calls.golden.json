@@ -1,0 +1,44 @@
+{
+  "id": "11111111-aaaa-bbbb-cccc-000000000001",
+  "name": "alpha-run",
+  "project": "alpha",
+  "source": "~/.claude",
+  "provider": "claude",
+  "api_cost_micros_usd": 8938,
+  "unpriced_calls": 0,
+  "calls": [
+    {
+      "t": "2026-11-27T10:01:00Z",
+      "message_id": "m1",
+      "model": "claude-haiku-5-5",
+      "input_tokens": 1000,
+      "output_tokens": 200,
+      "cache_read_tokens": 5000,
+      "cache_write_5m_tokens": 500,
+      "cache_write_1h_tokens": 0,
+      "prompt_size": 6500,
+      "context": 6500,
+      "cost_micros": 313,
+      "cumulative_cost_micros": 313
+    },
+    {
+      "t": "2026-11-27T10:03:00Z",
+      "message_id": "m2",
+      "model": "claude-haiku-5-5",
+      "input_tokens": 2000,
+      "output_tokens": 400,
+      "cache_read_tokens": 120000,
+      "cache_write_5m_tokens": 1000,
+      "cache_write_1h_tokens": 0,
+      "prompt_size": 123000,
+      "context": 123000,
+      "cost_micros": 8625,
+      "cumulative_cost_micros": 8938
+    }
+  ],
+  "compactions": [
+    {
+      "t": "2026-11-27T10:02:00Z"
+    }
+  ]
+}
