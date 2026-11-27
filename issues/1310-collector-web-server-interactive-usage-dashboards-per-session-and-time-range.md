@@ -50,6 +50,14 @@ permanently, so it can serve the board.
   - Never served: full session logs, meaning prompt and response text, tool inputs and outputs,
     `compact_summary` and `custom_instructions`. A test asserts the API payloads have no such fields.
   - The API stays read-only: no write or shutdown routes on the TCP listener.
+- 2026-11-27, owner (sprint models): lean sprint. hydrogen:low does simple work (Searcher,
+  mechanical steps) and hydrogen:med does the rest (developer). The host (harnez pm) does the
+  code review itself. After each milestone that changes board data, haiku:med runs a second,
+  read-only "data check": do the API and board show the correct numbers (compared with
+  `harnez usage report` and hand sums)? Its findings become pre-work. Claude quota: pause
+  haiku:med at 97% of the weekly limit.
+- 2026-11-27, host: commit to main and fast-forward push to origin and github (owner rule,
+  `git.protected_main: false`); no sprint branch or PR.
 
 ## 3. Implementation & Verification Plan
 
