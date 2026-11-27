@@ -56,6 +56,15 @@ permanently, so it can serve the board.
   read-only "data check": do the API and board show the correct numbers (compared with
   `harnez usage report` and hand sums)? Its findings become pre-work. Claude quota: pause
   haiku:med at 97% of the weekly limit.
+- 2026-11-27, host (M1 plan review, low risk, reversible):
+  - The spec keys are grouped as `usage_api: {refresh_interval, lookback}` in `spec/server.yaml`,
+    so that M2's listen keys can sit beside them.
+  - The cache scans with `since = now - lookback`, default `720h`.
+  - Costs are integer micros USD, and `null` when unpriced.
+  - `context` and `prompt_size` both mean input + cache read + cache write, and the docs say so.
+  - The name comes from `customTitle`, then `slug`, then the first 8 characters of the id.
+  - The project comes from `cwd`'s base name, then the encoded project dir.
+  - Summary-type lines and message content are never parsed.
 - 2026-11-27, host: commit to main and fast-forward push to origin and github (owner rule,
   `git.protected_main: false`); no sprint branch or PR.
 
