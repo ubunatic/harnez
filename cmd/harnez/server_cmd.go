@@ -19,6 +19,7 @@ import (
 	"ubunatic.com/harnez/internal/server"
 	"ubunatic.com/harnez/internal/telemetry"
 	"ubunatic.com/harnez/internal/usage"
+	"ubunatic.com/harnez/internal/usagereport"
 )
 
 type usageCollectorService struct {
@@ -30,6 +31,7 @@ type usageCollectorService struct {
 	updateServer    usage.PassiveUpdateServer
 	tracker         *usage.ClientTracker
 	heartbeatServer usage.HeartbeatServer
+	usageAPI        *server.UsageAPIHandler
 }
 
 var serverBuildIdentity = server.CaptureBuildIdentity()
@@ -41,6 +43,9 @@ func (s *usageCollectorService) Run(ctx context.Context) error {
 func (s *usageCollectorService) RegisterRoutes(mux *http.ServeMux) {
 	s.updateServer.RegisterRoutes(mux)
 	s.heartbeatServer.RegisterRoutes(mux)
+	if s.usageAPI != nil {
+		s.usageAPI.RegisterRoutes(mux)
+	}
 }
 
 func (s *usageCollectorService) Ready() bool { return s.ready.Load() }
@@ -567,6 +572,9 @@ func runHarnezServer(ctx context.Context, interval time.Duration, offline bool, 
 		updateServer:    usage.PassiveUpdateServer{NoQuota: &usage.PassiveNoQuotaTracker{}, Path: passivePath, Requests: requests, Timeout: cfg.UpdateTimeout, MaxBodyBytes: cfg.UpdateMaxBodyBytes},
 		tracker:         tracker,
 		heartbeatServer: heartbeatServer,
+		usageAPI: &server.UsageAPIHandler{
+			Provider: usageAPIAdapter{cache: usagereport.NewUsageCache(cfg.UsageAPI.RefreshInterval, cfg.UsageAPI.Lookback)},
+		},
 	}
 	telemetryService := &telemetryCollectorService{config: cfg, path: dbPath, interval: interval}
 	services := []server.Service{collector, telemetryService}
@@ -574,6 +582,24 @@ func runHarnezServer(ctx context.Context, interval time.Duration, offline bool, 
 		services = append(services, &server.NeusIndexer{Config: indexConfig})
 	}
 	return (server.Server{Config: cfg, Version: harnez.BuildVersion(), BuildIdentity: serverBuildIdentity, Services: services, HandOver: server.NewSystemdService(cfg).HandOver}).Run(ctx)
+}
+
+type usageAPIAdapter struct {
+	cache *usagereport.UsageCache
+}
+
+func (a usageAPIAdapter) Sessions(f server.UsageSessionFilter) (any, error) {
+	return a.cache.Sessions(usagereport.SessionFilter{
+		Source:  f.Source,
+		Model:   f.Model,
+		Project: f.Project,
+		Since:   f.Since,
+		Until:   f.Until,
+	})
+}
+
+func (a usageAPIAdapter) SessionCalls(id string) (any, bool, error) {
+	return a.cache.SessionCalls(id)
 }
 
 func startConfiguredRemoteUpgrade(ctx context.Context, cfg server.Config) {

@@ -65,6 +65,14 @@ is appended as one JSON file under the spec-selected telemetry spool directory, 
 byte cap; the server drains the spool at startup and on each collector tick. Only the server handles
 these telemetry writes.
 
+The collector also mounts read-only dashboard API routes (`GET /api/usage/sessions` and
+`GET /api/usage/sessions/{id}/calls`) backed by `internal/usagereport`'s in-memory cache.
+The cache rescans `claude_config_dirs` at most once per `usage_api.refresh_interval` with
+`since = now - usage_api.lookback` (`spec/server.yaml`). Responses expose only numeric token/cost
+metrics, IDs, timestamps, compaction marks, and session/project metadata—never prompt text,
+tool output, `compact_summary`, or `custom_instructions`. In call series payloads, `context` and
+`prompt_size` are the same sum (`input_tokens + cache_read_tokens + cache_write_tokens`) for now.
+
 ## Status quo inventory
 
 | Path | Writer; cadence | Readers / duplication |
