@@ -61,4 +61,5 @@ Archived (resolved/closed) issues are in `issues/archive/`.
 | 1297 | [1297-add-direct-tests-for-debug-logging.md](1297-add-direct-tests-for-debug-logging.md) | Add direct tests for debug logging | Open |
 | 1310 | [1310-collector-web-server-interactive-usage-dashboards-per-session-and-time-range.md](1310-collector-web-server-interactive-usage-dashboards-per-session-and-time-range.md) | Collector web server: interactive usage dashboards per session and time range | In Progress — lean sprint M1 (data API), harnez pm host |
 | 1311 | [1311-taia-session-data-as-an-optional-usage-source-plugin.md](1311-taia-session-data-as-an-optional-usage-source-plugin.md) | Taia session data as an optional usage source plugin | Open |
+| 1312 | [1312-agent-start-dry-run-refuses-to-run-without-a-prompt.md](1312-agent-start-dry-run-refuses-to-run-without-a-prompt.md) | agent start --dry-run refuses to run without a prompt | Open |
 <!-- harnez:end issues-active-index -->
