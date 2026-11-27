@@ -73,6 +73,32 @@ Check live code first; this ticket may be stale.
   cache write 5m/1h, prompt size, cost, cumulative cost, context, compaction marks) from
   usagereport, plus session name and project. Tests on fake transcripts in t.TempDir; golden JSON; the sum of call costs equals
   the report's session cost; no text fields in the payload (test).
+- **M1 Pre-Work (Searcher pm-1310-searcher, hydrogen:low, 2026-11-27; verify against live code):**
+  - Collector: unix listener `internal/server/server.go:80`, chmod 0600 `:85`, mux `:88`, routes
+    `/status` `:107-131`, `/shutdown` `:133-139`, `RouteRegistrar` `:140-144`, serve `:145-147`.
+    M1 adds no TCP listener (that is M2). Put the handlers in their own type with no write
+    routes, so M2 can mount it on a read-only mux as is.
+  - Data: `usagereport.ScanDirs` (`scan.go:40-63`) and `Build` (`report.go:217-392`). `Call`
+    (`report.go:31-38`) has Session, Source, MessageID, At, `subagent.RequestUsage` (input, output,
+    cache read, cache write 5m/1h) and per-call `CostMicros` from `priceCall`
+    (`report.go:537-556`). Session cost is `SessionRow.APICostMicros`. Dedupe across config dirs
+    happens in `scan.go:42-60,109-111`, and dedupe by message id in `subagent/transcript.go:57-62`.
+  - Gaps M1 must close (none exist on `Call`/`SessionRow` today):
+    - Context per call: the prompt size, input + cache read + cache write (state it in the
+      payload doc).
+    - Compaction marks: read the compact-boundary entries' type and timestamp only, never their
+      text.
+    - Session name and project/repo: `scan.go:101` drops the project dir. The plan must name
+      the source of the name.
+    - Provider: `claude` for these sources.
+  - The parser (`subagent/transcript.go:20-56`) reads only type, timestamp, message.id, model and
+    usage. Any new field must keep that rule: never unmarshal message content,
+    `compact_summary` or `custom_instructions`.
+  - Cost: `ScanDirs` reads every changed `.jsonl` and caches nothing. Decision (host, low risk):
+    the API caches in memory and rescans at most once per refresh interval. The interval is a
+    `spec/server.yaml` value with a schema, not a Go default.
+  - Tests: fake transcripts follow `internal/usagereport/scan_test.go:12-82` (`writeFile`,
+    `line`). There is no golden-JSON helper yet; add a small one in the package.
 - **M2 (listener + board shell):** spec-driven TCP listener per the Decision (LAN, read-only); embedded board
   page with session table and filters; one chart (cost). Tests: spec address used, local.yaml
   override narrows it, no write routes on TCP, no log text in payloads.
