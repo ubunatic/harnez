@@ -58,4 +58,5 @@ Archived (resolved/closed) issues are in `issues/archive/`.
 | 1312 | [1312-agent-start-dry-run-refuses-to-run-without-a-prompt.md](1312-agent-start-dry-run-refuses-to-run-without-a-prompt.md) | agent start --dry-run refuses to run without a prompt | Open |
 | 1313 | [1313-harnez-agent-send-and-list-reach-taia-serve-sessions-through-taia-broker.md](1313-harnez-agent-send-and-list-reach-taia-serve-sessions-through-taia-broker.md) | harnez agent send and list reach taia serve sessions through taia broker | Open |
 | 1314 | [1314-test-pi-sh-hangs-for-hours-inside-make-test-blocking-make-test-q1.md](1314-test-pi-sh-hangs-for-hours-inside-make-test-blocking-make-test-q1.md) | test-pi.sh hangs for hours inside make test, blocking make test-q1 | Open |
+| 1315 | [1315-remove-all-js-ts-code-for-pi-extensions-tests-test-pi-target.md](1315-remove-all-js-ts-code-for-pi-extensions-tests-test-pi-target.md) | Remove all JS/TS code for Pi (extensions, tests, test-pi target) | Open |
 <!-- harnez:end issues-active-index -->
