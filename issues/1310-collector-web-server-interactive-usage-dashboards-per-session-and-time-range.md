@@ -108,6 +108,36 @@ Check live code first; this ticket may be stale.
     `spec/server.yaml` value with a schema, not a Go default.
   - Tests: fake transcripts follow `internal/usagereport/scan_test.go:12-82` (`writeFile`,
     `line`). There is no golden-JSON helper yet; add a small one in the package.
+- **M1 delivered: data API** (29e4ea96 spec, d1690e78 data layer + tests, 92ad6d09 server
+  routes).
+  - Host review:
+    - Build, vet and `go test` pass for usagereport, server and subagent. The server tests need
+      a short `TMPDIR`, because unix-socket paths over 107 bytes fail under the sandbox's
+      temp dir; that is environmental.
+    - The dev's final `make test-q1` hung for over 2h in `scripts/test-pi.sh`, the Node Pi
+      tests, before it reached the Go tests. The worker was stopped and the hang is filed
+      separately.
+  - Live check, `GET /api/usage/sessions` on the collector: 471 sessions. d957448b shows
+    $2.470913, 2 compactions (15:25:13Z and 16:07:12Z), context peak 412,967, and 109 calls above
+    100k. The sum of call costs equals the session cost. **Calls: 167, but the report has
+    168.**
+- **M2 Pre-Work / Required Refinements (from M1 review):**
+  1. Find the 168 vs 167 call gap for d957448b. Compare with `Build`'s call count for that
+     session. Is it a zero-timestamp call (skipped by `call.At.IsZero()` in api.go), the
+     lookback, or a dedupe difference? Fix it so that both agree, and add a test for the
+     cause.
+  2. Session name: live d957448b shows
+     `groovy-yawning-tome-of-d957448b-55f1-4928-9302-8569ac248bc0`, because the slug repeats the
+     id. Take the slug from the main session file only, never from `subagents/*.jsonl`, and strip
+     a trailing `-of-<id>` or `<id>` suffix. Test it.
+  3. Compaction marks and `cwd`: read them from the main session file only. Subagent
+     transcripts have their own compactions and must not count toward the session. Test it with
+     a subagent file that has a compact_boundary line.
+  4. Session cost with unpriced calls: keep the priced sum in `api_cost_micros_usd` and count
+     the rest in `unpriced_calls`, matching `Build`'s `SessionRow.APICostMicros` semantics.
+     Return null only when no call is priced. Apply the same rule to `cumulative_cost_micros`.
+  5. Timestamps: use millisecond RFC3339 (`2006-01-02T15:04:05.000Z07:00`), so calls within
+     the same second keep their order on the chart.
 - **M2 (listener + board shell):** spec-driven TCP listener per the Decision (LAN, read-only); embedded board
   page with session table and filters; one chart (cost). Tests: spec address used, local.yaml
   override narrows it, no write routes on TCP, no log text in payloads.
