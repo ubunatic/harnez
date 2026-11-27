@@ -204,6 +204,13 @@ Defects that reviewers caught repeatedly. Check these before asking for review.
 - **Check a ticket's premise before building or closing it** (2026-11-25, issues 1246, 1259): 1246 assumed
   Quota-1 blocked runs, which ended with `859d787b`; 1259's named tests were deleted with runner mode. Read
   the current docs and code, then close with `--no-code` and a reason that names the commit.
+- **Claim after filtering in a multi-source dedupe** (2026-11-27, issue 1309): `ScanDirs` marked a session as seen
+  in the first directory before the `since` filter ran. A stale file there then hid the fresh copy in the next
+  directory. The host's diff review missed this; a cheap one-shot review caught it. Claim a key only after every
+  filter, and test a stale first source against a fresh second one.
+- **Live run before close for priced output** (2026-11-27, issue 1309): green tests could not show two calls to a
+  model with no price entry, and those calls made the API total `n/a`. Run the real report and check
+  for `n/a` and unpriced models before you close the ticket.
 - **Stage a new ticket before a status verb** (2026-11-25): `issues close` failed because the pre-commit
   `issues lint --cached` check ignores untracked ticket files. Stage new `issues/*.md` and regenerate the
   index first, or the verb's commit is refused.

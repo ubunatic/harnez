@@ -152,6 +152,12 @@ results can overshoot a trigger; the room needed above it is still open (969 R1)
 Predicted, not observed: Claude interactive `--autocompact 120000` with percent 80 → 80k (the percent works only
 interactively; see the print-mode note above). Canary for the Haiku 100k default, with the owner's 200k settings: 0 requests over 100k (ticket 1305 acceptance).
 
+Evidence for the Haiku step (issue 1309, session d957448b): a Haiku session that taia launched,
+so harnez's thresholds did not apply, reached 413k context. 109 of its 168 calls were above 100k
+and cost $2.38 of the session's $2.47; at the base rate the session would have cost $0.56.
+`agent.compact_thresholds` covers only sessions that harnez launches. Sessions that other
+launchers start (taia, manual) follow their own settings, such as taia's `--autocompact`.
+
 ## Pitfalls
 
 - Canary filler made of random dictionary words tripped Haiku's safety filter (`api_refusal_category: bio`) and cost

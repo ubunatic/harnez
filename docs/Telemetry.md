@@ -360,6 +360,21 @@ rises has no factor. Compare Haiku and Opus on solo rises only.
 
 Acceptance numbers on live data are not written here; they go with the ticket.
 
+### Other cost figures for the same session (issue 1309)
+
+Three sources priced Claude session d957448b (Haiku 5.5, taia-driven) differently:
+
+| Source | Cost | Basis |
+| --- | --- | --- |
+| taia session log | $1.95 | 13 turns, taia's own per-turn record |
+| Claude Code cost state | $2.09 | its counter; records about 880k cache-write tokens |
+| this report | $2.47 | 168 calls from the transcript; 1.22M cache-write tokens, Haiku 100k tier |
+
+A hand recompute with this report's rules gives $2.4709, so the report matches the transcript.
+The gap comes from the other counters, not from the report. When the figures disagree, recompute
+from the transcript before trusting either side. The report showed 167 calls because one message
+id is booked to another session by the cross-session dedupe.
+
 ## Compaction Quota Sample (issue 1303 M2)
 
 Each Claude PostCompact the collector stores also gets one quota sample: a
