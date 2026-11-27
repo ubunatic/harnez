@@ -1,6 +1,6 @@
 # 1310 — Collector web server: interactive usage dashboards per session and time range
 
-**Status**: Open
+**Status**: In Progress — lean sprint M1 (data API), harnez pm host
 **Priority**: P2 (Medium)
 **Severity**: Minor
 **Category**: Feature
