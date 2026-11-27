@@ -1,6 +1,6 @@
 # 1209 — issues comment: gh support for GitHub repos (tea EOL, gt deferred)
 
-**Status**: Open
+**Status**: Backlog — triage 2026-11-27 (harnez pm): P3, no current demand; active count over the cap of 50; promote when needed
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: Feature

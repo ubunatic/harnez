@@ -1,6 +1,6 @@
 # 1297 — Add direct tests for debug logging
 
-**Status**: Open
+**Status**: Backlog — triage 2026-11-27 (harnez pm): P3, no current demand; active count over the cap of 50; promote when needed
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: Infrastructure

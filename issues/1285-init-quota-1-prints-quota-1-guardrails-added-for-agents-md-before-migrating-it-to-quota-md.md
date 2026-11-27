@@ -1,6 +1,6 @@
 # 1285 — init: --quota-1 prints Quota-1 Guardrails added for AGENTS.md before migrating it to Quota.md
 
-**Status**: Open
+**Status**: Backlog — triage 2026-11-27 (harnez pm): P3, no current demand; active count over the cap of 50; promote when needed
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: Bug

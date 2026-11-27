@@ -1,6 +1,6 @@
 # 1290 — Restore a help output regression test removed in d85f092a
 
-**Status**: Open
+**Status**: Backlog — triage 2026-11-27 (harnez pm): P3, no current demand; active count over the cap of 50; promote when needed
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: Infrastructure
