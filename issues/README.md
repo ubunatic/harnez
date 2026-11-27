@@ -57,4 +57,5 @@ Archived (resolved/closed) issues are in `issues/archive/`.
 | 1311 | [1311-taia-session-data-as-an-optional-usage-source-plugin.md](1311-taia-session-data-as-an-optional-usage-source-plugin.md) | Taia session data as an optional usage source plugin | Open |
 | 1312 | [1312-agent-start-dry-run-refuses-to-run-without-a-prompt.md](1312-agent-start-dry-run-refuses-to-run-without-a-prompt.md) | agent start --dry-run refuses to run without a prompt | Open |
 | 1313 | [1313-harnez-agent-send-and-list-reach-taia-serve-sessions-through-taia-broker.md](1313-harnez-agent-send-and-list-reach-taia-serve-sessions-through-taia-broker.md) | harnez agent send and list reach taia serve sessions through taia broker | Open |
+| 1314 | [1314-test-pi-sh-hangs-for-hours-inside-make-test-blocking-make-test-q1.md](1314-test-pi-sh-hangs-for-hours-inside-make-test-blocking-make-test-q1.md) | test-pi.sh hangs for hours inside make test, blocking make test-q1 | Open |
 <!-- harnez:end issues-active-index -->
