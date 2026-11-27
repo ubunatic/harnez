@@ -34,6 +34,17 @@ Open questions for the owner, to record under `## Decision`:
 - Should `apply` remove the extensions it has already installed in users' Pi config dirs?
   Retired-file handling already exists in `pi_background_retired_test.go`.
 
+## Decision
+
+- 2026-11-27, owner: the Pi background-task feature goes away entirely. It is not ported to
+  Go.
+- 2026-11-27, owner: taia replaces Pi for everything Pi did here. Anything that used Pi in
+  harnez (local models, background tasks, the driver) moves to taia; #1277 covers the driver.
+- 2026-11-27, host (decide mode, low risk): `apply` removes the Pi extension files it
+  installed earlier, using the existing retired-file handling. It removes only files whose
+  content matches what harnez installed, never user edits. This ticket stays scoped to the
+  JS/TS removal; replacing the Pi driver with taia is #1277.
+
 ## 3. Implementation & Verification Plan
 /goal No JS/TS/MJS file for Pi remains in the repo (`git ls-files '*.ts' '*.mjs' '*.js'` lists only
 non-Pi files such as the Claude hook template). `make test` no longer needs node, `apply` no

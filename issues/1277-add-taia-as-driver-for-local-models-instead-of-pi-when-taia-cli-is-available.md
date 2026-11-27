@@ -4,13 +4,18 @@
 **Priority**: P2 (Medium)
 **Severity**: Minor
 **Category**: Feature
-**Related**: `spec/agent.yaml`, `internal/agent/`
+**Related**: `spec/agent.yaml`, `internal/agent/`, #1315 (remove Pi JS/TS)
 
 ---
 
 ## Goal
 
 `/goal` Add `taia` as an agent driver for local models and prefer it over `pi` when the `taia` CLI is available on `PATH`, falling back to `pi` when `taia` is absent, with unit tests and spec/doc updates. Stop and report if blocked on a user decision (e.g., `taia` CLI invocation contract or model-ID mapping) or denied permission. On a loop, hard blocker, or no progress, clear the goal and write a failure report.
+
+## Decision
+
+- 2026-11-27, owner: taia replaces Pi for everything Pi did in harnez. This supersedes the
+  "keep `pi` as the fallback" line below. The Pi background tasks go away (#1315).
 
 ## 1. Problem & Motivation
 
