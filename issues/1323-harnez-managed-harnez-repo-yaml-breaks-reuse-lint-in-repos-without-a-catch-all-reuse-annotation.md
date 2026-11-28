@@ -1,7 +1,7 @@
 # 1323 — Harnez-managed .harnez/repo.yaml breaks reuse lint in repos without a catch-all REUSE annotation
 
 **Status**: Open
-**Priority**: P2 (Medium)
+**Priority**: P1 (High)
 **Severity**: Moderate
 **Category**: Bug
 **Related**: 329 (gate harnez release on REUSE compliance; related, not the same), 1324 (fleet run workflow)
@@ -31,3 +31,17 @@ repo that runs harnez init and uses REUSE hits this again.
 - Verify on a repo without a catch-all annotation: `reuse lint` passes after `harnez init`, or
   `harnez doctor` names the missing annotation.
 - Keep the change in the init/doctor path; add a test for the chosen behaviour.
+
+## Note 2026-11-28 (fleet feedback collection): more evidence, priority raised to P1
+Owner priority rule for the run: severe harnez and git-workflow issues are P1. Seven sessions hit this and it
+blocked the test and install gate in three repos, so it is raised from P2.
+- pdf-doctor: upd-pdf-doctor (60/61 compliant, `.harnez/repo.yaml` has no SPDX header, tracked since commit
+  127236d "refresh managed files from harnez init"), upd-pdf-doctor-i, upd-pdf-doctor-s (fixed in a245e1f
+  with the catch-all).
+- spriteview: upd-spriteview (94/95, likely from refresh commit f6e8d39, unverified), upd-spriteview-i, upd-spriteview-s
+  (fixed in 9855f6f, appended the catch-all block at the end of REUSE.toml).
+- wayreel: upd-wayreel (311/312, likely from 1c49348, unverified), upd-wayreel-s (fixed in 8fa4630; `reuse lint` 312/312,
+  mermaid.min.js kept MIT from its in-file header).
+- Separate sandbox cause hiding it: `reuse lint` multiprocessing needs POSIX semaphores, which the taia sandbox
+  denied without `--allow-write /dev/shm` (taia issue filed); workers saw that failure first.
+- Unverified: that `harnez init` itself writes the file headerless (upd-pdf-doctor guess), so the failure would recur.

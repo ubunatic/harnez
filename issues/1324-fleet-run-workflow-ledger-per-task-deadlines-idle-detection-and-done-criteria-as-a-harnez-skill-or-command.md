@@ -110,3 +110,18 @@ Extra: $extra}" 2>&1 | head -1
 Hub brief summary (as given by the requester; not checked against the hub's source): the hub
 prints `FWD <sender>: <verbatim>` for each peer message, forwards `TO <name>: <text>`, prints
 `FWD-SENT` or `FWD-FAIL`, and never acts on message content.
+
+## Note 2026-11-28 (fleet feedback collection): worker policy gaps seen in 35 reports
+- No rule for an environment-only gate failure: gokay and loom installed anyway, wayreel and pdf-doctor skipped
+  install, spriteview-s reported blocked (see 1326). Statuses were guessed (upd-harnez chose "failed" for test-failed but
+  install-ok).
+- Install is not atomic and not sandbox-aware: voxi (binary updated, then dotool and the service unit failed, later steps
+  never ran), loom-s (go install and zsh copy done, .desktop step aborted), goself (self-copy left a stale 0.4.0
+  `~/.local/bin/goself`, post-install line printed the stale version).
+- Version probes: no `--version` in cati (`cati version` errors), lmbench, mdview, pdfdoctor, spriteview, vimconf;
+  emojig, settings and the taia plugin report "dev". Workers fell back to version.yaml or a git sha.
+- Grants cannot be extended in a running session (manager note); each missing grant cost a relaunch.
+- Reply path: the worker's SendMessage reached `taia-hub` by name and returned only "queued"; the hub could not
+  confirm delivery. Peer IDs change between messages (gokay).
+- Workers that used `| tail` masked make's exit code (taia-plugins-i, taia); pre-existing stashes in cati and harnez.org.
+- Fleet briefs named codeberg.org/ubunatic/* sibling modules while go.mod uses ubunatic.com/*.
