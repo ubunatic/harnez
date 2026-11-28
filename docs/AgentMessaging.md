@@ -150,5 +150,8 @@ and [marketplace docs](https://code.claude.com/docs/en/plugin-marketplaces); too
   `sent <id> -> <name>` on delivery, not a reply. Put a long handoff in the repo's
   `.harnez/inbox/` (git-ignored), because the confined session can read the repo but not the
   sender's scratchpad (2026-11-27, handoff for #1310).
+- **The peer is often gone before you reply**: on 2026-11-27 several requesting sessions
+  (harnez-07, cli-*) had ended when the reply was sent, so it was not delivered. Put the answer
+  in the ticket or commit the request was about, and tell your own user as well.
 - **`taia_channels.SendMessage` 4096-byte payload cap**: Messages exceeding 4096 bytes fail; write
   longer handoffs to a shared file and send a concise summary with the file path.

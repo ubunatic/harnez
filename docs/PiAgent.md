@@ -79,6 +79,10 @@ was learned on these models (issues 1023, 1024, 1029):
 
 ## Interactive Project Extensions and Background Tasks
 
+> **Being removed (2026-11-27, owner):** the Pi extensions, background tasks and their JS/TS tests
+> go away (#1315), and taia replaces Pi for everything Pi did here (#1277). This section
+> describes the current code until #1315 lands.
+
 Pi has separate extension scopes: user extensions under
 `$PI_CODING_AGENT_DIR/extensions/` (default `~/.pi/agent/extensions/`) and
 project extensions under `.pi/extensions/`. Project resources load after project

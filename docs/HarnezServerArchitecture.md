@@ -155,6 +155,13 @@ spec-defined command deadline if the database driver blocks while opening the st
 the footer shows `server starting` or `server not answering since HH:MM`; it clears when a later probe
 finds the server ready. The whole one-shot usage command has a spec-defined deadline (873).
 
+**Usage data API (2026-11-27, issue 1310 M1):** the collector serves
+`GET /api/usage/sessions` and `GET /api/usage/sessions/{id}/calls` (`internal/server/usage_api.go`,
+data from `usagereport.UsageCache`). The routes are GET-only and return numbers, ids, names and
+compaction timestamps, never message text, `compact_summary` or `custom_instructions`. The cache
+rescans at most once per `usage_api.refresh_interval` over `usage_api.lookback`
+(`spec/server.yaml`). They are on the Unix socket only; the read-only LAN TCP listener is M2.
+
 The built command remains `harnez server` and these local routes remain HTTP over the Unix socket.
 JSON-RPC remains the target for the later agent-session API (roadmap step 4), behind transport
 adapters; it is not required for usage collection.

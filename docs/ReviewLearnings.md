@@ -211,6 +211,13 @@ Defects that reviewers caught repeatedly. Check these before asking for review.
 - **Live run before close for priced output** (2026-11-27, issue 1309): green tests could not show two calls to a
   model with no price entry, and those calls made the API total `n/a`. Run the real report and check
   for `n/a` and unpriced models before you close the ticket.
+- **Session metadata from the main transcript only** (2026-11-27, issue 1310): subagent transcripts under
+  `<session>/subagents/*.jsonl` carry their own slug, cwd and compact boundaries. Merging them gave the
+  session a `<slug>-of-<id>` name and could count subagent compactions. Read name, cwd and compaction marks
+  from the main file; test with a subagent file that has a compact boundary.
+- **Count check against the report in the live run** (2026-11-27, issue 1310): tests were green and cost,
+  context and compactions matched, but the API listed 167 calls where `harnez usage report` showed 168.
+  Compare the call count, not only the sums.
 - **Stage a new ticket before a status verb** (2026-11-25): `issues close` failed because the pre-commit
   `issues lint --cached` check ignores untracked ticket files. Stage new `issues/*.md` and regenerate the
   index first, or the verb's commit is refused.

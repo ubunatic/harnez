@@ -90,6 +90,9 @@ boundary or depends on the real environment. The shared Makefile tiers
   - `t.TempDir()` follows `$TMPDIR`. Unix socket paths must fit the 107-byte `sun_path` limit, so use
     `internal/testutil/socktest` (`socktest.Listen`, `socktest.Socket`), never a raw `net.Listen("unix", …)`.
     `TestNoRawUnixListen` enforces this; its allow-list is the two production listeners.
+    It does not catch an `XDG_RUNTIME_DIR` set under `t.TempDir()`: production code then builds
+    the socket path there, and it breaks under a long `TMPDIR`. Set `XDG_RUNTIME_DIR` from
+    `socktest.Dir(t)` (#1316, `isolateCompactEnv`).
   - Override `HOME`, `GOBIN`, `GOPATH` and `XDG_*` with `t.Setenv` under `t.TempDir()`, and snapshot the
     real host install dirs before and after (`TestInstallCommandLocalSelfInstall`). A test that
     installs must never leave a symlink in the real `~/go/bin`.

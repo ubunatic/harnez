@@ -49,6 +49,10 @@ Sources: issues 532, 533, 537, 538, 541, 543.
   line, so `pkill -f "gh run watch"` killed the agent's own Bash tool call (exit 144, twice on 2026-10-17). Match
   exactly: `ps -eo pid,args | awk '$2=="gh" && $3=="run"' `, or kill PIDs you recorded; never `-f` with a pattern
   that can occur in your own command.
+- **A worker's hung test can't be signalled from the host.** A worker in another taia/agy sandbox domain
+  runs its test tree there; the host's `kill` and `harnez agent stop` are refused, and a test with no
+  timeout (Node `--test` in `scripts/test-pi.sh`) ran 2h20m (#1314). Start workers as taia background
+  tasks, so cancelling the task kills the whole process group; state was only visible through `ps`.
 - **Memory:** `harnez read -I` on multiple files reached 2.1 GB in 3s and caused 15–16 GB OOM kills (543).
   Its recommendation is paused until that is fixed.
 

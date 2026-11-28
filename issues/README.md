@@ -59,4 +59,5 @@ Archived (resolved/closed) issues are in `issues/archive/`.
 | 1313 | [1313-harnez-agent-send-and-list-reach-taia-serve-sessions-through-taia-broker.md](1313-harnez-agent-send-and-list-reach-taia-serve-sessions-through-taia-broker.md) | harnez agent send and list reach taia serve sessions through taia broker | Open |
 | 1314 | [1314-test-pi-sh-hangs-for-hours-inside-make-test-blocking-make-test-q1.md](1314-test-pi-sh-hangs-for-hours-inside-make-test-blocking-make-test-q1.md) | test-pi.sh hangs for hours inside make test, blocking make test-q1 | Open |
 | 1315 | [1315-remove-all-js-ts-code-for-pi-extensions-tests-test-pi-target.md](1315-remove-all-js-ts-code-for-pi-extensions-tests-test-pi-target.md) | Remove all JS/TS code for Pi (extensions, tests, test-pi target) | Open |
+| 1316 | [1316-server-tests-put-xdg-runtime-dir-under-t-tempdir-socket-path-exceeds-107-bytes-under-a-long-tmpdir.md](1316-server-tests-put-xdg-runtime-dir-under-t-tempdir-socket-path-exceeds-107-bytes-under-a-long-tmpdir.md) | server tests put XDG_RUNTIME_DIR under t.TempDir; socket path exceeds 107 bytes under a long TMPDIR | Open |
 <!-- harnez:end issues-active-index -->
