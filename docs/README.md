@@ -284,6 +284,7 @@ table — don't hand-edit the row here, it will be overwritten on the next run.
 | [studies/2026-11-27-two-agent-lean-sprint-1309-extra-claude-config-dirs.md](studies/2026-11-27-two-agent-lean-sprint-1309-extra-claude-config-dirs.md) | Lean sprint 1309: usage reads Claude transcripts from extra config dirs (taia) |
 | [studies/2026-11-27-two-agent-lean-sprint-1310-usage-board.md](studies/2026-11-27-two-agent-lean-sprint-1310-usage-board.md) | Lean sprint: 1310 collector usage board (then 1311) |
 | [studies/2026-11-28-fleet-update-run-with-taia-workers.md](studies/2026-11-28-fleet-update-run-with-taia-workers.md) | Fleet update run with taia workers (2026-11-28) |
+| [studies/2026-11-28-fleet-work-and-review-rounds.md](studies/2026-11-28-fleet-work-and-review-rounds.md) | Fleet work and review rounds (2026-11-28, afternoon) |
 | [studies/AgentSendCommandStatus.md](studies/AgentSendCommandStatus.md) | Status Report: `harnez agent send` Command |
 | [studies/CrossHarnessSubagentReport.md](studies/CrossHarnessSubagentReport.md) | Cross-Harness Subagent Dispatch Benchmark: Codex (Luna) vs. Claude Code (Haiku) |
 | [studies/DevinCLIStudy.md](studies/DevinCLIStudy.md) | Devin CLI Feature Analysis, Binary Capabilities, and Harnez Comparison |

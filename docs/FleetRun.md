@@ -2,7 +2,10 @@
 
 How to rerun a fleet run: one taia worker per managed repo under `~/projects` updates, tests and
 installs its repo from Codeberg, then works issues, while one manager session briefs and watches
-them. First run and lessons: `docs/studies/2026-11-28-fleet-update-run-with-taia-workers.md`.
+them. First run and lessons: `docs/studies/2026-11-28-fleet-update-run-with-taia-workers.md`;
+work and high-tier review rounds: `docs/studies/2026-11-28-fleet-work-and-review-rounds.md`.
+Manager variant: a Claude Code session outside the repos, with a `taia-hub` forwarder peer as
+`FLEET_HUB` (a non-taia sender cannot receive replies).
 Rules: `docs/OrchestratedAgentFlow.md` §7. Tooling ticket: 1324.
 
 Scripts live in `scripts/fleet/`; settings come from the environment (`lib.sh`):
@@ -29,7 +32,10 @@ The owner sets the tiers per run; ask when unsure. On 2026-11-28:
 - Dev workers: Codex `terra:low`, escalating to `sol:low`, then `sol:med`; nothing higher.
 - Scouts: `luna:med` or `terra:low`. Consult: `sol:low` or `sol:med`.
 - Gemini, when its weekly quota is high: nothing at `neon:med` or above, no `argon`, no `carbon`.
-- Claude drivers, only while the 5-hour quota allows it.
+- Claude drivers, only while the 5-hour quota allows it. Afternoon run: workers `haiku:med`;
+  high-round reviewers `opus:med` for repos with risky code or large P1 backlogs (taia, harnez,
+  lmcoder, uman) and `sonnet:med` for small diffs. Study:
+  `docs/studies/2026-11-28-fleet-work-and-review-rounds.md`.
 
 ## Rounds
 
@@ -45,6 +51,9 @@ Run them in this order. Each round sends one brief from `scripts/fleet/briefs/` 
 | Wrap-up | `wrapup.txt` (commit, handoff doc in `.harnez/inbox/`) | one state line |
 
 `work` is the pick-up round for a later session: it syncs first, so it can run without round 1.
+`high` runs on fresh `rev-<repo>` sessions on a high-tier model. Use it only where the day's
+diff or the P1 backlog is substantial: on 2026-11-28 every opus repo found defects or refined
+P1s, while the small-diff sonnet repos mostly found nothing.
 Round 1 gates the rest: a repo that is `blocked` (dirty, diverged, sandbox denial) gets no further
 rounds until its blocker is resolved.
 
@@ -87,6 +96,9 @@ The manager and workers never decide these; they record the question and wait:
 
 ## Wrap-up
 
+First check every repo from the host: `git fetch`, `git status --short --branch`, and whether
+the newest handoff file exists. Give dirty files, stray branches and untracked
+`.harnez/inbox/` dirs to that repo's own worker to assess; the manager never commits them.
 When a quota nears its limit, send `wrapup.txt` to busy workers only. Each worker commits or
 writes a ticket progress note, writes `.harnez/inbox/<date>-handoff.md` (not committed unless
 the repo tracks it; ticket 1333), and reports one line. The manager then writes its own handoff
@@ -100,3 +112,14 @@ decisions and the next round.
 - A taia session file exists only after the first save; a session that never got a brief cannot
   be resumed.
 - Under `set -o pipefail`, `cmd | grep -q` can fail on SIGPIPE; capture output first.
+- Workers cannot reach the broker's abstract socket (`@taia.channels.*`) from bwrap. The manager
+  runs live broker checks (`taia broker sessions`, `harnez fleet status`, `taia launch`) on the
+  host and reports the results back.
+- The broker runs for a long time: a new taia client must keep every new request field optional,
+  or an old broker rejects every send.
+- Run `make install` only from a clean committed tree; a `vcs.modified` build broke checks in
+  other repos.
+- A hook can rewrite background watcher calls, and then auto mode gives no verdict. Reissue the
+  rewritten call alone in its own response.
+- `.harnez/inbox/` must be git-ignored in every repo (ticket 1333); otherwise handoff files show
+  up as untracked.

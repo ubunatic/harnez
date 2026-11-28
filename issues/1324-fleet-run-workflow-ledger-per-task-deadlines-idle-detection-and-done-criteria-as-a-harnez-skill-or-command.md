@@ -128,6 +128,7 @@ prints `FWD <sender>: <verbatim>` for each peer message, forwards `TO <name>: <t
 
 ## Note 2026-11-28 (run end): study and doc section
 - Case study: `docs/studies/2026-11-28-fleet-update-run-with-taia-workers.md`. Durable rules: `docs/OrchestratedAgentFlow.md` §7.
+- Afternoon study (work and high-tier review rounds): `docs/studies/2026-11-28-fleet-work-and-review-rounds.md`.
 - Extra requirements from the run's end: a busy check that counts descendants (the driver runs under
   bwrap); quota-aware wrap-up (message only busy workers; each one commits, writes
   `.harnez/inbox/<date>-handoff.md`, goes idle); a name-to-session-id map kept by the tool; handoff
