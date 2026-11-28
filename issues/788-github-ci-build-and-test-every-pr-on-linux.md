@@ -47,3 +47,17 @@ checkout) is an example a Linux CI would have caught.
    - Push a throwaway commit to that PR with a `gofmt` violation; the check turns
      red; revert it.
    - Note run time in this ticket; keep the job under 10 minutes.
+
+## Note 2026-11-28 (close-out check, local file only)
+- Checked `.github/workflows/ci.yaml`: `on: pull_request` (all branches) and `push` to `main` (lines 3-6);
+  `permissions: contents: read` (10-11); concurrency per ref with `cancel-in-progress: true` (13-15);
+  Linux runners `ubuntu-24.04` (27, 47, 82); build `go build ./...` (42); `make lint` (44);
+  unit `make test-short` with `make test-pi` first (72-76); `go test -race ./...` (102).
+- Deviations from the plan in section 3, none of which removes a guard: build is `go build ./...`, not
+  `make build`; the test step is `make test-short` plus `go test -race`, not `make check` (`make lint`
+  covers gofmt and go vet); timeouts are 10/15/25 minutes, not 20 (the 10-minute goal is not met for
+  the race job).
+- Remote run not verified: gh credentials are blocked in this sandbox, so no run of the `ci` check on a
+  PR was observed and the red-check step was not performed.
+- Status stays Resolved (already set; `harnez issues close` is a no-op on Resolved). The file meets the
+  ticket goal (PR-triggered Linux build, lint, tests); the deviations above are recorded.
