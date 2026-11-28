@@ -1,6 +1,6 @@
 # 1331 — lint: 4 golangci-lint v2.15.0 findings on main fail make lint (errcheck x2, staticcheck QF1002, unused)
 
-**Status**: Open
+**Status**: Closed — fixed in 2674657b: the four findings are cleared; make lint exits 0 (warnings only), make check-fast exits 0, and go test passes for hookdispatch, server and subagent. The edits had been left uncommitted by an earlier session; the manager adopted them as this fix (decide mode).
 **Priority**: P1 (High)
 **Severity**: Minor
 **Category**: Bug
