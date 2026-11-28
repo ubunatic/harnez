@@ -207,5 +207,7 @@ func releaseFIFO(path string, done <-chan error) {
 	if w, err := os.OpenFile(path, os.O_WRONLY, 0); err == nil {
 		_ = w.Close()
 	}
-	<-done
+	if err := <-done; err != nil {
+		return // The caller already reports the blocked read as a failure.
+	}
 }

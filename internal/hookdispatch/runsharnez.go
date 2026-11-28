@@ -48,10 +48,10 @@ func shellWords(command string) ([]string, bool) {
 	runes := []rune(command)
 	for i := 0; i < len(runes); i++ {
 		r := runes[i]
-		switch {
-		case r == ' ' || r == '\t' || r == '\n':
+		switch r {
+		case ' ', '\t', '\n':
 			flush()
-		case r == '\'':
+		case '\'':
 			inWord = true
 			end := i + 1
 			for end < len(runes) && runes[end] != '\'' {
@@ -62,7 +62,7 @@ func shellWords(command string) ([]string, bool) {
 			}
 			cur.WriteString(string(runes[i+1 : end]))
 			i = end
-		case r == '"':
+		case '"':
 			inWord = true
 			i++
 			for {
@@ -85,7 +85,7 @@ func shellWords(command string) ([]string, bool) {
 				cur.WriteRune(c)
 				i++
 			}
-		case r == '\\':
+		case '\\':
 			if i+1 >= len(runes) {
 				return nil, false
 			}

@@ -173,7 +173,8 @@ func writeClaudeFillPending(p claudeFillPending) error {
 	if err != nil {
 		return err
 	}
-	defer os.Remove(tmp.Name())
+	// Cleanup is best-effort; a successful rename already removed the temp path.
+	defer func() { _ = os.Remove(tmp.Name()) }()
 	if _, err := tmp.Write(data); err != nil {
 		tmp.Close()
 		return err

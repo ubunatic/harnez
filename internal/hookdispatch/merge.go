@@ -7,14 +7,6 @@ import (
 	"strings"
 )
 
-// claudeReply is the part of a Claude hook reply that the merge models. Its
-// hookSpecificOutput is merged field by field; systemMessage is joined. Every
-// other top-level key is kept first-wins (see mergeClaudeReplies).
-type claudeReply struct {
-	HookSpecificOutput *specificOutput `json:"hookSpecificOutput,omitempty"`
-	SystemMessage      string          `json:"systemMessage,omitempty"`
-}
-
 type specificOutput struct {
 	HookEventName            string          `json:"hookEventName,omitempty"`
 	PermissionDecision       string          `json:"permissionDecision,omitempty"`
