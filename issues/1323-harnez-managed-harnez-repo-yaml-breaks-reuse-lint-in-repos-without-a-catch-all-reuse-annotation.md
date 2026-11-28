@@ -1,6 +1,6 @@
 # 1323 — Harnez-managed .harnez/repo.yaml breaks reuse lint in repos without a catch-all REUSE annotation
 
-**Status**: Open
+**Status**: Closed — init warns and names the REUSE annotation; SPDX header left to owner decision (e0a0eabb)
 **Priority**: P1 (High)
 **Severity**: Moderate
 **Category**: Bug
