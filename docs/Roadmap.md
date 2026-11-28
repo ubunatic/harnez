@@ -208,6 +208,11 @@ loom work; re-sort them when M3 is planned.
 | 340 — label/project/category filters in `find issues` | S/M — this pass again read ~190 open tickets by hand | **Next** |
 | 283 / 246 / 279 / 241 | as before (241 after 487) | **Next / Later** |
 | 601 — `/wrap` session-close skill | a `wrap` skill is installed in `~/.claude/skills`; see §9 | **Close candidate** |
+| 1323 — `.harnez/repo.yaml` breaks `reuse lint` in repos without a catch-all REUSE annotation | S/M — P1 (raised 2026-11-28 after the fleet update gate failed in three repos); SPDX header or doctor check, decision open | **Now** |
+
+Note 2026-11-28: a `gokay check --all` pass ran here (fmt and vet ok; the lint step fails on a
+snap-confined golangci-lint in the sandbox; one `internal/usage` test failure was not reproduced
+on rerun). Neither affects the ordering above.
 
 ## 5. Agent instructions & practice docs
 
