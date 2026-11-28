@@ -185,6 +185,7 @@ of them (804); annotations made failures readable without log access.
 ## 7. Fleet update run with taia workers (2026-11-28)
 
 Case study: `docs/studies/2026-11-28-fleet-update-run-with-taia-workers.md`. Tool ticket: 1324.
+Rerun runbook and scripts: `docs/FleetRun.md`, `scripts/fleet/`.
 
 - **One interactive taia worker per repo**, named `upd-<repo>`, briefed by script with a tagged id
   and a fixed one-line report. The orchestrator never edits code in the repos.

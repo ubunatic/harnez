@@ -8,6 +8,7 @@ feedback collection, one P1 per repo, a "TOP" round (gokay check, P1, stale issu
 8 core repos, and a wrap-up when the Claude 5h quota passed 88 %. The run was handed to a Codex
 `sol:low` session `proj-manager`. Workflow ticket: 1324. Handoff with session IDs:
 `~/projects/.harnez/inbox/2026-11-28-fleet-run-handoff.md` (not tracked in git).
+Rerun runbook and scripts: `docs/FleetRun.md`, `scripts/fleet/`.
 
 ## Outcome
 

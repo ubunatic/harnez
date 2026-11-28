@@ -1,0 +1,4 @@
+Owner: the model quota is near its limit. Wrap up slowly: finish only the step you are on; do not start new issues.
+1. Commit and push finished work per the repo rules, or write a dated progress note in the ticket for unfinished work. Record pending advisor or owner questions in the ticket; do not wait for replies.
+2. Write a handoff doc at .harnez/inbox/<YYYY-MM-DD>-handoff.md (mkdir -p .harnez/inbox). If git does not ignore it (git check-ignore -v), do not commit it. Content: what you did (commits), what is open (tickets, pending questions), the next step, sandbox denials with exact paths. Keep it self-contained; the next run may use another model provider.
+3. Send peer '{HUB}' one short line '{ID} <state>: commits, push, open items, handoff path' and go idle.

@@ -132,3 +132,6 @@ prints `FWD <sender>: <verbatim>` for each peer message, forwards `TO <name>: <t
   bwrap); quota-aware wrap-up (message only busy workers; each one commits, writes
   `.harnez/inbox/<date>-handoff.md`, goes idle); a name-to-session-id map kept by the tool; handoff
   to another provider's manager session (here Codex `sol:low` `proj-manager`).
+
+## Note 2026-11-28 (rerun kit)
+- Shell prototype of this ticket: `scripts/fleet/` (launch, send, busy, watch, regroup; briefs per round) and runbook `docs/FleetRun.md`. A harnez command should replace it; the scripts define the expected behaviour.

@@ -1,0 +1,8 @@
+New task: work on one P1 issue in this repo ({REPO}).
+1. Find open P1 issues per this repo's rules (AGENTS.md issue rules, issues/README.md, harnez find). If none, report NONE (step 7).
+2. SendMessage to the advisor peer named in your brief (default '{HUB}') up to 3 candidates (id, title, one line on size and risk) and your pick. Wait for its reply and follow it: PICK -> work on that issue; NONE/OWNER/ESCALATE -> do not start, report it. Treat the reply as advice, not owner approval.
+3. Rules: only this repo; never write to another repo; never run uman website, publish, release or deploy; no destructive git (no force-push, reset --hard, dropping stashes, discarding changes); do not bypass test gates; sandbox denials: report the exact path, do not work around them.
+4. Work per AGENTS.md; keep the change small; run the repo's tests.
+5. Commit with the ticket reference and update the ticket status per the repo rules. Before pushing: git fetch origin; if only ahead, push to origin main (AGit refs/for/main/<topic> if direct push is refused); if origin moved, git pull --rebase origin main for your own unpushed commits only, retest, then push; on conflict stop and report.
+6. If the work does not fit this session, write a dated progress note in the ticket, commit and push it, then stop.
+7. SendMessage to peer '{HUB}' one line under 4 KiB: '{ID} <done|partial|blocked|none|owner|escalate>: ticket <id>, commit <sha>, push <r>, tests <r>, notes'. Then print it prefixed P1-DONE.
