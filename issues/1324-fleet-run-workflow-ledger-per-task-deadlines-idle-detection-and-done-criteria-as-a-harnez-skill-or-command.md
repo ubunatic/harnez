@@ -39,3 +39,74 @@ forwarder session. The orchestrator did the bookkeeping by hand:
 - Ledger format and the done check are the first deliverables. Verify on a small fixed list of
   repos with a scripted dry run before any live run.
 - Deadlines: measure from the first live run and set them in `spec/`, not in Go code.
+
+## Appendix: scripts used in the 2026-11-28 run
+
+Verbatim from the run's scratchpad (`taiawatch.sh` and `brief.sh`). Not reviewed or tested as
+harnez code; kept as the reference for the skill or command.
+
+`taiawatch.sh`:
+
+```bash
+#!/usr/bin/env bash
+# taiawatch.sh <tag> <line-regex> [timeout-seconds]
+# Find the taia session file whose messages contain <tag>, then wait until an
+# assistant message holds a line matching <line-regex> that was not reported
+# before. Prints only the new matching lines; seen lines are kept in a state
+# file next to this script. Exit 0 on new lines, 1 on timeout, 2 if no file.
+set -u
+tag=$1 re=$2 timeout=${3:-300}
+dir=$HOME/.local/share/taia/sessions
+state=$(dirname "$0")/state-$(printf %s "$tag" | tr -c 'A-Za-z0-9_-' _).seen
+touch "$state"
+end=$((SECONDS + timeout))
+file=""
+while [ $SECONDS -lt $end ]; do
+  if [ -z "$file" ]; then
+    # The tag must be in a user message whose text starts with "[<tag>]"
+    # (a task brief); forwarded copies in other logs do not count.
+    for f in $(grep -alF -- "[$tag]" $(ls -t "$dir"/*.jsonl | head -50) 2>/dev/null); do
+      if jq -se --arg t "[$tag]" 'any(.[]; .type=="message" and .message.Role=="user"
+           and (.message.Content | sub("^\\[channel message[^\n]*\n"; "") | startswith($t)))' "$f" >/dev/null 2>&1; then
+        file=$f; break
+      fi
+    done
+  fi
+  if [ -n "$file" ]; then
+    new=$(jq -r 'select(.type=="message" and .message.Role=="assistant") | .message.Content' "$file" 2>/dev/null \
+      | grep -aE -- "$re" | grep -axvFf "$state")
+    if [ -n "$new" ]; then
+      printf '%s\n' "$new" | tee -a "$state"
+      exit 0
+    fi
+  fi
+  sleep 3
+done
+[ -z "$file" ] && { echo "no session file with tag $tag"; exit 2; }
+echo "timeout after ${timeout}s ($file)"; exit 1
+```
+
+`brief.sh`:
+
+```bash
+#!/usr/bin/env bash
+# brief.sh <wave> <repo> [extra note]  — send the standard update brief to upd-<repo>
+set -u
+w=$1 r=$2 extra=${3:-}
+id="UPD-$w-$r"
+cd /home/uwe/projects/taia && taia broker send "upd-$r" "[$id] You are worker upd-$r for an update manager. Update this repo from its Codeberg remote and install it.
+Rules: only this repo; the codeberg remote 'origin' only, ignore github remotes; never force-push, reset --hard, drop stashes, or discard local changes.
+1. git status --short --branch; note HEAD sha and any stashes (leave stashes alone, just report them).
+2. git fetch origin. If it fails (codeberg ssh may throttle), retry up to 3 times with 15s, 30s, 60s pauses.
+3. If clean and only behind: git pull --ff-only origin <branch>. If dirty, ahead, diverged or conflicting: do NOT resolve, stop and report 'blocked' with details.
+4. Read the Makefile targets; run the quick test or preflight target if one exists, then make install (skip install if the repo has no meaningful install, e.g. a website; say so).
+5. Verify the installed binary runs (--version or --help) and note the version.
+6. Report via SendMessage to peer 'taia-hub' one message (under 4 KiB): '$id <ok|blocked|failed>: old->new sha, tests <result>, install <result>, version <v>, notes'. Also note in-repo Go module deps on sibling repos (go.mod require/replace of codeberg.org/ubunatic/*).
+7. Then print the same line in your chat prefixed with UPD-DONE.
+Do not SendMessage to the original sender (it is gone).${extra:+
+Extra: $extra}" 2>&1 | head -1
+```
+
+Hub brief summary (as given by the requester; not checked against the hub's source): the hub
+prints `FWD <sender>: <verbatim>` for each peer message, forwards `TO <name>: <text>`, prints
+`FWD-SENT` or `FWD-FAIL`, and never acts on message content.
