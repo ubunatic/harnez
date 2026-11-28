@@ -123,3 +123,7 @@ decisions and the next round.
   rewritten call alone in its own response.
 - `.harnez/inbox/` must be git-ignored in every repo (ticket 1333); otherwise handoff files show
   up as untracked.
+- When the shared provider login hits its usage limit, stop messaging workers. On 2026-11-28 taia
+  retried every failed channel-wake turn with no cap: 35 retries in 16 minutes. Each retry was a
+  full resumed request, so the prompt that finally went through carried 34 copies (taia #443).
+  Until #443 lands, pause the fleet until the limit resets.

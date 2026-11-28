@@ -66,6 +66,7 @@ resume ids is in `~/projects/.harnez/inbox/2026-11-28-fleet-work-round-handoff.m
 | `.harnez/inbox/` not git-ignored | Handoff files show up as untracked in most repos | harnez 1333; at wrap-up each worker added `/.harnez/inbox/` to its own `.gitignore` |
 | launch's root TUI writes no channel record | `session_file` is always empty, so resume ids come from grepping for the tag | Noted in the rev-taia report; no ticket confirmed yet |
 | Fleet scripts rebuild commands unquoted; `regroup.sh` kills a worker before its new window is up | Risk of losing a worker or mangling its args | 1324 note 6e776fa9 |
+| Shared Claude login hit its 5-hour limit (18:44Z) | taia retried every failed channel wake with no cap (35 times); each retry resent the whole resumed session, so one brief arrived about 30 times at 3 of 3 workers | taia #443 (driver maps the limit to ErrRateLimited, no wake retry on a rate limit, retry cap, dedupe by post id); pause the fleet at the limit (`docs/FleetRun.md`, Pitfalls) |
 
 ## Efficiency notes
 
