@@ -182,3 +182,18 @@ prints `FWD <sender>: <verbatim>` for each peer message, forwards `TO <name>: <t
 - The values are proposals for the owner to confirm; they are not Go defaults.
 - Next slices, in order: 3. nudge and done check (consumes the deadlines); 4. standard briefs;
   5. broker reply path (depends on upd-taia).
+
+## Review 2026-11-28 (rev-harnez, high-tier review of today's fleet slices)
+- Fixed (test-first, both tests failed on the old code): `BrokerSessions` used `CombinedOutput`, so a
+  taia warning on stderr became a session name (busy.sh drops stderr); a ledger file holding `null`
+  loaded as a nil map and `ledger set` panicked. Tests: `TestBrokerSessionsIgnoresStderr`,
+  `TestLedgerNullFileLoadsWritable` in `internal/fleet`.
+- Open, for the slice that replaces the scripts: `scripts/fleet/regroup.sh` rebuilds the worker
+  command from `/proc/<pid>/cmdline` joined by spaces and runs it unquoted (`cd $cwd && $args`)
+  through splitty's comma-joined `--cmd`; an argument or cwd with a space or comma breaks the
+  resume, and the old worker is already killed (`kill -TERM`) before the new window is known to
+  start. `launch.sh` has the same unquoted join. A Go `fleet regroup` should pass argv, not a string.
+- `docs/FleetRun.md` still points operators at `busy.sh`; switch it to `harnez fleet status` once
+  the scripts are retired.
+- Unverified: the `taia broker sessions` output format (no header line assumed). The sandbox denies
+  the broker socket from this session, so `fleet status` without NAME args was not run live.
