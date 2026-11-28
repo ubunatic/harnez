@@ -17,10 +17,11 @@ func newFleetCmd() *cobra.Command {
 		Use:   "fleet",
 		Short: "Inspect taia worker sessions for the fleet workflow",
 		Long: `fleet inspects the taia worker sessions that a fleet manager drives.
-It is read-only: it reads the process table and asks the taia broker for
-the session list, and it never sends messages or signals.`,
+status is read-only: it reads the process table and asks the taia broker for
+the session list. ledger keeps a name-to-session-id map in a file you name; it
+does not contact the broker or signal any process.`,
 	}
-	cmd.AddCommand(newFleetStatusCmd())
+	cmd.AddCommand(newFleetStatusCmd(), newFleetLedgerCmd())
 	return cmd
 }
 
@@ -56,4 +57,65 @@ This replaces scripts/fleet/busy.sh.`,
 			return nil
 		},
 	}
+}
+
+func newFleetLedgerCmd() *cobra.Command {
+	var path string
+	cmd := &cobra.Command{
+		Use:   "ledger",
+		Short: "Keep the session name to session id map in a file",
+		Long: `ledger records which session id each taia session name currently has.
+Session ids change when a session restarts, so the name is the stable key.
+The file is always given with --ledger; there is no default location.`,
+	}
+	cmd.PersistentFlags().StringVar(&path, "ledger", "", "ledger file to read or update (required)")
+	_ = cmd.MarkPersistentFlagRequired("ledger")
+
+	cmd.AddCommand(&cobra.Command{
+		Use:   "set NAME ID",
+		Short: "Record or replace the session id for NAME",
+		Args:  cobra.ExactArgs(2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			l, err := fleet.LoadLedger(path)
+			if err != nil {
+				return fmt.Errorf("harnez fleet ledger set: %w", err)
+			}
+			l[args[0]] = args[1]
+			if err := l.Save(path); err != nil {
+				return fmt.Errorf("harnez fleet ledger set: %w", err)
+			}
+			return nil
+		},
+	}, &cobra.Command{
+		Use:   "get NAME",
+		Short: "Print the session id recorded for NAME",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			l, err := fleet.LoadLedger(path)
+			if err != nil {
+				return fmt.Errorf("harnez fleet ledger get: %w", err)
+			}
+			id, ok := l[args[0]]
+			if !ok {
+				return fmt.Errorf("harnez fleet ledger get: no session recorded for %q", args[0])
+			}
+			fmt.Fprintln(cmd.OutOrStdout(), id)
+			return nil
+		},
+	}, &cobra.Command{
+		Use:   "list",
+		Short: "Print NAME ID for every recorded session, sorted by name",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			l, err := fleet.LoadLedger(path)
+			if err != nil {
+				return fmt.Errorf("harnez fleet ledger list: %w", err)
+			}
+			for _, name := range l.Names() {
+				fmt.Fprintf(cmd.OutOrStdout(), "%s %s\n", name, l[name])
+			}
+			return nil
+		},
+	})
+	return cmd
 }

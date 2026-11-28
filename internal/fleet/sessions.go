@@ -7,19 +7,29 @@ import (
 	"strings"
 )
 
-// ListBrokerSessions returns the session names the taia broker lists, using
-// the first column of `taia broker sessions` as busy.sh does. It sends
-// nothing to the broker; it only asks for the list.
-func ListBrokerSessions(ctx context.Context) ([]string, error) {
+// BrokerSessions returns the raw output of `taia broker sessions`. It is a
+// variable so tests can substitute a fake listing; the default runs taia and
+// sends nothing to the broker beyond the list request.
+var BrokerSessions = func(ctx context.Context) (string, error) {
 	out, err := exec.CommandContext(ctx, "taia", "broker", "sessions").CombinedOutput()
 	if err != nil {
 		msg := strings.TrimSpace(string(out))
 		if msg == "" {
 			msg = err.Error()
 		}
-		return nil, fmt.Errorf("taia broker sessions: %s", msg)
+		return "", fmt.Errorf("taia broker sessions: %s", msg)
 	}
-	return ParseSessionNames(string(out)), nil
+	return string(out), nil
+}
+
+// ListBrokerSessions returns the session names the broker lists, taking the
+// first column of each line as busy.sh does.
+func ListBrokerSessions(ctx context.Context) ([]string, error) {
+	out, err := BrokerSessions(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return ParseSessionNames(out), nil
 }
 
 // ParseSessionNames takes the first whitespace-separated field of each
