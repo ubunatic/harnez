@@ -105,6 +105,12 @@ the repo tracks it; ticket 1333), and reports one line. The manager then writes 
 in `~/projects/.harnez/inbox/` with every session id (`taia --resume <id>`), the open owner
 decisions and the next round.
 
+Close the fleet only after that handoff exists. Confirm with `busy.sh` that each worker is idle.
+`taia broker stop` handles only headless `taia serve` sessions: on a TUI worker it exits 0 and
+does nothing. So send SIGTERM to the PID of each worker's `taia` process, matched on its exact
+`--name` argv field. Check that `taia broker sessions` is empty, then close the emptied terminal
+windows. Stop the hub last.
+
 ## Pitfalls
 
 - Launch terminals with `SPLITTY` and `SPLITTY_SOCK` unset, or the panes land in the caller's
