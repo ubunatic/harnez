@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"ubunatic.com/harnez/internal/telemetry"
+	"ubunatic.com/harnez/internal/testutil/socktest"
 )
 
 // Issue 1303 M1c: each Claude PostCompact writes one diagnostic note beside the
@@ -31,8 +32,11 @@ const (
 func isolateCompactEnv(t *testing.T) *fakeFills {
 	t.Helper()
 	root := t.TempDir()
+	// The runtime dir holds the collector socket, so it comes from socktest to
+	// keep the path under the sun_path limit when TMPDIR is long (issue 1316).
+	runtimeDir := socktest.Dir(t)
 	t.Setenv("HOME", root)
-	t.Setenv("XDG_RUNTIME_DIR", filepath.Join(root, "run"))
+	t.Setenv("XDG_RUNTIME_DIR", runtimeDir)
 	t.Setenv("XDG_STATE_HOME", filepath.Join(root, "state"))
 	t.Setenv("XDG_DATA_HOME", filepath.Join(root, "data"))
 	t.Setenv("XDG_CONFIG_HOME", filepath.Join(root, "config"))
@@ -48,8 +52,11 @@ func isolateCompactEnv(t *testing.T) *fakeFills {
 	if err != nil {
 		t.Fatalf("Socket: %v", err)
 	}
-	if !strings.HasPrefix(sock, root) {
-		t.Fatalf("telemetry socket %q is outside the scratch root %q", sock, root)
+	if !strings.HasPrefix(sock, runtimeDir) {
+		t.Fatalf("telemetry socket %q is outside the scratch runtime dir %q", sock, runtimeDir)
+	}
+	if len(sock) > socktest.MaxPath {
+		t.Fatalf("telemetry socket %q is %d bytes, over the %d-byte sun_path limit", sock, len(sock), socktest.MaxPath)
 	}
 	return installFakeFills(t)
 }
