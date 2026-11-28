@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=schemas/fleet.schema.json
+# harnez fleet settings (internal/fleet, issue 1324). Zero values in Go are
+# never defaults: every deadline below is read from this file.
+# The values are proposals for the owner to confirm, not settled policy.
+deadlines:
+  # A worker still busy this long after its brief started gets a nudge to
+  # commit and write its handoff.
+  nudge_after: 30m
+  # A worker still busy this long after its brief started is asked to wrap up:
+  # commit, write the handoff file, then go idle. Must be later than nudge_after.
+  wrap_up_after: 2h

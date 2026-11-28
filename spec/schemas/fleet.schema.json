@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "harnez fleet settings",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["deadlines"],
+  "properties": {
+    "deadlines": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nudge_after", "wrap_up_after"],
+      "properties": {
+        "nudge_after": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*(ms|s|m|h)$"
+        },
+        "wrap_up_after": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*(ms|s|m|h)$"
+        }
+      }
+    }
+  }
+}

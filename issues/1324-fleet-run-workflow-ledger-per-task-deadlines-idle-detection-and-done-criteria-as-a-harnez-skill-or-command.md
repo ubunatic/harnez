@@ -169,3 +169,16 @@ prints `FWD <sender>: <verbatim>` for each peer message, forwards `TO <name>: <t
      clean commit.
   4. Standard briefs per round, built from a spec template.
   5. Broker reply path: confirm delivery, not only "queued" (see the feedback note above).
+
+## Progress 2026-11-28 (worker upd-harnez, WORK5: host check and deadlines slice)
+- Verified on the host: `harnez fleet status` with no names works live. It lists all 24 `taia broker
+  sessions` entries as busy or idle, matching `scripts/fleet/busy.sh`. This closes the live check that
+  the earlier notes left open.
+- Done: slice 2, deadlines. `spec/fleet.yaml` holds `deadlines.nudge_after: 30m` and
+  `deadlines.wrap_up_after: 2h`, validated by `spec/schemas/fleet.schema.json`. Load path:
+  `internal/fleet/spec.go` (`LoadDeadlines`, reads the embedded spec; wrap-up must be later than nudge).
+  `harnez fleet deadlines` prints `nudge ...` and `wrap-up ...`. Tests: `internal/fleet/spec_test.go`,
+  `cmd/harnez/fleet_deadlines_test.go`.
+- The values are proposals for the owner to confirm; they are not Go defaults.
+- Next slices, in order: 3. nudge and done check (consumes the deadlines); 4. standard briefs;
+  5. broker reply path (depends on upd-taia).

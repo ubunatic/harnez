@@ -21,8 +21,24 @@ status is read-only: it reads the process table and asks the taia broker for
 the session list. ledger keeps a name-to-session-id map in a file you name; it
 does not contact the broker or signal any process.`,
 	}
-	cmd.AddCommand(newFleetStatusCmd(), newFleetLedgerCmd())
+	cmd.AddCommand(newFleetStatusCmd(), newFleetLedgerCmd(), newFleetDeadlinesCmd())
 	return cmd
+}
+
+func newFleetDeadlinesCmd() *cobra.Command {
+	return &cobra.Command{
+		Use:   "deadlines",
+		Short: "Print the per-task nudge and wrap-up deadlines from spec/fleet.yaml",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, args []string) error {
+			d, err := fleet.LoadDeadlines()
+			if err != nil {
+				return fmt.Errorf("harnez fleet deadlines: %w", err)
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "nudge %s\nwrap-up %s\n", d.Nudge, d.WrapUp)
+			return nil
+		},
+	}
 }
 
 func newFleetStatusCmd() *cobra.Command {
