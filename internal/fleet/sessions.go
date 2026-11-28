@@ -11,9 +11,14 @@ import (
 // variable so tests can substitute a fake listing; the default runs taia and
 // sends nothing to the broker beyond the list request.
 var BrokerSessions = func(ctx context.Context) (string, error) {
-	out, err := exec.CommandContext(ctx, "taia", "broker", "sessions").CombinedOutput()
+	// Only stdout carries the listing; stderr is kept for the error message,
+	// as busy.sh drops it with 2>/dev/null.
+	cmd := exec.CommandContext(ctx, "taia", "broker", "sessions")
+	var stderr strings.Builder
+	cmd.Stderr = &stderr
+	out, err := cmd.Output()
 	if err != nil {
-		msg := strings.TrimSpace(string(out))
+		msg := strings.TrimSpace(stderr.String())
 		if msg == "" {
 			msg = err.Error()
 		}

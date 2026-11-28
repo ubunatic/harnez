@@ -28,6 +28,10 @@ func LoadLedger(path string) (Ledger, error) {
 	if err := json.Unmarshal(raw, &l); err != nil {
 		return nil, fmt.Errorf("parse ledger %s: %w", path, err)
 	}
+	if l == nil {
+		// JSON null decodes to a nil map; callers assign into the result.
+		l = Ledger{}
+	}
 	return l, nil
 }
 

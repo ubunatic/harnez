@@ -65,3 +65,20 @@ func TestLedgerCorruptFileIsError(t *testing.T) {
 		t.Fatalf("corrupt ledger should fail naming the step, got %v", err)
 	}
 }
+
+// A ledger file holding JSON null decodes to a nil map; set must still work
+// instead of panicking on assignment to a nil map.
+func TestLedgerNullFileLoadsWritable(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "ledger.json")
+	if err := os.WriteFile(path, []byte("null\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	l, err := LoadLedger(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if l == nil {
+		t.Fatal("LoadLedger returned a nil map for a null file")
+	}
+	l["w1"] = "peer-a"
+}
