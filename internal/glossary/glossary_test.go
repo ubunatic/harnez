@@ -16,7 +16,11 @@ func TestLoadBaseGlossary(t *testing.T) {
 	if g.Version != 1 {
 		t.Errorf("Version = %d, want 1", g.Version)
 	}
-	wantTerms := []string{"context usage", "context window", "compaction limit", "cached re-read"}
+	wantTerms := []string{
+		"context usage", "context window", "compaction limit", "cached re-read",
+		// Fleet workflow terms (issue 1334).
+		"fleet", "manager", "worker", "hub", "board", "brief", "round", "report line", "ledger", "sweep", "handoff",
+	}
 	if len(g.Terms) != len(wantTerms) {
 		t.Fatalf("len(Terms) = %d, want %d", len(g.Terms), len(wantTerms))
 	}

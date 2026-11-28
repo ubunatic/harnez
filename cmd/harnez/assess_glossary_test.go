@@ -3,13 +3,22 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"ubunatic.com/harnez/internal/glossary"
 )
 
 func TestAssessGlossaryCommand(t *testing.T) {
+	// The term count comes from the embedded spec, so adding a term does not need a test edit.
+	g, err := glossary.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantTerms := len(g.Terms)
 	dir := t.TempDir()
 	docsDir := filepath.Join(dir, "docs")
 	if err := os.MkdirAll(docsDir, 0o755); err != nil {
@@ -33,7 +42,7 @@ func TestAssessGlossaryCommand(t *testing.T) {
 		if !strings.Contains(got, "Glossary sources: spec/glossary.yaml") {
 			t.Errorf("output missing sources line:\n%s", got)
 		}
-		if !strings.Contains(got, "Active terms (4):") {
+		if !strings.Contains(got, fmt.Sprintf("Active terms (%d):", wantTerms)) {
 			t.Errorf("output missing active terms line:\n%s", got)
 		}
 		if !strings.Contains(got, `docs/Guide.md:1:14: forbidden term "context used"`) {
@@ -54,8 +63,8 @@ func TestAssessGlossaryCommand(t *testing.T) {
 		if err := json.Unmarshal(out.Bytes(), &rep); err != nil {
 			t.Fatalf("json.Unmarshal error = %v\nraw:\n%s", err, out.String())
 		}
-		if rep.TermCount != 4 {
-			t.Errorf("TermCount = %d, want 4", rep.TermCount)
+		if rep.TermCount != wantTerms {
+			t.Errorf("TermCount = %d, want %d", rep.TermCount, wantTerms)
 		}
 		if len(rep.Findings) != 1 || rep.Findings[0].Phrase != "context used" {
 			t.Errorf("Findings = %+v, want 1 finding for 'context used'", rep.Findings)

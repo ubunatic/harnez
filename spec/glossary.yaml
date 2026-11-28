@@ -84,3 +84,86 @@ terms:
       - "CachedTokensTotal"
     see_also:
       - "context usage"
+
+  # Fleet workflow terms (issue 1334). Generic on purpose: they name roles and steps, not the
+  # tool that implements them (harnez fleet, taia, taia-hub today).
+  - term: "fleet"
+    status: "preferred"
+    definition: "A set of worker sessions, usually one per repo, driven by one manager through rounds."
+    synonyms:
+      - "swarm"
+    see_also:
+      - "manager"
+      - "worker"
+      - "round"
+
+  - term: "manager"
+    status: "preferred"
+    definition: "The session that plans a fleet run, sends briefs, reads report lines and writes the final handoff."
+    see_also:
+      - "fleet"
+      - "worker"
+      - "brief"
+
+  - term: "worker"
+    status: "preferred"
+    definition: "One session in a fleet; it works on one repo, follows its brief and sends one report line per round."
+    see_also:
+      - "fleet"
+      - "manager"
+      - "report line"
+
+  - term: "hub"
+    status: "preferred"
+    definition: "The relay that collects report lines from workers for the manager to read."
+    see_also:
+      - "board"
+      - "report line"
+
+  - term: "board"
+    status: "preferred"
+    definition: "A standard message board (for example IRC or Matrix) with a GUI or web UI, where report lines are posted and the owner can read them."
+    see_also:
+      - "hub"
+      - "report line"
+
+  - term: "brief"
+    status: "preferred"
+    definition: "The task message the manager sends a worker for one round, tagged so its session can be found later."
+    see_also:
+      - "round"
+      - "manager"
+
+  - term: "round"
+    status: "preferred"
+    definition: "One pass of a fleet over its repos with one brief per worker, such as update, work, high or wrap."
+    see_also:
+      - "brief"
+      - "fleet"
+
+  - term: "report line"
+    status: "preferred"
+    definition: "The one-line status a worker sends to the hub at the end of a round: tag, done, partial or blocked, then the details."
+    see_also:
+      - "hub"
+      - "board"
+
+  - term: "ledger"
+    status: "preferred"
+    definition: "The file that maps each stable worker name to its current session id."
+    code_names:
+      - "Ledger"
+    see_also:
+      - "worker"
+
+  - term: "sweep"
+    status: "preferred"
+    definition: "The read-only end check of a fleet run per repo: level with origin, dirty files, handoff present, inbox ignored."
+    see_also:
+      - "handoff"
+
+  - term: "handoff"
+    status: "preferred"
+    definition: "A dated note that lets the next session resume: what was done, what is open, owner questions."
+    see_also:
+      - "sweep"
