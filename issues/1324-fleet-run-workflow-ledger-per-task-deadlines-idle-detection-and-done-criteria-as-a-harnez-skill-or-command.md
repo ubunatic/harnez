@@ -1,10 +1,10 @@
 # 1324 — Fleet run workflow: ledger, per-task deadlines, idle detection and done criteria as a harnez skill or command
 
-**Status**: Open
+**Status**: In Progress — status, ledger and deadlines slices done; send, wait, sweep, handoff, regroup/launch next
 **Priority**: P2 (Medium)
 **Severity**: Minor
 **Category**: Feature
-**Related**: 1316 (server tests fail on socket paths > 107 bytes under a long TMPDIR; hit by the
+**Related**: 1334 (fleeting skill), 1335 (board research), 1316 (server tests fail on socket paths > 107 bytes under a long TMPDIR; hit by the
 same run), 1323 (repo.yaml vs reuse lint; a run failure), 378 (uman fleet git history; different
 scope). Taia issues on the broker reply path and session state, and uman issues on the repo
 list and order, are referenced by the spec but not numbered here (unverified).
@@ -35,10 +35,40 @@ forwarder session. The orchestrator did the bookkeeping by hand:
   `internal/server` tests failed in this run for that reason only.
 
 ## 3. Implementation & Verification Plan
-- Decide the form: skill (`docs/commands/`) first, or a `harnez fleet` subcommand. Decision open.
-- Ledger format and the done check are the first deliverables. Verify on a small fixed list of
-  repos with a scripted dry run before any live run.
-- Deadlines: measure from the first live run and set them in `spec/`, not in Go code.
+
+Form decided (2026-11-28, owner-agreed design): both. The workflow is the harness-agnostic
+`fleeting` skill (1334); `harnez fleet` is one implementation of its steps.
+
+**Coupling principle (owner):** harnez, taia and uman must each be usable alone. Every taia
+call goes through one adapter in `internal/fleet` (today `sessions.go`: `BrokerSessions`); no
+other code shells out to taia. Generic terms only (`spec/glossary.yaml`: fleet, manager, worker,
+hub, board, brief, round, report line, ledger, sweep, handoff).
+
+Done:
+
+- [x] `harnez fleet status` — busy, idle or absent from the process table (efdbcb70; review fix
+  92e2ac42). Live check on the host passed (WORK5 note below).
+- [x] `harnez fleet ledger set|get|list` — name to session id map (9ce7a3dc; null-file fix 92e2ac42).
+- [x] `harnez fleet deadlines` — nudge and wrap-up deadlines from `spec/fleet.yaml` (85df0851).
+
+Next slices, in order (each with tests; no taia needed unless named):
+
+1. **`fleet send`** — briefs and per-provider tier profiles in `spec/fleet.yaml`; renders the
+   brief for a worker to stdout. No taia: the manager (or the taia adapter) delivers it.
+2. **`fleet wait`** — waits for report lines behind a board adapter interface. The first adapter
+   reads the taia-hub log; a standard board adapter follows from 1335.
+3. **`fleet sweep`** — read-only end check per repo: level with origin, dirty files, handoff
+   present, inbox ignored by git. Pure git and file checks; no taia.
+4. **`fleet handoff`** — writes the dated manager handoff from the ledger and sweep results.
+5. **`fleet regroup` and `fleet launch`** — pass argv, never a joined shell string (fixes the
+   quoting defect in the review note below); they call the taia launcher through the one adapter.
+6. **Retire `scripts/fleet/`** once 1-5 cover it; switch `docs/FleetRun.md` to the commands.
+
+Verification: unit tests per slice with fake process trees, fake adapters and temp git repos;
+one scripted dry run on a fixed repo list before a live run. Deadline values stay owner proposals
+in `spec/`, not Go defaults.
+
+Related: 1334 (fleeting skill), 1335 (standard message board research; taia-hub stays until then).
 
 ## Appendix: scripts used in the 2026-11-28 run
 
@@ -182,7 +212,7 @@ prints `FWD <sender>: <verbatim>` for each peer message, forwards `TO <name>: <t
   `cmd/harnez/fleet_deadlines_test.go`.
 - The values are proposals for the owner to confirm; they are not Go defaults.
 - Next slices, in order: 3. nudge and done check (consumes the deadlines); 4. standard briefs;
-  5. broker reply path (depends on upd-taia).
+  5. broker reply path (depends on upd-taia). Superseded by the slice list in §3 (2026-11-28).
 
 ## Review 2026-11-28 (rev-harnez, high-tier review of today's fleet slices)
 - Fixed (test-first, both tests failed on the old code): `BrokerSessions` used `CombinedOutput`, so a
