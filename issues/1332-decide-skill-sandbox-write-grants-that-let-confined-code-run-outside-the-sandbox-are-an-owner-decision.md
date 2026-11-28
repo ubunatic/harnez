@@ -26,3 +26,11 @@ critical list ("secret or security exposure") did not make this case obvious.
   later (Exec= entries, autostart, systemd units, rc files, PATH dirs, module caches)".
 - Follow the copyable-doc flow in AGENTS.md (`make install`, `harnez init -d .`, commit source
   and copy); `TestRootDocCopiesMatchSources` and `harnez apply` keep the skill in sync.
+
+## Options 2026-11-28 (owner question, worker upd-harnez)
+- (a) Add the rule 5 bullet as in section 3 as written: a write grant that lets confined code run outside
+  the sandbox later is an owner decision, not a worker decision.
+- (b) Also cover the existing sandbox write list in the skill, so workers see which entries already reach
+  outside the sandbox.
+- Recommendation: (a) now; (b) only if the owner wants the existing list reviewed.
+- Not decided by the worker. Stays Open.

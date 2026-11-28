@@ -29,3 +29,14 @@ Unverified which side should win in each case. Wanted: one decision per conflict
 
 ## 3. Implementation & Verification Plan
 Decide each conflict, edit config.yaml rule text, regenerate the rules, update 1324's worker policy.
+
+## Options 2026-11-28 (owner question, worker upd-harnez)
+Per conflict, one side has to win in the rule text:
+- Failed gate vs install: (a) a failed gate blocks install; (b) install proceeds when the failure is
+  environment-only and the brief says so. Recommendation: (a), with (b) as an explicit brief exception.
+- Quota-1 vs background run: (a) the run stays in the foreground under the quota wrapper; (b) background
+  runs are allowed and the quota check moves to the caller. Recommendation: (a) until the wrapper supports
+  background.
+- Pipe to `tail` vs exit status: (a) record the `go test` exit status, never a pipe's; (b) accept piped output.
+  Recommendation: (a), already the practice in 1330.
+- Not decided by the worker. Stays Open; each choice needs one line in config.yaml rule text.

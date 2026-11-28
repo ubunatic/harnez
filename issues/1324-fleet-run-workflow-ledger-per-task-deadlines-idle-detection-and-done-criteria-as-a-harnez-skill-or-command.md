@@ -135,3 +135,22 @@ prints `FWD <sender>: <verbatim>` for each peer message, forwards `TO <name>: <t
 
 ## Note 2026-11-28 (rerun kit)
 - Shell prototype of this ticket: `scripts/fleet/` (launch, send, busy, watch, regroup; briefs per round) and runbook `docs/FleetRun.md`. A harnez command should replace it; the scripts define the expected behaviour.
+
+## Progress 2026-11-28 (worker upd-harnez, first slice)
+- Form decision for this slice: a `harnez fleet` subcommand (not a skill). `harnez fleet status [NAME...]`
+  is a port of `scripts/fleet/busy.sh`: prints `NAME busy|idle|absent`, read-only.
+- Code: `internal/fleet` (procfs table, `SessionPID` exact `--name` match, descendant busy rule, broker
+  name list parser) and `cmd/harnez/fleet.go` (command, registered in `main.go`).
+- Tests: `internal/fleet` (busy/idle/absent, exact name match, recursive descendants, plugin-only idle,
+  comm with parentheses, unreadable entries, missing root) and `cmd/harnez` `TestFleetStatus*` on a fake
+  proc root. No broker in tests.
+- Live check: `harnez fleet status upd-harnez nosuch-session` prints `busy` and `absent`, exit 0.
+- Broker path not verified: `harnez fleet status` with no names fails today with
+  `taia broker sessions: ... connect: operation not permitted` (exit 1, error surfaced). This waits on upd-taia.
+- Still open, next slices (each its own commit, ticket stays Open):
+  1. Ledger: a name-to-session-id map kept by the tool, so a session id change does not lose a worker.
+  2. Deadlines in `spec/` with a JSON schema, never as Go defaults (see `docs/Spec.md`).
+  3. Nudge and done check: message only busy workers; a done check that needs a handoff file and a clean
+     commit before a worker counts as done.
+  4. Standard briefs per round, built from a spec template.
+  5. Broker reply path once `taia broker` works (depends on upd-taia); add an end-to-end check then, not before.

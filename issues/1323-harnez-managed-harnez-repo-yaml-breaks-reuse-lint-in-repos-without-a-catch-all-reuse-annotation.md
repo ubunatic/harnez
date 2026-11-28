@@ -61,3 +61,10 @@ blocked the test and install gate in three repos, so it is raised from P2.
   stays open for the owner. Options: (a) keep the warning only; (b) stamp the header with a
   configured copyright and license (spec value, never a Go default). The warning already gives the
   owner the paste-ready block.
+
+## Options 2026-11-28 (owner question, worker upd-harnez)
+- (a) Keep the warning only. Status quo: `harnez` names the missing annotation and gives a paste-ready block.
+- (b) Stamp an SPDX header into `.harnez/repo.yaml` with a copyright holder and license taken from spec
+  config, never a Go default. Needs the owner's choice of holder and license for other people's repos.
+- Recommendation: (a) until the owner picks a holder and license; (b) is a small change once they do.
+- Not decided by the worker. Stays Open.
