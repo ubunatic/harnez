@@ -154,3 +154,18 @@ prints `FWD <sender>: <verbatim>` for each peer message, forwards `TO <name>: <t
      commit before a worker counts as done.
   4. Standard briefs per round, built from a spec template.
   5. Broker reply path once `taia broker` works (depends on upd-taia); add an end-to-end check then, not before.
+
+## Progress 2026-11-28 (worker upd-harnez, ledger slice)
+- Done: slice 1, ledger. `harnez fleet ledger --ledger PATH set|get|list` keeps a name-to-session-id map
+  in a JSON file. The path is required (no default location). Writes are atomic (temp file, rename).
+  Code: `internal/fleet/ledger.go`, `cmd/harnez/fleet.go`. Tests: `internal/fleet/ledger_test.go`,
+  `cmd/harnez/fleet_broker_test.go` (ledger commands and the no-name status path).
+- No-name `harnez fleet status` is covered by a fake broker listing in tests (`fleet.BrokerSessions` is
+  substituted). The live check needs the host: the worker sandbox blocks the abstract socket
+  `@taia.channels.*`, so `taia broker sessions` cannot be run from a worker session.
+- Next slices, in order:
+  2. Deadlines in `spec/` with a JSON schema, never as Go defaults (see `docs/Spec.md`).
+  3. Nudge and done check: message only busy workers; a worker counts as done only with a handoff file and a
+     clean commit.
+  4. Standard briefs per round, built from a spec template.
+  5. Broker reply path: confirm delivery, not only "queued" (see the feedback note above).
