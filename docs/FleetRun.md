@@ -40,8 +40,10 @@ Run them in this order. Each round sends one brief from `scripts/fleet/briefs/` 
 | 1 Update | `update.txt` | `UPDATE-<repo> ok\|blocked\|failed` |
 | 2 P1 | `p1.txt` | `P1-<repo> done\|partial\|blocked\|none\|owner\|escalate` |
 | 3 Top | `top.txt` (gokay, P1, stale issues, roadmap, coordination) | `TOP-<repo> ...` |
+| Work | `work.txt` (handoff next step, P1, P2; up to 3 tickets) | `WORK-<repo> done\|partial\|blocked` |
 | Wrap-up | `wrapup.txt` (commit, handoff doc in `.harnez/inbox/`) | one state line |
 
+`work` is the pick-up round for a later session: it syncs first, so it can run without round 1.
 Round 1 gates the rest: a repo that is `blocked` (dirty, diverged, sandbox denial) gets no further
 rounds until its blocker is resolved.
 
