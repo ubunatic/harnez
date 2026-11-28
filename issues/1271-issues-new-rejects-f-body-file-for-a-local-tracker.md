@@ -1,6 +1,6 @@
 # 1271 — issues new rejects -F/--body-file for a local tracker
 
-**Status**: Open
+**Status**: Backlog — P3 issues new -F for local tracker; edit-after-new works, after the 50 cap triage
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: Feature

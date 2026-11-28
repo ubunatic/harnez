@@ -1,6 +1,6 @@
 # 1272 — issues new warns that open PRs were not checked (HTTP 404) on every call when origin is not a reachable forge repo
 
-**Status**: Open
+**Status**: Backlog — P3 noisy 404 note; folded into 1328 when promoted, after the 50 cap triage
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: Bug

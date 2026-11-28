@@ -1,6 +1,6 @@
 # 1251 — issue skill treats push --dry-run as a permission check and misreads a branch-protection rejection
 
-**Status**: Open
+**Status**: Backlog — P3 skill wording; low impact, after the 50 cap triage
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: Docs

@@ -1,6 +1,6 @@
 # 1244 — Add Orchestrator (Neon) as a Harnez model
 
-**Status**: Open
+**Status**: Backlog — P2 add Neon orchestrator model; add spec entry when needed, after the 50 cap triage
 **Priority**: P2 (Medium)
 **Severity**: Minor
 **Category**: Feature

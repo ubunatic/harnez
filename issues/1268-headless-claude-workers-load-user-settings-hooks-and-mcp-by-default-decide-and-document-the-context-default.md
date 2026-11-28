@@ -1,6 +1,6 @@
 # 1268 — headless Claude workers load user settings, hooks and MCP by default; decide and document the context default
 
-**Status**: Open
+**Status**: Backlog — P3 headless Claude defaults doc; no current demand, after the 50 cap triage
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: Docs

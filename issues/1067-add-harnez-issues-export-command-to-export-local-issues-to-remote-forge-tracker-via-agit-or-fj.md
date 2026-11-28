@@ -1,6 +1,6 @@
 # 1067 — Add harnez issues export command to export local issues to remote forge tracker via AGit or fj
 
-**Status**: Open
+**Status**: Backlog — P2 issues export to forge; no current demand, after the 50 cap triage
 **Priority**: P2 (Medium)
 **Severity**: Minor
 **Category**: Feature

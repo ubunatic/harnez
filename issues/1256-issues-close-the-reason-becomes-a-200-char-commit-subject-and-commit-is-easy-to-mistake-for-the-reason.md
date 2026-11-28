@@ -1,6 +1,6 @@
 # 1256 — issues close: the reason becomes a 200+ char commit subject, and --commit is easy to mistake for the reason
 
-**Status**: Open
+**Status**: Backlog — P3 long close commit subjects; cosmetic, after the 50 cap triage
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: UX

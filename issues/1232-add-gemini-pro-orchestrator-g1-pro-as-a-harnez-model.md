@@ -1,6 +1,6 @@
 # 1232 — Add gemini-pro-orchestrator-g1-pro as a Harnez model
 
-**Status**: Open
+**Status**: Backlog — P2 add Gemini orchestrator model; add spec entry when needed, after the 50 cap triage
 **Priority**: P2 (Medium)
 **Severity**: Minor
 **Category**: Feature

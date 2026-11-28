@@ -1,6 +1,6 @@
 # 1328 — Tracker CLI and git push noise seen by fleet workers: PR check 404 note, inbox hint, find caps, active-cap warning, LFS lock hint
 
-**Status**: Open
+**Status**: Backlog — P3 worker noise batch; revisit with 1334 skill, after the 50 cap triage
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: Agentic Ergonomics

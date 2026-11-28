@@ -1,6 +1,6 @@
 # 1257 — Native Read guard denies re-reading a file that changed since the first read
 
-**Status**: Open
+**Status**: Backlog — P3 Read-guard re-read friction; workaround exists (harnez read), after the 50 cap triage
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: Bug

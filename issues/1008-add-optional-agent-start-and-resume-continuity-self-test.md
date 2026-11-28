@@ -1,6 +1,6 @@
 # 1008 — Add optional agent start and resume continuity self-test
 
-**Status**: Open
+**Status**: Backlog — P2 start/resume continuity self-test; optional, after the 50 cap triage
 **Priority**: P2 (Medium)
 **Severity**: Minor
 **Category**: Self-test / agent lifecycle

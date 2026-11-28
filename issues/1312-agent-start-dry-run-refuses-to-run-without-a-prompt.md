@@ -1,6 +1,6 @@
 # 1312 — agent start --dry-run refuses to run without a prompt
 
-**Status**: Open
+**Status**: Backlog — P3 dry-run needs a prompt; trivial workaround, after the 50 cap triage
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: Bug

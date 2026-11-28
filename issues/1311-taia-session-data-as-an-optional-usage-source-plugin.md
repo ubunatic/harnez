@@ -1,6 +1,6 @@
 # 1311 — Taia session data as an optional usage source plugin
 
-**Status**: Open
+**Status**: Backlog — P3 taia usage source; waits on 1310 M1 and the coupling principle, after the 50 cap triage
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: Feature

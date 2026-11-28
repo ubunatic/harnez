@@ -1,6 +1,6 @@
 # 1313 — harnez agent send and list reach taia serve sessions through taia broker
 
-**Status**: Open
+**Status**: Backlog — P3 agent send via taia broker; 1324 one-adapter plan covers the fleet need, after the 50 cap triage
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: Feature

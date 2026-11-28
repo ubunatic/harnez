@@ -1,6 +1,6 @@
 # 1274 — Add `/rewind` command similar to Claude Code and AGY
 
-**Status**: Open
+**Status**: Backlog — P2 /rewind command; large, no current demand, after the 50 cap triage
 **Priority**: P2 (Medium)
 **Severity**: Moderate
 **Category**: Feature

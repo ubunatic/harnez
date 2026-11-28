@@ -1,6 +1,6 @@
 # 1102 — pre-push ticket-number lint checks the working tree, not the pushed commits
 
-**Status**: Open
+**Status**: Backlog — P3 pre-push lint edge; no incident since filing, after the 50 cap triage
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: Bug

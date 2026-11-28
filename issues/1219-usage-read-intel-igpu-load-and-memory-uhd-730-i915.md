@@ -1,6 +1,6 @@
 # 1219 — usage: read Intel iGPU load and memory (UHD 730, i915)
 
-**Status**: Open
+**Status**: Backlog — P2 Intel iGPU metrics; nice-to-have, after the 50 cap triage
 **Priority**: P2 (Medium)
 **Severity**: Moderate
 **Category**: Feature

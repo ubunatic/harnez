@@ -1,6 +1,6 @@
 # 1260 — Tests leak model blocks into the shared test state dir
 
-**Status**: Open
+**Status**: Backlog — P3 test state dir leak; no failure reported, after the 50 cap triage
 **Priority**: P3 (Low)
 **Severity**: Minor
 **Category**: Bug
