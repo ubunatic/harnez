@@ -228,3 +228,10 @@ prints `FWD <sender>: <verbatim>` for each peer message, forwards `TO <name>: <t
   the scripts are retired.
 - Unverified: the `taia broker sessions` output format (no header line assumed). The sandbox denies
   the broker socket from this session, so `fleet status` without NAME args was not run live.
+
+## Decision 2026-11-28 (manager under /decide, owner asked for it)
+
+- Workers get no new sandbox grant for the board (1335). `fleet wait` therefore reads report
+  lines on the manager side only: the taia-hub log adapter first, a board adapter (ergo first,
+  per 1335) later, both run by the manager or the host-side taia bridge, never by a worker.
+- Active-ticket cap stays at 50; it is not raised.

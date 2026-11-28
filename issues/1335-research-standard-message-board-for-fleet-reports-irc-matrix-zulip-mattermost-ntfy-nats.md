@@ -79,3 +79,14 @@ Canary plan (after the recommendation, before any adapter code):
    full fleet run on the board.
 
 Owner questions: which candidate to canary first; localhost TCP versus a socket grant for workers.
+
+## Decision 2026-11-28 (manager under /decide, owner asked for it)
+
+- Canary candidate: **ergo (IRC) first**; a web client is optional. Zulip is the fallback if
+  per-round threads prove necessary.
+- The canary must verify every UNVERIFIED fact above from primary sources (record the URL)
+  **before any adapter code** is written.
+- **No new sandbox grant for workers**, neither localhost TCP nor a socket. Workers keep sending
+  report lines over taia channels; only the host-side taia bridge plugin or the manager talks to
+  the board. Canary step 2 changes accordingly: post from the manager or the host-side bridge,
+  not from a sandboxed worker. The "localhost TCP vs socket" owner question is closed by this.
