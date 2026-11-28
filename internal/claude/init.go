@@ -1215,6 +1215,9 @@ func RunInitWithVariant(dir string, cfg *Config, opts InitOptions) error {
 	for _, w := range CheckProjectDrift(dir) {
 		fmt.Printf("  ⚠️  drift: %s\n", w)
 	}
+	for _, w := range CheckReuseCoverage(dir) {
+		fmt.Printf("  ⚠️  %s\n", w)
+	}
 
 	if update {
 		withSummary = true

@@ -45,3 +45,19 @@ blocked the test and install gate in three repos, so it is raised from P2.
 - Separate sandbox cause hiding it: `reuse lint` multiprocessing needs POSIX semaphores, which the taia sandbox
   denied without `--allow-write /dev/shm` (taia issue filed); workers saw that failure first.
 - Unverified: that `harnez init` itself writes the file headerless (upd-pdf-doctor guess), so the failure would recur.
+
+## Note 2026-11-28 (P1 cycle): detect-and-hint shipped; SPDX header is an owner decision
+- Shipped the detect-and-hint option in the init path: `internal/claude/reuse_coverage.go`
+  (`CheckReuseCoverage`), called from `internal/claude/init.go` after the drift check. In a REUSE repo
+  (REUSE.toml or LICENSES/ present) whose `.harnez/repo.yaml` has no SPDX header and no REUSE.toml
+  `[[annotations]]` path covering it (`**`, `.harnez/**`, `.harnez/repo.yaml`), init prints one warning
+  with a ready-to-paste REUSE.toml block. It is a warning, not a failure. Any other glob counts as not
+  covering. Tests: `internal/claude/reuse_coverage_test.go`.
+- Checked read-only: `internal/repocfg` Set keeps a hand-written head comment (SPDX lines included);
+  test `TestSetKeepsHandWrittenHeadComment` in `internal/repocfg/edit_test.go`.
+- Acceptance "harnez names the missing annotation" is met by the warning. Closing on that basis.
+- OWNER decision, not implemented: write an SPDX header into `.harnez/repo.yaml` in `writeRepoConfig`.
+  It needs a copyright holder and license choice for other people's repos (harnez is public), so it
+  stays open for the owner. Options: (a) keep the warning only; (b) stamp the header with a
+  configured copyright and license (spec value, never a Go default). The warning already gives the
+  owner the paste-ready block.

@@ -276,3 +276,26 @@ func TestResultNeedsInitFollowsSpecRenderKeys(t *testing.T) {
 		}
 	}
 }
+
+// A head comment a user adds by hand, such as an SPDX header, must survive a
+// Set round trip: the yaml.Node edit keeps comments on the document node.
+func TestSetKeepsHandWrittenHeadComment(t *testing.T) {
+	body := "# SPDX-FileCopyrightText: 2026 Example\n# SPDX-License-Identifier: MIT\n\n" + fixture
+	dir := writeFixture(t, body)
+	res, err := set(t, dir, "rules.quota", "false")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !res.Changed {
+		t.Fatal("Set should rewrite the file")
+	}
+	got := readRepo(t, dir)
+	for _, want := range []string{"# SPDX-FileCopyrightText: 2026 Example", "# SPDX-License-Identifier: MIT"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("hand-written head comment %q lost after Set:\n%s", want, got)
+		}
+	}
+	if strings.Index(got, "# SPDX-License-Identifier") > strings.Index(got, "version:") {
+		t.Errorf("head comment moved below the first key:\n%s", got)
+	}
+}
