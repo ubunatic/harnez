@@ -57,6 +57,7 @@ Examples:
 			}
 			textOpts := readcard.TextOptions{ShowLineNumbers: number, LineRange: lineRange, Head: head, Tail: tail}
 			var results []any
+			skipped, failed := 0, 0
 			paths := args
 			if len(paths) == 0 {
 				paths = []string{"-"}
@@ -76,16 +77,18 @@ Examples:
 					res, err = readcard.ReadFile(file, textOpts)
 				}
 				if err != nil {
-					if len(paths) == 1 {
-						return err
-					}
 					clean := filepath.Clean(file)
 					if (clean == filepath.Join(".harnez", "rules", "Local.md") || clean == filepath.Join(".harnez", "rules", "Quota.md")) && errors.Is(err, os.ErrNotExist) {
 						fmt.Fprintf(cmd.OutOrStdout(), "=== %s (absent, optional) ===\n", file)
+						skipped++
 						continue
+					}
+					if len(paths) == 1 {
+						return err
 					}
 					message := strings.ReplaceAll(strings.ReplaceAll(err.Error(), "\n", " "), "\r", " ")
 					fmt.Fprintf(cmd.ErrOrStderr(), "harnez read: %s: %s\n", file, message)
+					failed++
 					continue
 				}
 				originalStats := res.TokenStats
@@ -154,7 +157,8 @@ Examples:
 					}
 				}
 			}
-			if len(results) == 0 {
+			// Only absent optional files were requested: nothing to read, but not an error.
+			if len(results) == 0 && (failed > 0 || skipped == 0) {
 				return fmt.Errorf("harnez read: no input files could be read")
 			}
 			if jsonOutput {

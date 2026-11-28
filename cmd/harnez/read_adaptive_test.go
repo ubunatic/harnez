@@ -156,6 +156,21 @@ func TestReadMultipleFilesTreatsMissingLocalRulesAsOptional(t *testing.T) {
 	if err != nil || !strings.Contains(stderr, "Tools.md") || !strings.Contains(stderr, "no such file") {
 		t.Fatalf("missing Tools.md should remain an error: err=%v stdout=%q stderr=%q", err, out, stderr)
 	}
+	// A lone absent optional file (the worker's single-file call) must not fail or print usage.
+	out, stderr, err = read(local)
+	if err != nil || stderr != "" || strings.Contains(out, "Usage:") || !strings.Contains(out, "=== .harnez/rules/Local.md (absent, optional) ===") {
+		t.Fatalf("lone missing Local.md should be skipped with rc 0: err=%v stdout=%q stderr=%q", err, out, stderr)
+	}
+	// Only absent optional files: nothing to read, still not an error.
+	_, _, err = read(local, quota)
+	if err != nil {
+		t.Fatalf("all-absent optional files should not error: %v", err)
+	}
+	// A lone missing required file still errors.
+	_, stderr, err = read(tools)
+	if err == nil || strings.Contains(stderr, "absent, optional") {
+		t.Fatalf("lone missing Tools.md should error: err=%v stderr=%q", err, stderr)
+	}
 }
 
 func TestReadHookNativeProtocolAndRepeat(t *testing.T) {
