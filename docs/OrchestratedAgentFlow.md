@@ -181,3 +181,21 @@ Shape used for harnez, loom, cati and voxi in one session:
 What paid off: read-only container mounts exposed tests that rewrote tracked fixtures; the
 GitHub race job on 2 CPUs exposed unscaled timing budgets one per run until a sweep fixed all
 of them (804); annotations made failures readable without log access.
+
+## 7. Fleet update run with taia workers (2026-11-28)
+
+Case study: `docs/studies/2026-11-28-fleet-update-run-with-taia-workers.md`. Tool ticket: 1324.
+
+- **One interactive taia worker per repo**, named `upd-<repo>`, briefed by script with a tagged id
+  and a fixed one-line report. The orchestrator never edits code in the repos.
+- **Replies need a taia peer.** A script's `taia broker send` exits after queuing, so workers
+  report to a taia session (a forwarder, or the manager itself when it is a taia session).
+- **Busy = a non-`taia-*` descendant** of the worker's taia pid. The driver runs under bwrap, so
+  checking direct children misses it. Move or restart only workers that are idle on 3 checks in a row.
+- **Terminals:** strip `SPLITTY`/`SPLITTY_SOCK` before launching, otherwise the new splitty joins
+  the caller's. Put 4 workers in one splitty window; resume with `taia --resume <session-id>`.
+- **Grants:** any write grant that lets confined code run outside the sandbox later (desktop
+  Exec= entries, autostart, systemd units, rc files, PATH dirs, module caches) is the owner's call
+  even under `/decide`.
+- **Quota:** when a window runs low, send a wrap-up only to busy workers, and have each one commit
+  or write a ticket note, put a handoff in `.harnez/inbox/`, then go idle.
