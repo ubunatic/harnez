@@ -1,7 +1,7 @@
 # 1316 — server tests put XDG_RUNTIME_DIR under t.TempDir; socket path exceeds 107 bytes under a long TMPDIR
 
-**Status**: Open
-**Priority**: P2 (Medium)
+**Status**: Closed — 0f69de55: isolateCompactEnv takes XDG_RUNTIME_DIR from socktest.Dir and asserts the telemetry socket is under it and within socktest.MaxPath; the three tests in the 2026-11-28 note pass with the sandbox TMPDIR (make check-fast and GOWORK=off go test ./... pass; make test-pi not run, see 1314)
+**Priority**: P1 (High) — raised from P2 on 2026-11-28 under the owner's sandbox rule (severe sandbox issues are P1)
 **Severity**: Minor
 **Category**: Bug
 **Related**: #1310 (M1 review, where this was seen)
@@ -39,3 +39,5 @@ same error in three more tests: `TestPrepareClaudePostCompactReadsOnceAndArmsNot
 (`go test ./internal/server/ -run ... -count=1`). Their socket paths also sit under `t.TempDir()`.
 Unverified: that they share the `isolateCompactEnv` cause; the same fix may cover them, or they
 may need their own `socktest.Dir` change.
+
+**Note 2026-11-28 (fix, commit 0f69de55)**: the three tests in the note above all call `isolateCompactEnv` (claude_compact_fill_test.go, claude_compact_lifecycle_test.go), so the shared cause is confirmed. The fix is test-only; production `spec.go` path check is unchanged. `make test-pi` (via `make check`) was not run: it hangs (issue 1314).
