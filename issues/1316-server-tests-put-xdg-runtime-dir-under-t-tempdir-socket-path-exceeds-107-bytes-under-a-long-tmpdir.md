@@ -30,3 +30,12 @@ tests): they fail for any caller whose `TMPDIR` is long.
 - Optional guard: extend `TestNoRawUnixListen` (or add a sibling) to flag
   `Setenv("XDG_RUNTIME_DIR", …)` whose value isn't from `socktest`.
 - Verify: `TMPDIR=$(mktemp -d /tmp/<a 60+ char dir name>) go test ./internal/server/` passes.
+
+**Note 2026-11-28 (fleet update run, UPD-W1/W1b)**: `make check-fast` in this repo failed with the
+same error in three more tests: `TestPrepareClaudePostCompactReadsOnceAndArmsNothing`,
+`TestClaudeFillRollsBackPartialWriteAndNextAttemptFills` and
+`TestClaudeFillOnEventSkipsWhileTimerAttemptRuns` (`claude_compact_fill_test.go`,
+`claude_compact_lifecycle_test.go`). With `TMPDIR=/tmp/harnez/t` the three pass
+(`go test ./internal/server/ -run ... -count=1`). Their socket paths also sit under `t.TempDir()`.
+Unverified: that they share the `isolateCompactEnv` cause; the same fix may cover them, or they
+may need their own `socktest.Dir` change.
