@@ -476,9 +476,12 @@ func checkTruncatedMixed(t *testing.T, opts execOptions, tmp string, out, errOut
 		t.Fatalf("notice limit = %q, want %q", limit, wantLimit)
 	}
 
+	// The notice starts with a separator newline when the cut lands mid-line,
+	// and that newline sits in stdout before the match. It is not shown
+	// content, so the wire total may exceed the cap by exactly that one byte.
 	shownBytes := int64(len(shownOut)) + int64(errOut.Len())
-	if shownBytes > maxBytes {
-		t.Fatalf("shown %d bytes exceeds the shared byte cap %d", shownBytes, maxBytes)
+	if shownBytes > maxBytes+1 {
+		t.Fatalf("shown %d bytes exceeds the shared byte cap %d (plus one notice separator)", shownBytes, maxBytes)
 	}
 
 	// The spill holds the complete, untruncated stream verbatim.
@@ -510,8 +513,13 @@ func checkTruncatedMixed(t *testing.T, opts execOptions, tmp string, out, errOut
 	if row.OutputBytes == nil {
 		t.Fatal("OutputBytes not recorded")
 	}
-	if *row.OutputBytes != shownBytes {
-		t.Fatalf("OutputBytes = %d, want shown bytes %d (notice excluded)", *row.OutputBytes, shownBytes)
+	// The counted content is exact: within the cap, and equal to the wire
+	// bytes minus at most the one notice separator.
+	if *row.OutputBytes > maxBytes {
+		t.Fatalf("OutputBytes = %d exceeds the shared byte cap %d", *row.OutputBytes, maxBytes)
+	}
+	if d := shownBytes - *row.OutputBytes; d < 0 || d > 1 {
+		t.Fatalf("OutputBytes = %d, want shown bytes %d (notice excluded, at most one separator)", *row.OutputBytes, shownBytes)
 	}
 }
 

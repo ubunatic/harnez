@@ -34,3 +34,10 @@ Both packages pass when run alone. The exec failure is a byte-cap assertion that
 - Decide per test whether the assertion or the product is wrong. Replace sleeps and wall-clock budgets with explicit synchronisation (see `docs/TestTiers.md`: no sleeps, no raceFactor budgets).
 - Verify: both tests pass at `-count=50` under load, and the full `go test ./...` is green three runs in a row.
 - Out of scope here: `make test-pi` hang (issue 1314).
+
+## Progress 2026-11-28 (worker upd-harnez)
+
+- Exec cause (test bug, not product): `outputCap.notice` (`internal/exec/truncate.go`, about lines 387-399) writes a leading separator newline before the truncation notice. The test counted that separator as shown content, so it saw 4097 bytes against a 4096 cap. Fix: the check allows `maxBytes+1` for the separator, and the OutputBytes check requires the shown count to match `OutputBytes` within one byte. The product cap is unchanged.
+- Usage cause (test bug): the first `CollectLoadSnapshot` call on a cold cache took about 3 s (measured), past the 2 s test budget. Fix: `loadStreamSample` is a package var (default `CollectLoadSnapshot`); both `RunLoadStream` tests stub it and wait on a `sampled` channel instead of sleeping. The 10 s hang guard remains and only fires on a real hang.
+- Verified: targeted tests pass at `-count=30`; `go test ./internal/usage ./internal/exec -count=1` passes; full `HTO=0 harnez exec --quota-1 -- go test ./... -count=1` exits 0.
+- Not yet done: 50-run stress under load; the full suite has passed once of the three consecutive runs the ticket asks for. Status stays Open until those are recorded.

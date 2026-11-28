@@ -8,7 +8,6 @@ import (
 	"io"
 	"os"
 	"os/exec"
-	"strings"
 	"testing"
 	"time"
 )
@@ -30,18 +29,31 @@ func fakeScript(t *testing.T, body string) string {
 }
 
 func TestRunLoadStream_StopsOnContextCancel(t *testing.T) {
-	orig := loadStreamInterval
-	loadStreamInterval = 5 * time.Millisecond
-	defer func() { loadStreamInterval = orig }()
+	origInterval, origSample := loadStreamInterval, loadStreamSample
+	loadStreamInterval = time.Millisecond
+	// Stub the hardware probes: the real first sample can take seconds on a
+	// cold cache, which says nothing about cancellation.
+	sampled := make(chan struct{}, 1)
+	loadStreamSample = func() LoadSnapshot {
+		select {
+		case sampled <- struct{}{}:
+		default:
+		}
+		return LoadSnapshot{}
+	}
+	t.Cleanup(func() { loadStreamInterval, loadStreamSample = origInterval, origSample })
 
 	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	// A stdin that stays open, so only the context can stop the loop.
+	in := &blockingReader{closed: make(chan struct{})}
+	defer close(in.closed)
 	var out bytes.Buffer
-	in := strings.NewReader("") // already "empty"; blocks reads until EOF is hit immediately? see below
 
 	done := make(chan error, 1)
 	go func() { done <- RunLoadStream(ctx, &out, in) }()
 
-	time.Sleep(20 * time.Millisecond)
+	<-sampled // the loop is running and has taken a sample
 	cancel()
 
 	select {
@@ -49,7 +61,7 @@ func TestRunLoadStream_StopsOnContextCancel(t *testing.T) {
 		if err != nil {
 			t.Fatalf("RunLoadStream returned error: %v", err)
 		}
-	case <-time.After(2 * time.Second):
+	case <-time.After(10 * time.Second): // hang guard only; the normal path has no timer
 		t.Fatal("RunLoadStream did not return after context cancellation")
 	}
 
@@ -76,9 +88,17 @@ func (r *blockingReader) Read(p []byte) (int, error) {
 }
 
 func TestRunLoadStream_StopsOnStdinEOF(t *testing.T) {
-	orig := loadStreamInterval
-	loadStreamInterval = 5 * time.Millisecond
-	defer func() { loadStreamInterval = orig }()
+	origInterval, origSample := loadStreamInterval, loadStreamSample
+	loadStreamInterval = time.Millisecond
+	sampled := make(chan struct{}, 1)
+	loadStreamSample = func() LoadSnapshot {
+		select {
+		case sampled <- struct{}{}:
+		default:
+		}
+		return LoadSnapshot{}
+	}
+	t.Cleanup(func() { loadStreamInterval, loadStreamSample = origInterval, origSample })
 
 	ctx := context.Background()
 	var out bytes.Buffer
@@ -87,7 +107,7 @@ func TestRunLoadStream_StopsOnStdinEOF(t *testing.T) {
 	done := make(chan error, 1)
 	go func() { done <- RunLoadStream(ctx, &out, in) }()
 
-	time.Sleep(20 * time.Millisecond)
+	<-sampled // the loop is running; the probes are stubbed, so only stdin can end it
 	close(in.closed)
 
 	select {
@@ -95,7 +115,7 @@ func TestRunLoadStream_StopsOnStdinEOF(t *testing.T) {
 		if err != nil {
 			t.Fatalf("RunLoadStream returned error: %v", err)
 		}
-	case <-time.After(2 * time.Second):
+	case <-time.After(10 * time.Second): // hang guard only
 		t.Fatal("RunLoadStream did not return after stdin EOF")
 	}
 }

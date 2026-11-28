@@ -23,6 +23,11 @@ import (
 // rather than inventing a new one. A var (not const) so tests can shrink it.
 var loadStreamInterval = time.Second
 
+// loadStreamSample produces one load sample. It is a variable so tests can
+// replace the hardware probes, whose first call can take seconds on a cold
+// cache and must not decide whether cancellation is honoured.
+var loadStreamSample = CollectLoadSnapshot
+
 // RunLoadStream is the remote side of issue 110's streaming Load channel:
 // the body of `harnez load-stream`, invoked over ssh by
 // StartRemoteLoadStream's persistent child session. It loops sampling
@@ -56,7 +61,7 @@ func RunLoadStream(ctx context.Context, out io.Writer, in io.Reader) error {
 	defer ticker.Stop()
 
 	for {
-		snap := CollectLoadSnapshot()
+		snap := loadStreamSample()
 		snap.ObservedAt = time.Now().UTC()
 		data, err := json.Marshal(snap)
 		if err == nil {
