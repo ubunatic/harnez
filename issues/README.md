@@ -58,4 +58,5 @@ Archived (resolved/closed) issues are in `issues/archive/`.
 | 1333 | [1333-init-add-harnez-inbox-to-the-project-gitignore.md](1333-init-add-harnez-inbox-to-the-project-gitignore.md) | init: add .harnez/inbox/ to the project .gitignore | Open |
 | 1334 | [1334-fleeting-skill-harness-agnostic-fleet-manager-workflow-in-docs-commands.md](1334-fleeting-skill-harness-agnostic-fleet-manager-workflow-in-docs-commands.md) | fleeting skill: harness-agnostic fleet manager workflow in docs/commands | Open |
 | 1335 | [1335-research-standard-message-board-for-fleet-reports-irc-matrix-zulip-mattermost-ntfy-nats.md](1335-research-standard-message-board-for-fleet-reports-irc-matrix-zulip-mattermost-ntfy-nats.md) | Research: standard message board for fleet reports (IRC, Matrix, Zulip, Mattermost, ntfy, NATS) | Open |
+| 1336 | [1336-rule-read-a-changed-file-s-diff-before-calling-the-change-someone-else-s.md](1336-rule-read-a-changed-file-s-diff-before-calling-the-change-someone-else-s.md) | Rule: read a changed file's diff before calling the change someone else's | Open |
 <!-- harnez:end issues-active-index -->
