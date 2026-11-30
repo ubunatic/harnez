@@ -18,11 +18,9 @@ func TestGearSymlinkProvisioning(t *testing.T) {
 	cfg.CodexHooksTarget = filepath.Join(t.TempDir(), "codex-config.toml")
 	cfg.AgyHooksTarget = filepath.Join(t.TempDir(), "gemini", "config", "hooks.json")
 	cfg.ClaudeSkillsTarget = filepath.Join(t.TempDir(), "claude-skills")
-	cfg.PrimeAgentTarget = filepath.Join(t.TempDir(), "prime-agent")
 	cfg.AgentsMD.Global.Target = filepath.Join(t.TempDir(), "CLAUDE.md")
 	cfg.AgentsMD.Global.Symlink = ""
 	cfg.AgentsMD.Agents = nil
-	cfg.DistillAutopipe.PiExtensionTarget = filepath.Join(t.TempDir(), "pi", "harnez-distill.ts")
 	cfg.DistillAutopipe.OpenCodePluginTarget = filepath.Join(t.TempDir(), "opencode", "harnez-distill.ts")
 
 	// 1. ApplyAll should create targetDir/bin/⚙ symlink

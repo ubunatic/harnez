@@ -136,7 +136,6 @@ func setupComponentsHome(t *testing.T) (target string, cfg *Config) {
 	if err := os.MkdirAll(filepath.Join(home, ".gemini"), 0755); err != nil {
 		t.Fatal(err)
 	}
-	cfg.PrimeAgentTarget = filepath.Join(home, ".prime", "agent")
 	cfg.SkillsTarget = filepath.Join(home, ".gemini", "skills")
 	cfg.CodexSkillsTarget = filepath.Join(home, ".codex", "skills")
 	cfg.ClaudeSkillsTarget = filepath.Join(home, ".claude", "skills")

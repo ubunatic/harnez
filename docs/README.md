@@ -13,7 +13,7 @@ Not needed for routine coding; reach for these during investigations or design w
 | [AgentMessaging.md](AgentMessaging.md) | How sessions message each other: tickets-first rule, routes per provider, Claude channel design and pitfalls |
 | [AgentStatusLines.md](AgentStatusLines.md) | Claude Code and Antigravity CLI status-line payload fields and the subset Harnez renders |
 | [CodexSettings.md](CodexSettings.md) | Codex config ownership, spec-driven debloat, status/revert, and isolation limits (consult before changing Codex settings management) |
-| [CommandsPipeline.md](CommandsPipeline.md) | Claude commands and Prime prompts plus shared skills for Gemini, Codex, and Prime Agent; skill resources and spec-rendered skill bodies (consult when changing command pipelines or adding a skill) |
+| [CommandsPipeline.md](CommandsPipeline.md) | Claude commands plus shared skills for Gemini and Codex; skill resources and spec-rendered skill bodies (consult when changing command pipelines or adding a skill) |
 | [HarnezComponents.md](HarnezComponents.md) | Component coupling analysis: subsystem map, package and runtime-contract coupling, use-case coverage, proposed separation boundaries, migration notes, and the component-selection design (§8: paths A–E, presets, removal semantics, dispatch modes, token capture; MVP in `internal/components`) (consult before splitting harnez or adding component selection) |
 | [ClaudeFunctionHooks.md](ClaudeFunctionHooks.md) | Claude Code function-hook plugins: loader rules that silently register zero hooks, available runtime (`$.process.run` only), probing practice (read before writing any hook plugin) |
 | [JevCompaction.md](JevCompaction.md) | Replacing agent compaction with `harnez compact`: per-harness hook support (Claude yes, Codex/agy no), embedded Claude plugin, function-hook runtime pitfalls, canaries (consult before touching compaction hooks) |
@@ -40,7 +40,6 @@ Not needed for routine coding; reach for these during investigations or design w
 | [ModelTrials.md](ModelTrials.md) | Cheap repo-local model trials (Go/TUI/SQLite canaries, EFF from the same runs, seeded-bug reviewer test) for cells web research leaves open; budget rules and what is not worth running |
 | [ModelAdvisoryEval.md](ModelAdvisoryEval.md) | Historical five-model advisory eval (luna:low/med, retired Codex model, haiku, sonnet) on one sprint plan: fact checks against the repo, cost, judgment, role takeaways, 491 sprint data; generic copyable version: `practices/ModelRoles.md` |
 | [Permissions.md](Permissions.md) | Claude Code permission model; Bash vs Read layers; grow-only caveat (consult when updating permission schemas) |
-| [PiAgent.md](PiAgent.md) | Pi 1.0+ batch driver: model selection, JSON events, session lifecycle and known limitations; local small-window lmcoder models (compaction overrides, why they need rails) |
 | [Roadmap.md](Roadmap.md) | Working roadmap synthesized from the open issue backlog (consult before prioritizing new work; regenerate via `/roadmap`) |
 | [SessionIsolation.md](SessionIsolation.md) | Current session-store model after runner-mode removal: no caller-keyed behaviour, `--store-dir` / `HARNEZ_STORE_DIR` precedence and model access under the store, spool pointers (`HARNEZ_SPOOL_DIR`), advisory Quota-1, and the leftover ownership contract and broker transport (ticket 1289) (consult before changing the agent store or install paths) |
 | [Telemetry.md](Telemetry.md) | Telemetry and evolution architecture: multi-agent usage tracking, quota history snapshotting, multi-track Git artifact evolution, and project token attribution, and the store (serialized migration, spec-defined SQL, `stats --quality`) (consult when modifying analytics or usage pipelines) |
@@ -59,7 +58,7 @@ Not needed for routine coding; reach for these during investigations or design w
 | [Testing.md](Testing.md) | Test layers and verification entry points for package, integration, static, smoke, canary, and live checks (harnez-specific; generic tiers in [TestTiers.md](TestTiers.md)) |
 
 
-Copyable docs (installed to Claude and Prime Agent global dirs on `apply`, copied to projects via `--docs`) live in subdirs.
+Copyable docs (installed to the Claude global dir on `apply`, copied to projects via `--docs`) live in subdirs.
 Generated copies land here (root) after `apply` / `init`.
 
 **`docs/lang/`** — language/SDK/framework docs *(High-level rule summaries are already bundled in AGENTS.md; read files only for detailed templates or syntax nuances)*

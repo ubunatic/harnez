@@ -10,7 +10,6 @@ import (
 )
 
 func TestDroppedSkillsOwnershipAndDrift(t *testing.T) {
-	t.Setenv("PI_CODING_AGENT_DIR", "")
 	root := t.TempDir()
 	cfg := &Config{SkillsTarget: root, Skills: []Command{{Name: "configured"}}}
 	for name, markers := range map[string][]string{
@@ -57,7 +56,6 @@ func TestDroppedSkillsOwnershipAndDrift(t *testing.T) {
 }
 
 func TestDroppedSkillsReadError(t *testing.T) {
-	t.Setenv("PI_CODING_AGENT_DIR", "")
 	root := filepath.Join(t.TempDir(), "file")
 	if err := os.WriteFile(root, nil, 0644); err != nil {
 		t.Fatal(err)
@@ -75,7 +73,7 @@ func TestDroppedSkillsReadError(t *testing.T) {
 // the end-of-run "removed:" summary must name them with their reason, as it
 // does for the other removals (issue 1061 review item 4).
 func TestDroppedAndDecommissionedRemovalsAreSummarized(t *testing.T) {
-	target, cfg, _, _ := adapterOwnershipSetup(t)
+	target, cfg, _ := adapterOwnershipSetup(t)
 	droppedSkill := filepath.Join(cfg.ClaudeSkillsTarget, "old-skill")
 	writeAdapterTestFile(t, filepath.Join(droppedSkill, ManagedSkillMarker), "")
 	writeAdapterTestFile(t, filepath.Join(droppedSkill, "SKILL.md"), "obsolete")

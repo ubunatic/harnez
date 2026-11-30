@@ -30,11 +30,9 @@ func applySkillsForTest(t *testing.T) (*Config, string) {
 	cfg.CodexHooksTarget = filepath.Join(t.TempDir(), "codex-config.toml")
 	cfg.AgyHooksTarget = filepath.Join(t.TempDir(), "gemini", "config", "hooks.json")
 	cfg.ClaudeSkillsTarget = filepath.Join(t.TempDir(), "claude-skills")
-	cfg.PrimeAgentTarget = filepath.Join(t.TempDir(), "prime-agent")
 	cfg.AgentsMD.Global.Target = filepath.Join(t.TempDir(), "AGENTS.md")
 	cfg.AgentsMD.Global.Symlink = ""
 	cfg.AgentsMD.Agents = nil // issue 149: keep tests off the real ~/.codex path
-	cfg.DistillAutopipe.PiExtensionTarget = filepath.Join(t.TempDir(), "pi", "harnez-distill.ts")
 	cfg.DistillAutopipe.OpenCodePluginTarget = filepath.Join(t.TempDir(), "opencode", "harnez-distill.ts")
 
 	if err := ApplyAll(targetDir, cfg, nil, false, false); err != nil {

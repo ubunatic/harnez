@@ -279,23 +279,6 @@ func safeSkillPath(skillDir, relativePath string) (string, error) {
 	return filepath.Join(skillDir, relativePath), nil
 }
 
-func primeAgentRoot(cfg *Config) string {
-	return fsutil.ExpandHome(cfg.PrimeAgentTarget)
-}
-
-// PiAgentRoot returns Pi's agent dir: PI_CODING_AGENT_DIR, else pi_agent_target from config.
-func PiAgentRoot(cfg *Config) string { return piAgentRoot(cfg) }
-
-func piAgentRoot(cfg *Config) string {
-	if env := os.Getenv("PI_CODING_AGENT_DIR"); env != "" {
-		return fsutil.ExpandHome(env)
-	}
-	if cfg != nil {
-		return fsutil.ExpandHome(cfg.PiAgentTarget)
-	}
-	return ""
-}
-
 func appendUniquePath(paths []string, path string) []string {
 	if path == "" {
 		return paths
@@ -373,14 +356,6 @@ func skillTargets(cfg *Config) []string {
 		targets = appendUniquePath(targets, filepath.Join(home, ".claude", "skills"))
 	}
 
-	if root := primeAgentRoot(cfg); root != "" {
-		targets = appendUniquePath(targets, filepath.Join(root, "skills"))
-	}
-
-	if root := piAgentRoot(cfg); root != "" {
-		targets = appendUniquePath(targets, filepath.Join(root, "skills"))
-	}
-
 	return targets
 }
 
@@ -391,13 +366,10 @@ func docTargets(target string, lang Language, cfg *Config) []string {
 	} else if lang.Target != "" {
 		targets = append(targets, fsutil.ExpandHome(lang.Target))
 	}
-	if root := primeAgentRoot(cfg); root != "" && lang.Target != "" {
-		targets = appendUniquePath(targets, filepath.Join(root, "docs", filepath.Base(lang.Target)))
-	}
 	return targets
 }
 
-// CleanUnmanagedDocs removes docs in ~/.claude/docs/ and ~/.prime/agent/docs/
+// CleanUnmanagedDocs removes docs in ~/.claude/docs/
 // that are not present in keepDocs.
 func CleanUnmanagedDocs(target string, cfg *Config, keepDocs []string) (int, error) {
 	keepSet := make(map[string]struct{}, len(keepDocs))
@@ -424,9 +396,6 @@ func CleanUnmanagedDocs(target string, cfg *Config, keepDocs []string) (int, err
 
 func commandTargets(target string, cfg *Config) []string {
 	targets := []string{filepath.Join(target, "commands")}
-	if root := primeAgentRoot(cfg); root != "" {
-		targets = appendUniquePath(targets, filepath.Join(root, "prompts"))
-	}
 	return targets
 }
 
@@ -457,9 +426,6 @@ func GearSymlinkTargets(target string, cfg *Config) []string {
 					targets = appendUniquePath(targets, filepath.Join(localBin, "⚙"))
 				}
 			}
-		}
-		if root := primeAgentRoot(cfg); root != "" {
-			targets = appendUniquePath(targets, filepath.Join(root, "bin", "⚙"))
 		}
 	}
 	return targets
@@ -810,10 +776,6 @@ func ApplyAllVariant(target string, cfg *Config, opts ApplyOptions) error {
 		return err
 	}
 
-	if err := applyPiBackgroundTasks(r, cfg, selection); err != nil {
-		return err
-	}
-
 	if err := applyCodexHooks(r, cfg, selection); err != nil {
 		return err
 	}
@@ -908,9 +870,6 @@ func DiffAll(target string, cfg *Config, selection Set) (bool, error) {
 	}
 	if err := report(diffSkills(cfg, selection)); err != nil {
 		return false, err
-	}
-	if err := report(diffPiBackgroundTasks(cfg, selection)); err != nil {
-		return false, fmt.Errorf("pi background tasks: %w", err)
 	}
 	// issue 491 M5: check Codex/AGY under the resolved selection directly
 	// rather than skipping them because a filtered config blanked their
@@ -1106,9 +1065,6 @@ func CleanAll(target string, cfg *Config) error {
 			fmt.Printf("  removed %s\n", skillDir)
 		}
 	}
-	if _, err := removeManagedPiBackgroundTasks(cfg); err != nil {
-		return fmt.Errorf("pi background tasks: %w", err)
-	}
 	if cfg.CodexHooksTarget != "" {
 		hooksPath := fsutil.ExpandHome(cfg.CodexHooksTarget)
 		if _, err := codex.Remove(hooksPath); err != nil {
@@ -1208,7 +1164,7 @@ func isExternalSkill(dir string) bool {
 
 // AgentSkillTarget is one agent's skill directory.
 type AgentSkillTarget struct {
-	Agent string // "gemini", "codex", "claude", "prime"
+	Agent string // "gemini", "codex", "claude"
 	Dir   string
 }
 
@@ -1231,12 +1187,6 @@ func SkillTargetsByAgent(cfg *Config) []AgentSkillTarget {
 		{"gemini", pick(cfg.SkillsTarget, ".gemini/skills")},
 		{"codex", pick(cfg.CodexSkillsTarget, "")},
 		{"claude", pick(cfg.ClaudeSkillsTarget, ".claude/skills")},
-	}
-	if root := primeAgentRoot(cfg); root != "" {
-		candidates = append(candidates, AgentSkillTarget{"prime", filepath.Join(root, "skills")})
-	}
-	if root := piAgentRoot(cfg); root != "" {
-		candidates = append(candidates, AgentSkillTarget{"pi", filepath.Join(root, "skills")})
 	}
 	var out []AgentSkillTarget
 	index := map[string]int{}

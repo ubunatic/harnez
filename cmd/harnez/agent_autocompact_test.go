@@ -82,7 +82,7 @@ func TestCheckAutocompactProvider(t *testing.T) {
 			t.Errorf("checkAutocompactProvider(%q) = %v, want nil", provider, err)
 		}
 	}
-	for _, provider := range []string{"agy", "jules", "pi", "lmcoder"} {
+	for _, provider := range []string{"agy", "jules"} {
 		err := checkAutocompactProvider(provider)
 		if err == nil || !strings.Contains(err.Error(), "claude and codex only") {
 			t.Errorf("checkAutocompactProvider(%q) = %v, want a claude-and-codex-only error", provider, err)

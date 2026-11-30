@@ -55,7 +55,7 @@ go version
 # GOWORK stays on: uman builds through its tracked go.work (with ../loom), as on the owner's machine.
 export GOTOOLCHAIN=auto
 
-# harnez `make test-pi` needs Node 22; any preinstalled Node 22 (Jules has one via nvm) is kept.
+# Any preinstalled Node 22 (Jules has one via nvm) is kept.
 if test -f go.mod && grep -q '^module ubunatic.com/harnez$' go.mod
 then printf '==> Node\n'
      case "$(node --version 2>/dev/null)" in

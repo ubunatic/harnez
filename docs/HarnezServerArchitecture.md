@@ -2,7 +2,7 @@
 
 **Status**: Proposal (2026-10-20). Built so far: `harnez server` with the usage collector as its first
 service (see "Already in place"); the session service, ledger and supervisor below are not built.
-**Related**: [HarnezAgentArchitecture.md](HarnezAgentArchitecture.md), [AgentMessaging.md](AgentMessaging.md), [PiAgent.md](PiAgent.md)
+**Related**: [HarnezAgentArchitecture.md](HarnezAgentArchitecture.md), [AgentMessaging.md](AgentMessaging.md)
 
 Goal: turn harnez into an "any client" <-> "AI server harness": any client talks to one
 `harnez serve` process that runs, persists and resumes agent sessions across providers,

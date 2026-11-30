@@ -48,8 +48,6 @@ func TestApplyWithJevEnvironmentIsIdempotent(t *testing.T) {
 	cfg.CodexHooksTarget = filepath.Join(home, ".codex", "config.toml")
 	cfg.AgyHooksTarget = filepath.Join(home, ".gemini", "hooks.json")
 	cfg.ClaudeSkillsTarget = filepath.Join(target, "skills")
-	cfg.PrimeAgentTarget = filepath.Join(home, ".prime", "agent")
-	cfg.DistillAutopipe.PiExtensionTarget = filepath.Join(home, ".pi", "harnez-distill.ts")
 	cfg.DistillAutopipe.OpenCodePluginTarget = filepath.Join(home, ".config", "opencode", "harnez-distill.ts")
 	if err := ApplyAll(target, cfg, nil, false, false); err != nil {
 		t.Fatalf("first apply: %v", err)

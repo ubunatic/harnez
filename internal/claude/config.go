@@ -39,8 +39,6 @@ type Config struct {
 	CodexHooksTarget      string               `yaml:"codex_hooks_target"`
 	AgyHooksTarget        string               `yaml:"agy_hooks_target"`
 	ClaudeSkillsTarget    string               `yaml:"claude_skills_target"`
-	PrimeAgentTarget      string               `yaml:"prime_agent_target"`
-	PiAgentTarget         string               `yaml:"pi_agent_target"`
 	AgyTarget             string               `yaml:"agy_target"`
 	AgentsMD              AgentsMD             `yaml:"agents_md"`
 	GlobalSections        []MDSection          `yaml:"global_sections"`
@@ -171,7 +169,6 @@ type Hook struct {
 }
 
 type DistillAutopipe struct {
-	PiExtensionTarget    string `yaml:"pi_extension_target"`
 	OpenCodePluginTarget string `yaml:"opencode_plugin_target"`
 }
 

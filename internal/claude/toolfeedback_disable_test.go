@@ -58,11 +58,9 @@ func TestApplyOmitsToolFeedbackProtocolWhenDisabled(t *testing.T) {
 	cfg.AgyHooksTarget = filepath.Join(t.TempDir(), "gemini", "config", "hooks.json")
 	skillsDir := filepath.Join(t.TempDir(), "claude-skills")
 	cfg.ClaudeSkillsTarget = skillsDir
-	cfg.PrimeAgentTarget = ""
 	cfg.AgentsMD.Global.Target = claudeMDPath
 	cfg.AgentsMD.Global.Symlink = ""
 	cfg.AgentsMD.Agents = nil
-	cfg.DistillAutopipe.PiExtensionTarget = filepath.Join(t.TempDir(), "pi", "harnez-distill.ts")
 	cfg.DistillAutopipe.OpenCodePluginTarget = filepath.Join(t.TempDir(), "opencode", "harnez-distill.ts")
 
 	skillPath := filepath.Join(skillsDir, "tool-feedback-protocol", "SKILL.md")

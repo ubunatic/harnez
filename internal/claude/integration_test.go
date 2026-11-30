@@ -21,19 +21,15 @@ func TestIntegrationWorkflow(t *testing.T) {
 	geminiSkillsDir := filepath.Join(t.TempDir(), "gemini-skills")
 	codexSkillsDir := filepath.Join(t.TempDir(), "codex-skills")
 	claudeSkillsDir := filepath.Join(t.TempDir(), "claude-skills")
-	primeAgentDir := filepath.Join(t.TempDir(), "prime-agent")
 	cfg.SkillsTarget = geminiSkillsDir
 	cfg.CodexSkillsTarget = codexSkillsDir
 	cfg.CodexHooksTarget = filepath.Join(t.TempDir(), "codex-config.toml")
 	cfg.AgyHooksTarget = filepath.Join(t.TempDir(), "gemini", "config", "hooks.json")
 	cfg.ClaudeSkillsTarget = claudeSkillsDir
-	cfg.PrimeAgentTarget = primeAgentDir
 	cfg.AgentsMD.Global.Target = filepath.Join(t.TempDir(), "CLAUDE.md")
 	cfg.AgentsMD.Global.Symlink = ""
 	cfg.AgentsMD.Agents = nil // issue 149: keep tests off the real ~/.codex path
-	piExtensionPath := filepath.Join(t.TempDir(), "pi", "harnez-distill.ts")
 	openCodePluginPath := filepath.Join(t.TempDir(), "opencode", "harnez-distill.ts")
-	cfg.DistillAutopipe.PiExtensionTarget = piExtensionPath
 	cfg.DistillAutopipe.OpenCodePluginTarget = openCodePluginPath
 
 	// 3. First apply: should write files and show changes
@@ -69,39 +65,8 @@ func TestIntegrationWorkflow(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(claudeSkillsDir, "sprint", "SKILL.md")); err != nil {
 		t.Fatalf("Expected Claude Code sprint skill to be written: %v", err)
 	}
-	primeSkillPath := filepath.Join(primeAgentDir, "skills", "evergreen", "SKILL.md")
-	primeSkill, err := os.ReadFile(primeSkillPath)
-	if err != nil {
-		t.Fatalf("Expected Prime Agent skill to be written: %v", err)
-	}
-	if !strings.HasPrefix(string(primeSkill), "---\nname: \"evergreen\"\ndescription:") {
-		t.Errorf("Expected Agent Skills frontmatter in %s, got:\n%s", primeSkillPath, primeSkill)
-	}
-	if _, err := os.Stat(filepath.Join(primeAgentDir, "skills", "sprint", "SKILL.md")); err != nil {
-		t.Fatalf("Expected Prime Agent sprint skill to be written: %v", err)
-	}
-	if _, err := os.Stat(filepath.Join(primeAgentDir, "prompts", "standup.md")); err != nil {
-		t.Fatalf("Expected Prime Agent prompt to be written: %v", err)
-	}
-	if _, err := os.Stat(filepath.Join(primeAgentDir, "skills", "review", "SKILL.md")); err != nil {
-		t.Fatalf("Expected Prime Agent review skill to be written: %v", err)
-	}
-	if _, err := os.Stat(filepath.Join(primeAgentDir, "AGENTS.md")); !os.IsNotExist(err) {
-		t.Fatalf("Expected Prime Agent AGENTS.md to NOT be written: %v", err)
-	}
-	if _, err := os.Stat(filepath.Join(primeAgentDir, "docs", "Go.md")); !os.IsNotExist(err) {
-		t.Fatalf("Expected Prime Agent doc to NOT be written by default bare ApplyAll: %v", err)
-	}
-	if _, err := os.Stat(filepath.Join(primeAgentDir, "docs", "AgenticLoop.md")); !os.IsNotExist(err) {
-		t.Fatalf("Expected Prime Agent AgenticLoop doc to NOT be written by default bare ApplyAll: %v", err)
-	}
 	if _, err := os.Stat(filepath.Join(targetDir, "commands", "standup.md")); err != nil {
 		t.Fatalf("Expected Claude standup command to be written: %v", err)
-	}
-	if data, err := os.ReadFile(piExtensionPath); err != nil {
-		t.Fatalf("Expected Pi distill adapter to be written: %v", err)
-	} else if !strings.Contains(string(data), `pi.on("tool_call"`) {
-		t.Fatalf("Expected Pi distill adapter content, got:\n%s", string(data))
 	}
 	if data, err := os.ReadFile(openCodePluginPath); err != nil {
 		t.Fatalf("Expected OpenCode distill adapter to be written: %v", err)
@@ -209,21 +174,6 @@ func TestIntegrationWorkflow(t *testing.T) {
 	}
 	if !strings.Contains(out, filepath.Join(claudeSkillsDir, "evergreen", "SKILL.md")) {
 		t.Errorf("Expected RunStatus to list Claude Code skill target, got:\n%s", out)
-	}
-	if !strings.Contains(out, filepath.Join(primeAgentDir, "skills", "evergreen", "SKILL.md")) {
-		t.Errorf("Expected RunStatus to list Prime Agent skill target, got:\n%s", out)
-	}
-	if !strings.Contains(out, filepath.Join(primeAgentDir, "prompts", "standup.md")) {
-		t.Errorf("Expected RunStatus to list Prime Agent prompt target, got:\n%s", out)
-	}
-	if strings.Contains(out, filepath.Join(primeAgentDir, "AGENTS.md")) {
-		t.Errorf("Expected RunStatus to NOT list Prime Agent rules target, got:\n%s", out)
-	}
-	if strings.Contains(out, filepath.Join(primeAgentDir, "docs", "Go.md")) {
-		t.Errorf("Expected RunStatus to NOT list Prime Agent docs target by default, got:\n%s", out)
-	}
-	if !strings.Contains(out, piExtensionPath) {
-		t.Errorf("Expected RunStatus to list Pi distill adapter, got:\n%s", out)
 	}
 	if !strings.Contains(out, openCodePluginPath) {
 		t.Errorf("Expected RunStatus to list OpenCode distill adapter, got:\n%s", out)

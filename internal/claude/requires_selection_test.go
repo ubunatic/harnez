@@ -31,7 +31,6 @@ func TestApplyRemovesResourceBearingSkillWithUnmetRequires(t *testing.T) {
 	cfg.ClaudeSkillsTarget = skillsDir
 	cfg.SkillsTarget = filepath.Join(t.TempDir(), "gemini-skills")
 	cfg.CodexSkillsTarget = filepath.Join(t.TempDir(), "codex-skills")
-	cfg.PrimeAgentTarget = ""
 	cfg.CodexHooksTarget = ""
 	cfg.AgyHooksTarget = ""
 
@@ -95,7 +94,6 @@ func TestCodexAgyAppliedByTelemetrySelection(t *testing.T) {
 	cfg.SkillsTarget = filepath.Join(t.TempDir(), "gemini-skills")
 	cfg.CodexSkillsTarget = filepath.Join(t.TempDir(), "codex-skills")
 	cfg.ClaudeSkillsTarget = filepath.Join(t.TempDir(), "claude-skills")
-	cfg.PrimeAgentTarget = ""
 	cfg.CodexHooksTarget = filepath.Join(t.TempDir(), "codex-config.toml")
 	cfg.AgyHooksTarget = ""
 
@@ -138,7 +136,6 @@ func TestRequiresSkillStaysUnderScopeAndPruneRemoves(t *testing.T) {
 	cfg.ClaudeSkillsTarget = skillsDir
 	cfg.SkillsTarget = filepath.Join(t.TempDir(), "gemini-skills")
 	cfg.CodexSkillsTarget = filepath.Join(t.TempDir(), "codex-skills")
-	cfg.PrimeAgentTarget = ""
 	cfg.CodexHooksTarget = ""
 	cfg.AgyHooksTarget = ""
 

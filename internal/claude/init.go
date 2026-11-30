@@ -922,7 +922,6 @@ func isEligibleProjectDir(dir string) bool {
 			}
 			globalRoots := []string{
 				filepath.Join(homeAbs, ".claude"),
-				filepath.Join(homeAbs, ".prime"),
 				filepath.Join(homeAbs, ".codex"),
 				filepath.Join(homeAbs, ".gemini"),
 			}
@@ -997,7 +996,6 @@ func ValidateInitTarget(dir string, force bool) error {
 			}
 			globalRoots := []string{
 				filepath.Join(homeAbs, ".claude"),
-				filepath.Join(homeAbs, ".prime"),
 				filepath.Join(homeAbs, ".codex"),
 				filepath.Join(homeAbs, ".gemini"),
 			}

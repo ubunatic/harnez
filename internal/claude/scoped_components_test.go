@@ -11,7 +11,6 @@ import (
 
 	"ubunatic.com/harnez/internal/agy"
 	"ubunatic.com/harnez/internal/codex"
-	"ubunatic.com/harnez/internal/fsutil"
 )
 
 // scopedFixture is one throwaway home with every managed component installed:
@@ -20,7 +19,6 @@ import (
 func scopedFixture(t *testing.T) (target string, cfg *Config) {
 	t.Helper()
 	target, cfg, _, _, _ = reportSetup(t)
-	cfg.PiAgentTarget = filepath.Join(filepath.Dir(target), ".pi", "agent")
 	return target, cfg
 }
 
@@ -30,7 +28,7 @@ func scopedSnapshot(t *testing.T, target string, cfg *Config) map[string]string 
 	t.Helper()
 	home := filepath.Dir(target)
 	snap := map[string]string{}
-	for _, root := range []string{target, cfg.ClaudeSkillsTarget, cfg.PiAgentTarget, filepath.Join(home, ".codex"), filepath.Join(home, ".gemini")} {
+	for _, root := range []string{target, cfg.ClaudeSkillsTarget, filepath.Join(home, ".codex"), filepath.Join(home, ".gemini")} {
 		err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
 				if os.IsNotExist(err) {
@@ -113,7 +111,6 @@ func TestPruneRemovesUnselectedAndPlainApplyRestores(t *testing.T) {
 	baseline := scopedSnapshot(t, target, cfg)
 
 	home := filepath.Dir(target)
-	piAdapter := fsutil.ExpandHome(cfg.DistillAutopipe.PiExtensionTarget)
 	rateSkill := filepath.Join(cfg.ClaudeSkillsTarget, "tool-feedback-protocol", "SKILL.md")
 	codexPath := filepath.Join(home, ".codex", "config.toml")
 	agyPath := filepath.Join(home, ".gemini", "config", "hooks.json")
@@ -125,7 +122,7 @@ func TestPruneRemovesUnselectedAndPlainApplyRestores(t *testing.T) {
 	if installed, _ := agy.Status(agyPath); !installed {
 		t.Fatal("baseline: agy hook not installed after full apply")
 	}
-	for _, p := range []string{piAdapter, rateSkill} {
+	for _, p := range []string{rateSkill} {
 		if _, err := os.Stat(p); err != nil {
 			t.Fatalf("baseline: %s missing after full apply: %v", p, err)
 		}
@@ -143,9 +140,6 @@ func TestPruneRemovesUnselectedAndPlainApplyRestores(t *testing.T) {
 	}
 	if installed, _ := agy.Status(agyPath); installed {
 		t.Error("desired-state run left the Antigravity hook installed")
-	}
-	if _, err := os.Stat(piAdapter); err == nil {
-		t.Error("desired-state run left the Pi distill adapter")
 	}
 	if _, err := os.Stat(rateSkill); err == nil {
 		t.Error("desired-state run left the requires-telemetry skill")

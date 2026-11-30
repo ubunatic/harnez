@@ -44,7 +44,6 @@ type agentSpec struct {
 	ClaudeCompactWindowOffset int                            `yaml:"claude_compact_window_offset_tokens"`
 	CostCheck                 CostCheckSpec                  `yaml:"cost_check"`
 	AutoCompact               AutoCompactSpec                `yaml:"auto_compact"`
-	PiCompaction              PiCompactionSpec               `yaml:"pi_compaction"`
 	ToolCallLimits            ToolCallLimitsSpec             `yaml:"tool_call_limits"`
 	ContextModes              map[string]ContextModeSpec     `yaml:"context_modes"`
 	StaleSessionErrors        map[string][]string            `yaml:"stale_session_errors"`
@@ -67,21 +66,6 @@ type ContextModeSpec struct {
 	MCP          *bool    `yaml:"mcp"`
 	ContextFiles *bool    `yaml:"context_files"`
 	Tools        []string `yaml:"tools"`
-}
-
-// PiCompactionSpec sizes the Pi compaction overrides for small-window models (issue 1023).
-type PiCompactionSpec struct {
-	SmallWindowThresholdTokens int     `yaml:"small_window_threshold_tokens"`
-	ReserveFraction            float64 `yaml:"reserve_fraction"`
-	KeepRecentFraction         float64 `yaml:"keep_recent_fraction"`
-}
-
-func (s PiCompactionSpec) validate() error {
-	inRange := func(f float64) bool { return f > 0 && f < 1 }
-	if s.SmallWindowThresholdTokens <= 0 || !inRange(s.ReserveFraction) || !inRange(s.KeepRecentFraction) || s.ReserveFraction+s.KeepRecentFraction >= 1 {
-		return fmt.Errorf("agent spec: pi_compaction requires positive small_window_threshold_tokens and fractions in (0,1) summing below 1")
-	}
-	return nil
 }
 
 // AutoCompactSpec defines provider compaction routing and watchdog timing.
@@ -283,9 +267,6 @@ func parseAgentSpec(data []byte) (agentSpec, error) {
 		return agentSpec{}, fmt.Errorf("agent spec: auto_compact requires positive codex_on_demand_limit_tokens and nonempty codex_status_prompt")
 	}
 	if err := spec.ToolCallLimits.validate(); err != nil {
-		return agentSpec{}, err
-	}
-	if err := spec.PiCompaction.validate(); err != nil {
 		return agentSpec{}, err
 	}
 	if err := validateContextModes(spec.ContextModes); err != nil {
@@ -508,15 +489,6 @@ func AgentReplyHistoryLimit() (int, error) {
 	return spec.ReplyHistoryLimit, nil
 }
 
-// PiCompaction returns the spec values for Pi small-window compaction overrides.
-func PiCompaction() (PiCompactionSpec, error) {
-	spec, err := agentSpecOnce()
-	if err != nil {
-		return PiCompactionSpec{}, err
-	}
-	return spec.PiCompaction, nil
-}
-
 // ModelsLegend is the one-line key printed under `harnez agent models`.
 func ModelsLegend() (string, error) {
 	spec, err := agentSpecOnce()
@@ -601,7 +573,7 @@ func ResolveContextMode(name string) (ContextModeSpec, error) {
 // --context-mode settings (issue 1076).
 func SupportsContextMode(provider string) bool {
 	switch strings.ToLower(strings.TrimSpace(provider)) {
-	case "pi", "lmcoder", "claude":
+	case "claude":
 		return true
 	default:
 		return false
@@ -619,7 +591,7 @@ func ValidateContextMode(provider, mode string) error {
 		return err
 	}
 	if !SupportsContextMode(provider) {
-		return fmt.Errorf("context mode %q is not supported for provider %q; supported providers: claude, lmcoder, pi", mode, provider)
+		return fmt.Errorf("context mode %q is not supported for provider %q; supported providers: claude", mode, provider)
 	}
 	return nil
 }

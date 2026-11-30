@@ -61,7 +61,7 @@
       "additionalProperties": false
     }
   },
-  "required": ["default_model", "role_classify_timeout_ms", "reply_history_limit", "compact_threshold_tokens", "claude_compact_window_offset_tokens", "claude_compact_window_max_tokens", "auto_compact", "pi_compaction", "context_modes", "default_role", "models", "roles", "stop", "external_sessions", "model_traits", "jules"],
+  "required": ["default_model", "role_classify_timeout_ms", "reply_history_limit", "compact_threshold_tokens", "claude_compact_window_offset_tokens", "claude_compact_window_max_tokens", "auto_compact", "context_modes", "default_role", "models", "roles", "stop", "external_sessions", "model_traits", "jules"],
   "properties": {
     "role_classify_timeout_ms": { "type": "integer", "minimum": 1 },
     "reply_history_limit": { "type": "integer", "minimum": 1 },
@@ -124,17 +124,6 @@
         "native_backstop_calls": { "type": "integer", "minimum": 1 },
         "synthesis_prompt": { "type": "string", "minLength": 1 }
       }
-    },
-    "pi_compaction": {
-      "type": "object",
-      "description": "Pi compaction overrides written by harnez apply for small-window models; the loader also rejects reserve_fraction + keep_recent_fraction >= 1.",
-      "required": ["small_window_threshold_tokens", "reserve_fraction", "keep_recent_fraction"],
-      "properties": {
-        "small_window_threshold_tokens": { "type": "integer", "minimum": 1 },
-        "reserve_fraction": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 },
-        "keep_recent_fraction": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 1 }
-      },
-      "additionalProperties": false
     },
     "context_modes": {
       "type": "object",

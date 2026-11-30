@@ -140,13 +140,13 @@ func main() {
 func newRootCmd() *cobra.Command {
 	root := &cobra.Command{
 		Use:               "harnez",
-		Short:             "Manage Claude Code, Prime Agent, and other agent harnesses from a YAML definition",
+		Short:             "Manage Claude Code and other agent harnesses from a YAML definition",
 		Version:           harnez.BuildVersion(),
 		PersistentPreRunE: sessionTipHook,
 	}
 	root.AddCommand(newAgyMeterCmd())
 
-	root.AddCommand(newChannelCmd(), newComposeCmd(), newInstallCmd(), newSessionCmd(), newPiCmd())
+	root.AddCommand(newChannelCmd(), newComposeCmd(), newInstallCmd(), newSessionCmd())
 	root.AddCommand(newApplyCmd(), newDiffCmd(), newScanDocsCmd(), newStatusCmd(), newRevertCmd(), newCleanCmd(), newUsageCmd(), newLoadStreamCmd(), newInitCmd(), newAssessCmd(), newCollectorCmd(), newServerCmd(), newDistillCmd(), newModeCmd(), newReleaseCmd(), newRateCmd(), newExecCmd(), newStatsCmd(), newIndexCmd(), newRepoStatusCmd(), newFindCmd(), newIssuesCmd(), newPRCmd(), newCompactCheckCmd(), newFeedbackCmd(), newDocHistoryCmd(), newRepoHistoryCmd(), newCodexHookCmd(), newCodexTelemetryCmd(), newPushGuardCmd(), newHookCmd(), newStatuslineCmd(), newAGYStatuslineCmd(), newLintCmd(), newLogCmd(), newDocsCmd(), newReadCmd(), newSubagentCmd(), newAgentCmd(), newModelsCmd(), newMCPCmd(), newBenchCmd(), newSkillCmd(), newSkillsCmd(), newDecideCmd(), newGuardCmd(), newCompactCmd(), newTUICmd(), newConfigCmd(), newForgeCmd(), newFleetCmd(), newManCmd(root))
 	claude.SetCompletionRenderer(completionRenderer(root))
 	return root

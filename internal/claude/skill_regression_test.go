@@ -19,14 +19,11 @@ func skillRegressionConfig(t *testing.T, content string) (*Config, string, []str
 	cfg.SkillsTarget = filepath.Join(home, ".gemini", "skills")
 	cfg.CodexSkillsTarget = filepath.Join(home, ".codex", "skills")
 	cfg.ClaudeSkillsTarget = filepath.Join(home, ".claude", "skills")
-	cfg.PrimeAgentTarget = filepath.Join(home, ".prime", "agent")
-	cfg.PiAgentTarget = filepath.Join(home, ".pi", "agent")
 	cfg.CodexHooksTarget = filepath.Join(home, ".codex", "config.toml")
 	cfg.AgyHooksTarget = filepath.Join(home, ".gemini", "config", "hooks.json")
 	cfg.AgentsMD.Global.Target = filepath.Join(home, ".claude", "CLAUDE.md")
 	cfg.AgentsMD.Global.Symlink = ""
 	cfg.AgentsMD.Agents = nil
-	cfg.DistillAutopipe.PiExtensionTarget = filepath.Join(home, ".pi", "agent", "extensions", "harnez-distill.ts")
 	cfg.DistillAutopipe.OpenCodePluginTarget = filepath.Join(home, ".config", "opencode", "harnez-distill.ts")
 	return cfg, target, skillTargets(cfg)
 }

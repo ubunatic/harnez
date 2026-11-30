@@ -47,9 +47,6 @@ func DriverFor(m Model, dir string) Driver {
 		return CodexDriver{Dir: dir}
 	case "agy":
 		return AgyDriver{Dir: dir, ModelSpec: m.Spec()}
-	case "pi", "lmcoder", "strata", "strata-coder":
-		// lmcoder models are served through Pi, which reads the proxy URL from ~/.pi/agent/models.json.
-		return PiDriver{Dir: dir}
 	case "jules":
 		return JulesDriver{Dir: dir}
 	default:
@@ -76,13 +73,6 @@ func PreviewArgs(model Model, dir, id, prompt, mode string, approve bool, resume
 		}
 	case "agy":
 		args = (AgyDriver{Dir: dir, AutoApproveTools: approve}).turnArgs(id, prompt, model, resume)
-	case "pi", "lmcoder", "strata", "strata-coder":
-		command = "pi"
-		if resume {
-			args = piResumeArgs(id, prompt, model)
-		} else {
-			args = piRunArgs(model, prompt, mode)
-		}
 	default:
 		return nil, fmt.Errorf("batch agent lifecycle is not supported for provider %q", model.Provider)
 	}
@@ -90,14 +80,12 @@ func PreviewArgs(model Model, dir, id, prompt, mode string, approve bool, resume
 }
 
 // StreamDriverFor is DriverFor for interactive callers (harnez tui): claude
-// and pi get drivers that also implement StreamingDriver. Batch callers keep
-// DriverFor, whose claude and pi drivers do not stream.
+// gets a driver that also implements StreamingDriver. Batch callers keep
+// DriverFor, whose claude driver does not stream.
 func StreamDriverFor(m Model, dir string) Driver {
 	switch d := DriverFor(m, dir).(type) {
 	case ClaudeDriver:
 		return ClaudeStreamDriver{d}
-	case PiDriver:
-		return PiStreamDriver{d}
 	default:
 		return d
 	}
@@ -991,11 +979,6 @@ func modelEditDistance(a, b string) int {
 
 func resolveExistingModelIn(aliases map[string]modelAlias, spec string) (Model, error) {
 	original := strings.TrimSpace(spec)
-	if m, ok, err := resolvePiModelWithError(aliases, original); err != nil {
-		return Model{}, err
-	} else if ok {
-		return m, nil
-	}
 	clean := strings.ToLower(original)
 	if strings.Contains(clean, ":") {
 		parts := strings.Split(clean, ":")
@@ -1137,41 +1120,6 @@ func normalizeTier(tier string) string {
 	default:
 		return tier
 	}
-}
-
-// resolvePiModelWithError permits Pi model IDs to be selected directly even when they
-// are not listed in Harnez's static model guide. Preserve ID case for Pi's
-// case-sensitive provider/model identifiers.
-func resolvePiModelWithError(aliases map[string]modelAlias, spec string) (Model, bool, error) {
-	parts := strings.Split(spec, ":")
-	if len(parts) == 1 && strings.EqualFold(parts[0], "pi") {
-		return Model{Provider: "pi", Name: "default", Tier: "low"}, true, nil
-	}
-	if len(parts) < 2 || len(parts) > 3 || !strings.EqualFold(parts[0], "pi") {
-		return Model{}, false, nil
-	}
-	if len(parts) == 2 && strings.EqualFold(parts[1], "default") {
-		return Model{Provider: "pi", Name: "default", Tier: "low"}, true, nil
-	}
-	if entry, ok := aliases["pi:"+strings.ToLower(parts[1])]; ok && len(parts) == 2 {
-		return entry.Model, true, nil
-	}
-	name := strings.TrimSpace(parts[1])
-	if name == "" {
-		return Model{}, false, nil
-	}
-	tier := "low"
-	if len(parts) == 3 {
-		if !isTier(strings.ToLower(parts[2])) {
-			return Model{}, false, nil
-		}
-		tier = strings.ToLower(parts[2])
-	}
-	m := Model{Provider: "pi", Name: name, Tier: tier}
-	if err := ValidateEffortTier(m, spec); err != nil {
-		return Model{}, false, err
-	}
-	return m, true, nil
 }
 
 func modelHasAlias(m modelAlias, alias string) bool {

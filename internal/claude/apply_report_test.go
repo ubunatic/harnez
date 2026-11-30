@@ -9,9 +9,9 @@ import (
 
 // reportSetup extends adapterOwnershipSetup with Codex and Antigravity hook
 // files under the same throwaway home (issue 1061 M2).
-func reportSetup(t *testing.T) (target string, cfg *Config, piPath, codexPath, agyPath string) {
+func reportSetup(t *testing.T) (target string, cfg *Config, adapterPath, codexPath, agyPath string) {
 	t.Helper()
-	target, cfg, piPath, _ = adapterOwnershipSetup(t)
+	target, cfg, adapterPath = adapterOwnershipSetup(t)
 	home := filepath.Dir(target)
 	codexPath = filepath.Join(home, ".codex", "config.toml")
 	agyPath = filepath.Join(home, ".gemini", "config", "hooks.json")
@@ -20,7 +20,7 @@ func reportSetup(t *testing.T) (target string, cfg *Config, piPath, codexPath, a
 	}
 	cfg.CodexHooksTarget = codexPath
 	cfg.AgyHooksTarget = agyPath
-	return target, cfg, piPath, codexPath, agyPath
+	return target, cfg, adapterPath, codexPath, agyPath
 }
 
 // Removing Codex and Antigravity hooks edits their files; apply must say so
@@ -62,7 +62,7 @@ func TestApplyReportsHookRemovalTruthfully(t *testing.T) {
 // diff names every adapter, hook and skill that apply would remove, and
 // reports drift for them, before apply runs.
 func TestDiffNamesEveryRemovalApplyWouldMake(t *testing.T) {
-	target, cfg, piPath, codexPath, agyPath := reportSetup(t)
+	target, cfg, adapterPath, codexPath, agyPath := reportSetup(t)
 	if _, err := CaptureTestStdout(func() error {
 		return ApplyAllVariant(target, cfg, ApplyOptions{})
 	}); err != nil {
@@ -85,7 +85,7 @@ func TestDiffNamesEveryRemovalApplyWouldMake(t *testing.T) {
 	wants := []string{
 		"would remove harnez hooks from " + codexPath + " (telemetry not selected)",
 		"would remove harnez hooks from " + agyPath + " (telemetry not selected)",
-		"would remove " + piPath + " (telemetry not selected)",
+		"would remove " + adapterPath + " (telemetry not selected)",
 		"would remove " + filepath.Join(filepath.Dir(target), "claude-skills", "tool-feedback-protocol", "SKILL.md") + " (requires telemetry not selected)",
 	}
 	for _, want := range wants {
@@ -98,7 +98,7 @@ func TestDiffNamesEveryRemovalApplyWouldMake(t *testing.T) {
 // With only a managed adapter left to remove, diff reports drift; that is
 // what makes `diff --exit-code` fail.
 func TestDiffFailsWhenOnlyAdapterWouldChange(t *testing.T) {
-	target, cfg, piPath, _, _ := reportSetup(t)
+	target, cfg, adapterPath, _, _ := reportSetup(t)
 	cfg.Skills = nil
 	cfg.Hooks = nil
 	cfg.CodexHooksTarget = ""
@@ -117,7 +117,7 @@ func TestDiffFailsWhenOnlyAdapterWouldChange(t *testing.T) {
 	if err != nil {
 		t.Fatalf("DiffAll: %v", err)
 	}
-	if !changed || !strings.Contains(out, "would remove "+piPath) {
+	if !changed || !strings.Contains(out, "would remove "+adapterPath) {
 		t.Fatalf("diff must fail on an adapter-only removal (changed=%v), got:\n%s", changed, out)
 	}
 }
@@ -125,18 +125,17 @@ func TestDiffFailsWhenOnlyAdapterWouldChange(t *testing.T) {
 // A user-authored adapter is named as kept by diff but is not drift: apply
 // would change nothing, so diff --exit-code stays clean.
 func TestDiffKeepsUserAdapterWithoutDrift(t *testing.T) {
-	target, cfg, piPath, _, _ := reportSetup(t)
+	target, cfg, adapterPath, _, _ := reportSetup(t)
 	cfg.Skills = nil
 	cfg.Hooks = nil
 	cfg.CodexHooksTarget = ""
 	cfg.AgyHooksTarget = ""
-	cfg.DistillAutopipe.OpenCodePluginTarget = ""
 	if _, err := CaptureTestStdout(func() error {
 		return ApplyAllVariant(target, cfg, ApplyOptions{})
 	}); err != nil {
 		t.Fatalf("full apply: %v", err)
 	}
-	writeAdapterTestFile(t, piPath, userPiExtension)
+	writeAdapterTestFile(t, adapterPath, userAdapter)
 
 	var changed bool
 	out, err := CaptureTestStdout(func() error {
@@ -150,7 +149,7 @@ func TestDiffKeepsUserAdapterWithoutDrift(t *testing.T) {
 	if changed {
 		t.Fatalf("a kept user adapter is not drift, got changed=true:\n%s", out)
 	}
-	if !strings.Contains(out, "kept "+piPath+": not harnez-managed") {
+	if !strings.Contains(out, "kept "+adapterPath+": not harnez-managed") {
 		t.Fatalf("diff must name the kept adapter, got:\n%s", out)
 	}
 }

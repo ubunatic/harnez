@@ -1,6 +1,6 @@
 ---
-name: harnez-land
-description: Commit and land changes (direct to main when allowed, else AGit, else a topic branch and PR), switch to latest main, and audit/clean up stale worktrees, local/remote branches, and AGit topics/PRs with a concrete plan (interactive or auto). Only on explicit /harnez-land.
+name: land
+description: Commit and land changes (direct to main when allowed, else AGit, else a topic branch and PR), switch to latest main, and audit/clean up stale worktrees, local/remote branches, and AGit topics/PRs with a concrete plan (interactive or auto). Only on explicit /land.
 disable-model-invocation: true
 ---
 
@@ -8,8 +8,8 @@ disable-model-invocation: true
 
 Bring the repository to a clean, up-to-date default branch and triage all leftover work so no
 stale branches or lost experiments remain. Mechanical through step 3 (stop on first failure and
-report it); evidence-driven in steps 4–5. Triggers: only on explicit `/harnez-land` (optional
-`auto` mode: `/harnez-land auto`). Below, `main` stands for the default branch
+report it); evidence-driven in steps 4–5. Triggers: only on explicit `/land` (optional
+`auto` mode: `/land auto`). Below, `main` stands for the default branch
 (`git symbolic-ref --short refs/remotes/origin/HEAD`).
 
 ## Push Policy (`main` vs PR)
@@ -110,7 +110,7 @@ verdict for each item.
 - **Default (interactive)**: Do not delete, reset, rebase, or close anything without the user's
   go. Bundle all proposed actions into one approval request so the user can approve all, approve
   a subset, or override any disposition.
-- **Auto-approve** (`/harnez-land auto`, or when the user explicitly pre-authorized cleanup under
+- **Auto-approve** (`/land auto`, or when the user explicitly pre-authorized cleanup under
   `/decide`):
   - Execute safe, reversible, or verified-equivalent steps automatically: `Drop` verified-merged
     local branches and clean merged worktrees, `Integrate` clean work, and `Distill` clearly

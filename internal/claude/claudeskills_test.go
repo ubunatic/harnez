@@ -15,7 +15,7 @@ import (
 // files (auto-triggered Skills), not only as manually-invoked slash commands
 // under ~/.claude/commands/. This covers the full apply -> diff -> status ->
 // clean lifecycle for the new claude_skills_target, isolated from every
-// other target (Gemini/Codex/Prime) this apply run would also touch.
+// other target (Gemini/Codex/Pi) this apply run would also touch.
 func TestClaudeSkillsTargetRoundTrip(t *testing.T) {
 	cfg := loadTestConfig(t)
 	targetDir := t.TempDir()
@@ -23,17 +23,14 @@ func TestClaudeSkillsTargetRoundTrip(t *testing.T) {
 	claudeSkillsDir := filepath.Join(t.TempDir(), "claude-skills")
 	geminiSkillsDir := filepath.Join(t.TempDir(), "gemini-skills")
 	codexSkillsDir := filepath.Join(t.TempDir(), "codex-skills")
-	primeSkillsDir := filepath.Join(t.TempDir(), "prime-agent", "skills")
 	cfg.SkillsTarget = geminiSkillsDir
 	cfg.CodexSkillsTarget = codexSkillsDir
 	cfg.CodexHooksTarget = filepath.Join(t.TempDir(), "codex-config.toml")
 	cfg.AgyHooksTarget = filepath.Join(t.TempDir(), "gemini", "config", "hooks.json")
 	cfg.ClaudeSkillsTarget = claudeSkillsDir
-	cfg.PrimeAgentTarget = filepath.Dir(primeSkillsDir)
 	cfg.AgentsMD.Global.Target = filepath.Join(t.TempDir(), "CLAUDE.md")
 	cfg.AgentsMD.Global.Symlink = ""
 	cfg.AgentsMD.Agents = nil // issue 149: keep tests off the real ~/.codex path
-	cfg.DistillAutopipe.PiExtensionTarget = filepath.Join(t.TempDir(), "pi", "harnez-distill.ts")
 	cfg.DistillAutopipe.OpenCodePluginTarget = filepath.Join(t.TempDir(), "opencode", "harnez-distill.ts")
 
 	if err := ApplyAll(targetDir, cfg, nil, false, false); err != nil {
@@ -155,7 +152,7 @@ func TestClaudeSkillsTargetRoundTrip(t *testing.T) {
 	if !strings.Contains(string(docupResource), "Maintain the repository's testing guide") {
 		t.Errorf("expected Docup testing resource content, got:\n%s", docupResource)
 	}
-	for _, skillsRoot := range []string{geminiSkillsDir, codexSkillsDir, claudeSkillsDir, primeSkillsDir} {
+	for _, skillsRoot := range []string{geminiSkillsDir, codexSkillsDir, claudeSkillsDir} {
 		resourcePath := filepath.Join(skillsRoot, "docup", "references", "DocupTesting.md")
 		installed, err := os.ReadFile(resourcePath)
 		if err != nil {
@@ -325,16 +322,12 @@ func TestUnifiedCrossHarnessSkillTargets(t *testing.T) {
 	claudeSkills := filepath.Join(home, ".claude", "skills")
 	geminiSkills := filepath.Join(home, ".gemini", "skills")
 	codexSkills := filepath.Join(home, ".codex", "skills")
-	primeSkills := filepath.Join(home, ".prime", "agent", "skills")
-	piSkills := filepath.Join(home, ".pi", "agent", "skills")
 
 	targets := skillTargets(cfg)
 	expectedTargets := []string{
 		geminiSkills,
 		codexSkills,
 		claudeSkills,
-		primeSkills,
-		piSkills,
 	}
 	if len(targets) != len(expectedTargets) {
 		t.Fatalf("skillTargets() returned %d targets, want %d: %v", len(targets), len(expectedTargets), targets)
@@ -351,7 +344,6 @@ func TestUnifiedCrossHarnessSkillTargets(t *testing.T) {
 	cfg.AgentsMD.Agents = nil
 	cfg.CodexHooksTarget = filepath.Join(home, ".codex", "config.toml")
 	cfg.AgyHooksTarget = filepath.Join(home, ".gemini", "config", "hooks.json")
-	cfg.DistillAutopipe.PiExtensionTarget = filepath.Join(home, ".pi", "agent", "extensions", "harnez-distill.ts")
 	cfg.DistillAutopipe.OpenCodePluginTarget = filepath.Join(home, ".config", "opencode", "plugins", "harnez-distill.ts")
 
 	if err := ApplyAll(targetDir, cfg, nil, false, false); err != nil {

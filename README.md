@@ -1,7 +1,7 @@
 # harnez
 
-Manage your [Claude Code](https://claude.ai/code), [Antigravity](https://antigravity.google/), Codex,
-and Prime Agent harnesses declaratively from a
+Manage your [Claude Code](https://claude.ai/code), [Antigravity](https://antigravity.google/), and Codex
+harnesses declaratively from a
 single `config.yaml`. One source of truth drives everything Claude Code and coding agents read:
 permissions, effort levels, optional model overrides, hooks, AGENTS.md instructions, custom slash
 commands, skills, and language doc copies. Apply is idempotent — run it as often as
@@ -19,11 +19,11 @@ you like; user-managed keys and unmanaged sections are never touched.
 | Environment variables | `~/.claude/settings.json` |
 | Spinner verbs | `~/.claude/settings.json` |
 | MCP server definitions | `~/.claude/settings.json` |
-| Global agent instructions | `~/.claude/CLAUDE.md`, `~/.prime/agent/AGENTS.md` (managed sections) |
+| Global agent instructions | `~/.claude/CLAUDE.md` (managed sections) |
 | Per-project instructions | `./AGENTS.md` (managed sections, `CLAUDE.md` symlink) |
-| Custom slash commands/prompts | `~/.claude/commands/<name>.md`, `~/.prime/agent/prompts/<name>.md` |
-| Agent skills | `~/.gemini/skills/`, `~/.codex/skills/`, `~/.prime/agent/skills/` |
-| Language coding-style docs | `~/.claude/docs/`, `~/.prime/agent/docs/` + project copies |
+| Custom slash commands | `~/.claude/commands/<name>.md` |
+| Agent skills | `~/.gemini/skills/`, `~/.codex/skills/` |
+| Language coding-style docs | `~/.claude/docs/` + project copies |
 
 ## Installation
 
@@ -51,7 +51,7 @@ command files, so `harnez apply` (no flags) applies the built-in config.
 ## Quick start
 
 ```sh
-harnez apply           # apply embedded config to Claude, Antigravity, Codex, and Prime Agent
+harnez apply           # apply embedded config to Claude, Antigravity, and Codex
 harnez status          # show what is and isn't applied
 harnez diff            # preview changes without writing
 harnez usage           # show unified token, session, and quota status across agents
@@ -82,7 +82,6 @@ target_dir: ~/.claude               # where Claude Code stores its config
 skills_target: ~/.gemini/skills     # Gemini skills target
 codex_skills_target: ~/.codex/skills # Codex skills target
 claude_skills_target: ~/.claude/skills # Claude Code's own Agent Skills dir (auto-loaded)
-prime_agent_target: ~/.prime/agent  # Prime rules, prompts, skills, and docs
 
 # Docs to install globally on every apply
 docs:
@@ -117,7 +116,7 @@ env:
 
 # MCP server definitions (empty = none)
 
-# Custom slash commands written to ~/.claude/commands/ and ~/.prime/agent/prompts/
+# Custom slash commands written to ~/.claude/commands/
 commands:
   - name: review
     description: "Review current branch against main"
@@ -128,7 +127,7 @@ commands:
     description: "Review and update bounded repository documentation"
     file: docs/commands/Docup.md   # body read from this file
 
-# Skills written to ~/.gemini/skills/, ~/.codex/skills/, and ~/.prime/agent/skills/
+# Skills written to ~/.gemini/skills/ and ~/.codex/skills/
 skills:
   - name: sprint
     description: "Orchestrate a 5-phase agentic sprint loop"
@@ -192,14 +191,13 @@ coexist in the same file, each independently updated or removed.
 
 **Symlink convention** — `AGENTS.md` is the canonical file (readable by any
 agent); `CLAUDE.md` is a symlink so Claude Code finds it too. Globally,
-`~/.claude/CLAUDE.md` is real and `~/AGENTS.md` links to it; the same managed
-sections are also written to Prime Agent's canonical `~/.prime/agent/AGENTS.md`.
+`~/.claude/CLAUDE.md` is real and `~/AGENTS.md` links to it.
 
 ### Slash commands and Skills
 
-Each entry under `commands:` produces both a Claude command and a Prime Agent prompt template.
+Each entry under `commands:` produces a Claude command.
 Each entry under `skills:` produces Agent Skills-compatible `SKILL.md` files for every configured
-Gemini, Codex, Claude Code, and Prime Agent skill target. The Claude Code target
+Gemini, Codex, and Claude Code skill target. The Claude Code target
 (`claude_skills_target`, default `~/.claude/skills`) is a real, description-matched Agent Skill —
 distinct from the always-manually-invoked `~/.claude/commands/<name>.md` slash command the same
 entry also produces.
@@ -207,7 +205,7 @@ entry also produces.
 ### Language & practice docs
 
 Entries under `languages:` define source docs (e.g. `docs/lang/Go.md`, `docs/practices/IssueTracking.md`), global
-installs for Claude and Prime Agent, and project copies
+installs for Claude, and project copies
 (`docs/Go.md`, `docs/IssueTracking.md`). Docs listed in the top-level `docs:` list (or passed via
 `--docs`) are installed on `apply`.
 
@@ -255,7 +253,7 @@ Every ticket in `issues/NNN-kebab-case.md` begins with standard metadata headers
 
 | Command | Flags | What it does |
 |---|---|---|
-| `apply` | `-c` `-t` `-d` `--force-docs` `--debloat` | Sync global Claude, Antigravity, Codex, and Prime Agent rules, prompts, skills, and docs |
+| `apply` | `-c` `-t` `-d` `--force-docs` `--debloat` | Sync global Claude, Antigravity, and Codex rules, commands, skills, and docs |
 | `init` | `-c` `-d` `-f` `--docs` `-m` `--summary` `--update` `--replace` `-y` | Set up a project: AGENTS.md, doc copies, Makefile targets |
 | `diff` | `-c` `-t` `-e` `--capture-docs` `--out` | Preview changes without writing |
 | `scan-docs <dir>` | `-c` | Read-only scan of child projects for managed doc drift |

@@ -47,15 +47,6 @@ func TestNativeNoSessionAndUnsupported(t *testing.T) {
 	if !errors.Is(err, ErrNoSession) || nc.Provider != "claude" || nc.Argv != nil {
 		t.Fatalf("Native without session = %+v, %v; want ErrNoSession", nc, err)
 	}
-	m, err := subagent.ResolveModel("pi:some-model")
-	if err != nil {
-		t.Skipf("no pi model: %v", err)
-	}
-	_ = r.setSession(sessionKey(m), "p-1")
-	nc, err = r.Native("pi:some-model")
-	if !errors.Is(err, subagent.ErrInteractiveUnsupported) || nc.Provider != "pi" {
-		t.Fatalf("Native(pi) = %+v, %v; want ErrInteractiveUnsupported", nc, err)
-	}
 }
 
 func TestInvalidStoredSessionIDIsDropped(t *testing.T) {

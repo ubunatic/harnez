@@ -27,7 +27,7 @@ commit, vendor dir, and skill names; that list is the source of truth. `harnez s
 and prints the same change report as `update`. `dir` must be `third_party/skills/<name>`;
 vendor only ever deletes former skill dirs (with `SKILL.md`) inside it. `embed.go` embeds that tree; `harnez apply`
 installs the copies with a marker starting `bundled: true`, rewrites only changed ones, and
-removes bundled copies no longer listed. `harnez skill show` serves them to Gemini and Prime.
+removes bundled copies no longer listed. `harnez skill show` serves them to Gemini.
 
 | | Own skills (`skills:`) | Bundled (`bundled_skills:`) | Registry (`harnez skill install`) |
 |---|---|---|---|
@@ -55,7 +55,7 @@ matches and ask (rule "External Skills" in the generated `.harnez/rules/Tools.md
 |--------|------|------------------------------------------------------------|
 | Claude | yes  | `disable-model-invocation: true`; `/name` still works      |
 | Codex  | yes  | `agents/openai.yaml` `policy.allow_implicit_invocation: false` |
-| Gemini, Prime | no | load via `harnez skill show <name>`                  |
+| Gemini        | no | load via `harnez skill show <name>`                  |
 
 `install --auto` installs plain copies everywhere.
 

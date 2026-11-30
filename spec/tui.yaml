@@ -27,7 +27,7 @@ input:
   prompt_symbol: "> "
 
 # Backend (provider CLI) session ids per tui session, so `harnez tui --session X`
-# resumes the claude/codex/agy/pi sessions natively after a restart.
+# resumes the claude/codex/agy sessions natively after a restart.
 sessions:
   # One <tui session id>.json per tui session; "~/" is the home directory.
   dir: "~/.harnez/tui/sessions"

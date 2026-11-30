@@ -16,7 +16,6 @@ func TestReadAdaptersRuntimeCanary(t *testing.T) {
 	}
 	dir := t.TempDir()
 	files := map[string]string{
-		"pi.ts":       piDistillAdapter,
 		"opencode.ts": openCodeDistillAdapter,
 		"harnez": `#!/usr/bin/env node
 let input="";
@@ -28,17 +27,9 @@ process.stdin.on("end", () => {
 });
 `,
 		"canary.mjs": `import assert from "node:assert/strict";
-import pi from "./pi.ts";
 import { HarnezDistillPlugin } from "./opencode.ts";
-const handlers={};
-pi({on:(name,handler)=>handlers[name]=handler});
-const event={toolName:"read",input:{path:"sample.go",offset:2},content:[{type:"text",text:"original"}],isError:false};
 delete process.env.HARNEZ_READ_AUTOPIPE;
-assert.equal(await handlers.tool_result(event),undefined);
 process.env.HARNEZ_READ_AUTOPIPE="1";
-assert.equal((await handlers.tool_result(event)).content[0].text,"bounded");
-assert.equal(await handlers.tool_result({...event,isError:true}),undefined);
-assert.equal(await handlers.tool_result({...event,toolName:"bash"}),undefined);
 const plugin=await HarnezDistillPlugin({});
 const output={output:"original",title:"source",metadata:{sentinel:1}};
 await plugin["tool.execute.after"]({tool:"read",args:{filePath:"sample.go"}},output);

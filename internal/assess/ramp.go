@@ -235,7 +235,7 @@ func classifyRAMPPath(relPath string, data []byte) *RAMPArtifact {
 	}
 
 	// 2b. Reusable Commands
-	if (strings.Contains(lowerRel, ".claude/commands/") || strings.Contains(lowerRel, ".codex/commands/") || strings.Contains(lowerRel, ".prime/agent/commands/")) &&
+	if (strings.Contains(lowerRel, ".claude/commands/") || strings.Contains(lowerRel, ".codex/commands/")) &&
 		strings.HasSuffix(lowerRel, ".md") {
 		return &RAMPArtifact{
 			Path:       cleanRel,
@@ -262,7 +262,7 @@ func classifyRAMPPath(relPath string, data []byte) *RAMPArtifact {
 
 	// 3. Level 2: Grounded Prompting
 	// 3a. AI Behavior Rules (AGENTS.md, CLAUDE.md, .cursorrules, .windsurfrules, copilot-instructions)
-	if base == "AGENTS.md" || base == "CLAUDE.md" || cleanRel == ".claude/CLAUDE.md" || cleanRel == ".prime/agent/AGENTS.md" || cleanRel == ".codex/AGENTS.md" {
+	if base == "AGENTS.md" || base == "CLAUDE.md" || cleanRel == ".claude/CLAUDE.md" || cleanRel == ".codex/AGENTS.md" {
 		return &RAMPArtifact{
 			Path:       cleanRel,
 			Category:   RAMPCatAIRules,

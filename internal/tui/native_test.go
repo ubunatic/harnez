@@ -92,15 +92,6 @@ func TestOpenNativeNotes(t *testing.T) {
 		t.Errorf("no session ran %q", *runs)
 	}
 
-	app, _, runs = nativeApp(t, "pi:some-model", "p-id")
-	ctrlO(app)
-	if lt := lastTurn(app); lt.Role != RoleNote || lt.Content != "native session not supported for pi" {
-		t.Errorf("pi: last turn = %+v", lt)
-	}
-	if len(*runs) != 0 {
-		t.Errorf("pi ran %q", *runs)
-	}
-
 	app = NewAppWidget(app.Spec, "claude:sonnet:low", "s", nil)
 	ctrlO(app)
 	if lt := lastTurn(app); lt.Role != RoleError || lt.Content != app.Spec.Native.Labels.Unavailable {

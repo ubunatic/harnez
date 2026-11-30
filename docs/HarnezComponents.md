@@ -281,7 +281,7 @@ E remains the fallback for one-off setups and costs nothing to keep.
 | Component | Apply installs | Runtime commands (unchanged by selection) |
 |---|---|---|
 | `docs` | global copyable docs (`docs:`, `apply --docs`), managed CLAUDE.md/AGENTS.md convention sections | `docs`, `mode`, `read` |
-| `skills` | commands and skills into Claude, Codex, Gemini, Prime targets; the Pi background-task runner (`~/.pi/agent/extensions/background-tasks`, harnez-owned, see `docs/PiAgent.md`) | — |
+| `skills` | commands and skills into Claude, Codex, and Gemini targets | — |
 | `telemetry` | harnez hooks in Claude `settings.json` (`exec hook`, `hook read`, `hook sound`, and the other `harnez …` hook commands), Codex and AGY hooks, distill adapters, the Tool Feedback Protocol skill, telemetry schema init | `exec`, `hook`, `rate`, `log`, `stats`, `export`, `distill` |
 | `agents` | skills that declare `requires: [agents]` | `agent`, `subagent`, `compact-check` |
 | `usage` (transitional) | `statusLine` in Claude `settings.json`, Codex and AGY status lines, `harnez-agent-collector` systemd unit | `usage`, `statusline`, … until moved to loom |
@@ -415,8 +415,7 @@ phase's output:
    on disk.
 5. Commands and skills — `skills`; per-skill removal when `requires:` is unmet, in desired
    state only. A scoped run skips such a skill.
-6. Pi background-task runner — `skills`; a revert when `skills` is off, in desired state only.
-7. Codex and AGY hooks — apply with `telemetry`; remove without it, in desired state only.
+6. Codex and AGY hooks — apply with `telemetry`; remove without it, in desired state only.
 8. Codex and AGY status lines — apply with `usage` when status lines are enabled, remove
    when `usage` is off in desired state (issue 1061 M4). A scoped run keeps them.
 9. Distill adapters — `telemetry`; remove without it, in desired state only. A

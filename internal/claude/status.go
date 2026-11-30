@@ -25,12 +25,6 @@ func RunStatus(configPath string, cfg *Config, target string, selection Set) err
 	fmt.Println("Config:")
 	fmt.Printf("  %-14s %s\n", "file:", configPath)
 	fmt.Printf("  %-14s %s\n", "target:", target)
-	if root := primeAgentRoot(cfg); root != "" {
-		fmt.Printf("  %-14s %s\n", "prime_agent:", root)
-	}
-	if root := piAgentRoot(cfg); root != "" {
-		fmt.Printf("  %-14s %s\n", "pi_agent:", root)
-	}
 	if cfg.Model != "" {
 		fmt.Printf("  %-14s %s → %s\n", "model:", cfg.Model, resolveModel(cfg.Model))
 	}
@@ -137,16 +131,6 @@ func RunStatus(configPath string, cfg *Config, target string, selection Set) err
 				}
 			}
 		}
-	}
-	piRows, err := piBackgroundStatus(cfg, selection)
-	if err != nil {
-		return fmt.Errorf("status: pi background tasks: %w", err)
-	}
-	for _, row := range piRows {
-		checks = append(checks, entry{
-			label: row.label,
-			state: row.state,
-		})
 	}
 	for _, adapter := range distillAdapters(cfg) {
 		adapter := adapter

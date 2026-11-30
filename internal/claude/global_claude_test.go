@@ -27,16 +27,6 @@ func TestApplyAll_PreservesGlobalRootUserInstructions(t *testing.T) {
 		t.Fatalf("WriteFile: %v", err)
 	}
 
-	primeDir := filepath.Join(homeDir, ".prime", "agent")
-	primeAGENTSPath := filepath.Join(primeDir, "AGENTS.md")
-	if err := os.MkdirAll(primeDir, 0755); err != nil {
-		t.Fatalf("MkdirAll: %v", err)
-	}
-	userPrimeContent := "# User Prime Rules\n"
-	if err := os.WriteFile(primeAGENTSPath, []byte(userPrimeContent), 0644); err != nil {
-		t.Fatalf("WriteFile: %v", err)
-	}
-
 	codexDir := filepath.Join(homeDir, ".codex")
 	codexAGENTSPath := filepath.Join(codexDir, "AGENTS.md")
 	if err := os.MkdirAll(codexDir, 0755); err != nil {
@@ -47,7 +37,6 @@ func TestApplyAll_PreservesGlobalRootUserInstructions(t *testing.T) {
 		t.Fatalf("WriteFile: %v", err)
 	}
 
-	cfg.PrimeAgentTarget = primeDir
 	cfg.SkillsTarget = filepath.Join(homeDir, ".gemini", "skills")
 	cfg.CodexSkillsTarget = filepath.Join(homeDir, ".codex", "skills")
 	cfg.ClaudeSkillsTarget = filepath.Join(homeDir, ".claude", "skills")
@@ -69,7 +58,6 @@ func TestApplyAll_PreservesGlobalRootUserInstructions(t *testing.T) {
 	}
 	for path, wantContent := range map[string]string{
 		claudeMDPath:    userClaudeContent,
-		primeAGENTSPath: userPrimeContent,
 		codexAGENTSPath: userCodexContent,
 	} {
 		got, err := os.ReadFile(path)
@@ -102,7 +90,6 @@ func TestApplyAll_PreservesGlobalRootUserInstructions(t *testing.T) {
 	}
 	for path, wantContent := range map[string]string{
 		claudeMDPath:    userClaudeContent,
-		primeAGENTSPath: userPrimeContent,
 		codexAGENTSPath: userCodexContent,
 	} {
 		got, err := os.ReadFile(path)
@@ -116,7 +103,7 @@ func TestApplyAll_PreservesGlobalRootUserInstructions(t *testing.T) {
 }
 
 // TestInit_RefusesGlobalAgentRoots verifies that harnez init refuses to operate
-// on global agent roots like ~/.claude, ~/.prime, ~/.codex, ~/.gemini, and $HOME.
+// on global agent roots like ~/.claude, ~/.codex, ~/.gemini, and $HOME.
 func TestInit_RefusesGlobalAgentRoots(t *testing.T) {
 	cfg := loadTestConfig(t)
 	homeDir := t.TempDir()
@@ -125,8 +112,6 @@ func TestInit_RefusesGlobalAgentRoots(t *testing.T) {
 	globalDirs := []string{
 		homeDir,
 		filepath.Join(homeDir, ".claude"),
-		filepath.Join(homeDir, ".prime"),
-		filepath.Join(homeDir, ".prime", "agent"),
 		filepath.Join(homeDir, ".codex"),
 		filepath.Join(homeDir, ".gemini"),
 	}

@@ -11,7 +11,7 @@ As multi-agent systems and nested subagent loops become standard in daily develo
 
 With the convergence of five architectural milestones:
 1. **Zero Global Doc Inlining** (Issue 386 & Issue 389) making global doc installation strictly opt-in,
-2. **Unified Cross-Harness Dynamic Skills** (Issue 388) across `claude`, `agy`, `codex`, and `prime`,
+2. **Unified Cross-Harness Dynamic Skills** (Issue 388) across `claude`, `agy`, and `codex`,
 3. **Multi-Column Visual Cheatsheets & ViT Bounded Cards** (Issue 387, Issue 391, Issue 392) offering 2x–8.5x token compression,
 4. **Isolated Subagent Dispatch & Mechanical Lint Canary** (Issue 393) proving 100% mechanical instruction compliance with zero text rules,
 5. **Native 1-Bit Retro Pixel Font Engine** (Issue 398 & Issue 400) eliminating anti-aliasing gray-bleed and unlocking up to 10.5x compression on micro-canvases,
@@ -38,13 +38,13 @@ flowchart TD
 ## 2. The 4-Tier Context Delivery Architecture
 
 ### Tier 1: Global Behavioral Glue (Prefix Cached & Minimal)
-- **Scope**: User global config (`~/.claude/CLAUDE.md`, `~/.codex/`, `~/.gemini/antigravity-cli/`, `~/.prime/`).
+- **Scope**: User global config (`~/.claude/CLAUDE.md`, `~/.codex/`, `~/.gemini/antigravity-cli/`).
 - **Payload**: Minimal, immutable operating invariants (e.g. Zero Zombie Guarantee, Quota-1 single-test boundary, single default branch rule).
 - **Rule**: **Zero Doc Inlining**. No language or practice markdown files are eagerly concatenated into global context.
 - **Economic Objective**: Maximize prompt prefix cache hits (>90% cache efficiency). Any mutation in Tier 1 invalidates the global prefix cache across all sessions.
 
 ### Tier 2: Universal Autonomous Capabilities (Dynamic Skills)
-- **Scope**: Cross-harness skill definitions (`~/.claude/skills/`, `~/.gemini/skills/`, `~/.codex/skills/`, `~/.prime/agent/skills/`).
+- **Scope**: Cross-harness skill definitions (`~/.claude/skills/`, `~/.gemini/skills/`, `~/.codex/skills/`).
 - **Payload**: Standardized skill directories containing `SKILL.md`, tools, and reference scripts.
 - **Progressive Disclosure Pipeline**:
   1. *Level 1 (Discovery)*: Light description and intent trigger in the tool index (~20–40 tokens).

@@ -547,7 +547,6 @@ func TestExpandDocNames(t *testing.T) {
 func TestApplyOptInDocsAndCleanUnmanaged(t *testing.T) {
 	cfg := loadTestConfig(t)
 	targetDir := t.TempDir()
-	cfg.PrimeAgentTarget = ""
 
 	// 1. Bare apply with default zero docs -> 0 docs written
 	if err := ApplyAll(targetDir, cfg, nil, false, false); err != nil {
@@ -608,7 +607,6 @@ func TestApplyOptInDocsAndCleanUnmanaged(t *testing.T) {
 func TestApplyDocsProfileCore(t *testing.T) {
 	cfg := loadTestConfig(t)
 	targetDir := t.TempDir()
-	cfg.PrimeAgentTarget = ""
 
 	if err := ApplyAll(targetDir, cfg, []string{"core"}, false, false); err != nil {
 		t.Fatalf("ApplyAll with core failed: %v", err)

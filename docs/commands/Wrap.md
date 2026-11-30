@@ -16,7 +16,7 @@ Default scope is the **current session's branch, worktree, and PR**. If the user
 names a specific branch, worktree, PR, or ticket (for example, when another agent
 wraps a finished session), restrict all actions to that named scope. Never touch
 unrelated branches, other worktrees, or teammates' PRs — leave repo-wide cleanup
-to `/harnez-land`.
+to `/land`.
 
 ## Session Close Checklist
 
@@ -73,5 +73,5 @@ to `/harnez-land`.
    - current `HEAD` and scoped disposition (`pushed to main`, `merged & cleaned`,
      `PR #N open`, `unpushed local handoff on <branch>`, or `kept dirty worktree`),
    - completed work, remaining work or handoff ticket, active open issues,
-   - recommended next command or action (mention `/harnez-land` if unrelated
+   - recommended next command or action (mention `/land` if unrelated
      stale branches or worktrees exist). Keep the report concise and factual.

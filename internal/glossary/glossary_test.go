@@ -184,8 +184,8 @@ func TestLoadForRepoAndMerge(t *testing.T) {
 		if err != nil {
 			t.Fatalf("LoadForRepo() error = %v", err)
 		}
-		if len(g.Terms) != 4 {
-			t.Fatalf("len(Terms) = %d, want 4", len(g.Terms))
+		if len(g.Terms) != 15 {
+			t.Fatalf("len(Terms) = %d, want 15", len(g.Terms))
 		}
 		if !reflect.DeepEqual(g.Sources, []string{BaseSpecPath}) {
 			t.Errorf("Sources = %v, want %v", g.Sources, []string{BaseSpecPath})
@@ -220,7 +220,12 @@ terms:
 			t.Fatalf("LoadForRepo() error = %v", err)
 		}
 
-		wantOrder := []string{"Context Usage", "context window", "compaction limit", "worktree isolation"}
+		// Base terms in spec order, minus the disabled "cached re-read", plus the appended repo term.
+		wantOrder := []string{
+			"Context Usage", "context window", "compaction limit",
+			"fleet", "manager", "worker", "hub", "board", "brief", "round",
+			"report line", "ledger", "sweep", "handoff", "worktree isolation",
+		}
 		if len(g.Terms) != len(wantOrder) {
 			t.Fatalf("len(Terms) = %d, want %d", len(g.Terms), len(wantOrder))
 		}

@@ -11,7 +11,7 @@ Documents the command structure, the design decision behind it, and the pitfalls
 
 | Command | Scope | What it touches |
 |---------|-------|-----------------|
-| `apply` | Global harnesses | Claude settings/rules/commands plus Prime Agent rules/prompts/skills/docs; companion tools on PATH via `--tools`/`--profiles` (spec/tools.yaml) |
+| `apply` | Global harnesses | Claude settings/rules/commands/skills/docs; companion tools on PATH via `--tools`/`--profiles` (spec/tools.yaml) |
 | `init`  | Project (cwd / `-d`) | `AGENTS.md`, `CLAUDE.md` symlink, `.harnez/rules/*.md`, `docs/<name>.md` copy, `Makefile` |
 | `diff`  | Global / Project | Preview of what `apply` would change; `--capture-docs` writes project drift to inbox |
 | `scan-docs` | Workspace | Read-only scan of child projects for managed doc drift |
@@ -248,14 +248,13 @@ harnez apply [-t <dir>] [-d <name|profile>...] [--clean-docs] [--force-docs] [--
         ├── write each skill's SKILL.md and declared resources to ~/.codex/skills/<name>/ when configured
         ├── merge one `harnez hook codex <Event>` group per event into Codex config.toml when configured
         ├── write each skill's SKILL.md and declared resources to ~/.claude/skills/<name>/ (real Agent Skills, auto-loaded)
-        ├── write ~/.prime/agent/prompts/<name>.md and skills/<name>/SKILL.md
         │   └── skill dirs: apply owns dirs with a .harnez-managed marker and rewrites them on every run;
         │       an unmarked dir holding only a SKILL.md with the same frontmatter name is adopted (849);
         │       any other unmarked dir is kept and reported by apply and diff with a takeover hint;
         │       SKILL.md gets one frontmatter block, source keys win over generated name/description (728)
-        ├── install opt-in docs to ~/.claude/docs/ and ~/.prime/agent/docs/ if specified via -d/--docs (default: 0 global docs; profiles: core, dev, full)
+        ├── install opt-in docs to ~/.claude/docs/ if specified via -d/--docs (default: 0 global docs; profiles: core, dev, full)
         ├── --clean-docs: remove unmanaged global docs; --no-docs: install none and remove previously installed ones;
-        │   --remove-docs: remove all global docs (each from ~/.claude/docs/ and ~/.prime/agent/docs/)
+        │   --remove-docs: remove all global docs (each from ~/.claude/docs/)
         └── if --debloat / --debloat-preset: merge the selected Claude and Antigravity presets and spec-listed Codex features
 ```
 
@@ -355,7 +354,7 @@ feedback opt-out also removes that block. User text outside complete blocks rema
 byte-identical. `diff` previews additions, edits and removals without writing.
 
 The `global_section_targets` list covers `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`,
-`~/.gemini/GEMINI.md`, `~/.prime/agent/AGENTS.md` and `~/.pi/agent/AGENTS.md`.
+`~/.gemini/GEMINI.md`.
 These files belong to the user: as established in issue 415, `apply` creates neither
 missing global instruction files nor a `~/AGENTS.md` symlink. `init` remains
 project-only. Keep global sections minimal; project rules still belong in
@@ -383,7 +382,7 @@ committing to a letter.
 `-t <dir>` redirects the Claude config directory. It does **not** redirect the Codex
 config (`~/.codex/config.toml`); `--codex-target <file>` redirects that file for
 `apply`, `status`, and `revert`. Neither flag redirects the `⚙` binary symlinks
-(`~/.claude/bin`, `~/go/bin`, `~/.local/bin`, `~/.prime/agent/bin`), the bash
+(`~/.claude/bin`, `~/go/bin`, `~/.local/bin`), the bash
 shim/env script (`~/.harnez/shims`, `~/.harnez/env.sh`), or the PATH entry in shell startup files. Those paths remain global because `apply` is a global
 operation (see "Why the separation matters" above).
 

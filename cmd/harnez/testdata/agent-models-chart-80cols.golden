@@ -22,5 +22,3 @@ Pareto frontier: codex:luna:low (cost 1, ★1.5) → agy:flash38:high (cost 4, �
 Providers: [agy]  [claude]  [codex]
 Rating source: spec/model_scores.yaml (owner estimate, unverified)
 Cost source: spec/agent.yaml cost matrix (raw API cost)
-
-Models not plotted (4): lmcoder:coder:low (cost <= 0), strata-coder:qwen3.8-flash-next-coder-iq1_m:low (cost <= 0), strata:qwen3.8-flash-next-iq2_xs:low (cost <= 0), strata:qwen3.8-flash-next-iq3_xxs:low (cost <= 0)

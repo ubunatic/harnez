@@ -39,7 +39,7 @@ nfpms:
     homepage: https://codeberg.org/ubunatic/harnez
     maintainer: Uwe Jugel <uwe.jugel@gmail.com>
     description: >-
-      Manage Claude Code and Prime Agent harnesses declaratively from a
+      Manage Claude Code and other agent harnesses declaratively from a
       single config.yaml: permissions, hooks, AGENTS.md, slash commands,
       skills, and language docs.
     formats:

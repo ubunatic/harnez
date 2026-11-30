@@ -37,7 +37,7 @@ func TestGlobalSectionsSpec(t *testing.T) {
 		t.Fatal(err)
 	}
 	cfg := loadTestConfig(t)
-	if len(cfg.GlobalSectionTargets) != 5 || len(cfg.GlobalSections) != 2 {
+	if len(cfg.GlobalSectionTargets) != 3 || len(cfg.GlobalSections) != 2 {
 		t.Fatalf("missing global config: %+v", cfg.GlobalSections)
 	}
 	if !strings.Contains(cfg.GlobalSections[0].Content, "pkill -f") || !strings.Contains(cfg.GlobalSections[0].Content, "HTO=0") || !strings.Contains(cfg.GlobalSections[0].Content, "sole product") {
@@ -133,7 +133,7 @@ func TestGlobalSectionsLifecycle(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("HARNEZ_DISABLE_RATE_FEEDBACK", "0")
 	cfg := &Config{GlobalSections: []MDSection{{Name: "Process hygiene", Content: "first"}}}
-	for _, name := range []string{"CLAUDE.md", "AGENTS.md", "GEMINI.md", "prime.md", "pi.md"} {
+	for _, name := range []string{"CLAUDE.md", "AGENTS.md", "GEMINI.md"} {
 		path := filepath.Join(t.TempDir(), name)
 		cfg.GlobalSectionTargets = append(cfg.GlobalSectionTargets, path)
 		original := "User text  \r\n\nkeep this without final newline"
@@ -161,7 +161,7 @@ func TestGlobalSectionsLifecycle(t *testing.T) {
 		t.Fatalf("pending update: %v, %v", changed, err)
 	}
 	apply(true)
-	for _, path := range cfg.GlobalSectionTargets[:5] {
+	for _, path := range cfg.GlobalSectionTargets[:3] {
 		data, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
@@ -176,7 +176,7 @@ func TestGlobalSectionsLifecycle(t *testing.T) {
 		t.Fatalf("pending removal: %v, %v", changed, err)
 	}
 	apply(true)
-	for _, path := range cfg.GlobalSectionTargets[:5] {
+	for _, path := range cfg.GlobalSectionTargets[:3] {
 		data, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)

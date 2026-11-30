@@ -34,18 +34,15 @@ func TestApplyInstallsToolFeedbackProtocol(t *testing.T) {
 	targetDir := t.TempDir()
 
 	claudeMDPath := filepath.Join(t.TempDir(), "CLAUDE.md")
-	primeAgentDir := filepath.Join(t.TempDir(), "prime-agent")
 	skillsDir := filepath.Join(t.TempDir(), "claude-skills")
 	cfg.SkillsTarget = filepath.Join(t.TempDir(), "gemini-skills")
 	cfg.CodexSkillsTarget = filepath.Join(t.TempDir(), "codex-skills")
 	cfg.CodexHooksTarget = filepath.Join(t.TempDir(), "codex-config.toml")
 	cfg.AgyHooksTarget = filepath.Join(t.TempDir(), "gemini", "config", "hooks.json")
 	cfg.ClaudeSkillsTarget = skillsDir
-	cfg.PrimeAgentTarget = primeAgentDir
 	cfg.AgentsMD.Global.Target = claudeMDPath
 	cfg.AgentsMD.Global.Symlink = ""
 	cfg.AgentsMD.Agents = nil
-	cfg.DistillAutopipe.PiExtensionTarget = filepath.Join(t.TempDir(), "pi", "harnez-distill.ts")
 	cfg.DistillAutopipe.OpenCodePluginTarget = filepath.Join(t.TempDir(), "opencode", "harnez-distill.ts")
 
 	if err := ApplyAll(targetDir, cfg, nil, false, false); err != nil {
@@ -65,10 +62,6 @@ func TestApplyInstallsToolFeedbackProtocol(t *testing.T) {
 	// Verify global root instruction files were NOT created or modified
 	if _, err := os.Stat(claudeMDPath); !os.IsNotExist(err) {
 		t.Errorf("expected %s NOT to be created by ApplyAll", claudeMDPath)
-	}
-	primeAGENTSPath := filepath.Join(primeAgentDir, "AGENTS.md")
-	if _, err := os.Stat(primeAGENTSPath); !os.IsNotExist(err) {
-		t.Errorf("expected %s NOT to be created by ApplyAll", primeAGENTSPath)
 	}
 
 	// Idempotency: second apply

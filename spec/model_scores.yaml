@@ -15,9 +15,6 @@ subscription_multipliers:
   claude: 1.0
   agy: 0.33
   jules: 1.0
-  lmcoder: 0.0
-  strata: 0.0
-  strata-coder: 0.0
 
 multiplier_source: "owner estimate, unverified"
 
@@ -114,19 +111,3 @@ models:
     source: "owner estimate, unverified"
     ratings:
       low: 2.5
-  lmcoder:coder:
-    source: "owner estimate, unverified"
-    ratings:
-      low: 1.0
-  strata-coder:qwen3.8-flash-next-coder-iq1_m:
-    source: "owner estimate, unverified"
-    ratings:
-      low: 1.0
-  strata:qwen3.8-flash-next-iq2_xs:
-    source: "owner estimate, unverified"
-    ratings:
-      low: 1.0
-  strata:qwen3.8-flash-next-iq3_xxs:
-    source: "owner estimate, unverified"
-    ratings:
-      low: 1.0

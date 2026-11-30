@@ -90,10 +90,6 @@ func runIsolatedTests(m *testing.M) int {
 	if err := os.Unsetenv(agentLauncherEnv); err != nil {
 		panic(err)
 	}
-	// The Pi agent dir would otherwise bypass the temp HOME and reach the real ~/.pi.
-	if err := os.Unsetenv("PI_CODING_AGENT_DIR"); err != nil {
-		panic(err)
-	}
 	for _, name := range resolve.SessionEnvVars {
 		if err := os.Unsetenv(name); err != nil {
 			panic(err)

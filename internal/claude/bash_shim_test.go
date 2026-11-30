@@ -25,11 +25,9 @@ func TestBashShimProvisioningAndLifecycle(t *testing.T) {
 	cfg.CodexHooksTarget = filepath.Join(tmpHome, ".codex", "config.toml")
 	cfg.AgyHooksTarget = filepath.Join(tmpHome, ".gemini", "config", "hooks.json")
 	cfg.ClaudeSkillsTarget = filepath.Join(tmpHome, ".claude", "skills")
-	cfg.PrimeAgentTarget = filepath.Join(tmpHome, ".prime", "agent")
 	cfg.AgentsMD.Global.Target = filepath.Join(tmpHome, ".claude", "CLAUDE.md")
 	cfg.AgentsMD.Global.Symlink = ""
 	cfg.AgentsMD.Agents = nil
-	cfg.DistillAutopipe.PiExtensionTarget = filepath.Join(tmpHome, ".pi", "harnez-distill.ts")
 	cfg.DistillAutopipe.OpenCodePluginTarget = filepath.Join(tmpHome, ".config", "opencode", "harnez-distill.ts")
 
 	// 1. ApplyAll should create ~/.harnez/shims/bash with 0755 mode and exact content
@@ -195,7 +193,6 @@ func TestApplyInstallsAgyObservationHooks(t *testing.T) {
 	cfg.CodexSkillsTarget = filepath.Join(tmpHome, ".codex", "skills")
 	cfg.CodexHooksTarget = filepath.Join(tmpHome, ".codex", "config.toml")
 	cfg.ClaudeSkillsTarget = filepath.Join(tmpHome, ".claude", "skills")
-	cfg.PrimeAgentTarget = filepath.Join(tmpHome, ".prime", "agent")
 	cfg.AgentsMD.Global.Target = filepath.Join(tmpHome, ".claude", "CLAUDE.md")
 	cfg.AgentsMD.Global.Symlink = ""
 	cfg.AgentsMD.Agents = nil

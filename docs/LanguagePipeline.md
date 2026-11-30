@@ -11,13 +11,13 @@ How `--docs <name>` flows from `config.yaml` into a project via `apply` (global)
 
 | Field | Command | Destination | Behaviour |
 |-------|---------|-------------|-----------|
-| `source` | `apply` | `~/.claude/docs/<name>.md`, `~/.prime/agent/docs/<name>.md` | Installed globally unless an existing custom doc is preserved |
+| `source` | `apply` | `~/.claude/docs/<name>.md` | Installed globally unless an existing custom doc is preserved |
 | `lite_source` | `apply`/`init` | same as `source` | Optional tagline-only variant of `source`. `Language.SourceFor(variant)` resolves `lite_source` when `variant == "lite"` and it's set, else falls back to `source`. The installed copy's first-line `<!-- harnez:variant=lite -->` marker records the choice; `harnez docs variant <name> lite\|full` switches it (issue 360). |
 | `local` | `init` | `<project>/docs/<name>.md` | Written/updated on every init |
 | `template` | `init` | `<project>/Makefile` (basename of path) | Written **once** — skipped if file exists |
 | `targets` | `init` | `<project>/Makefile` (managed section) | Injected/updated — skipped if template was just scaffolded |
 
-`source` (global install) is driven by `apply --docs <name>` or the top-level `docs:` list in `config.yaml`. Prime copies are enabled by `prime_agent_target`.
+`source` (global install) is driven by `apply --docs <name>` or the top-level `docs:` list in `config.yaml`.
 `local`, `template`, and `targets` (project-local) are driven by `init --docs <name>` or auto-detection.
 
 ## Auto-detection (`default:` field)

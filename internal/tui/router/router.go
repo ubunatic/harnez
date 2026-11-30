@@ -1,8 +1,8 @@
 // Package router runs harnez tui turns through the existing subagent drivers.
 //
-// Subscription-bound providers (claude, codex, agy, pi) go through their CLI
+// Subscription-bound providers (claude, codex, agy) go through their CLI
 // driver so a turn draws on the user's plan quota. Drivers that implement
-// subagent.StreamingDriver (codex, claude, pi via subagent.StreamDriverFor)
+// subagent.StreamingDriver (codex, claude via subagent.StreamDriverFor)
 // report messages and activity while the turn runs; batch drivers (agy)
 // report the turn's messages when it completes.
 // Providers without a driver get a clear "not supported yet" error.
@@ -74,7 +74,7 @@ func ResolveSpec(spec string) (string, error) {
 			return e.Spec, nil
 		}
 	}
-	return m.String(), nil // e.g. a Pi model id outside spec/agent.yaml
+	return m.String(), nil // e.g. a model id outside spec/agent.yaml
 }
 
 // Session returns the backend session id the next turn of spec resumes.

@@ -8,16 +8,6 @@ import (
 // Issue 1033 M1: the embedded spec carries the tool-call limits, and the
 // lookup follows the compact_thresholds key order with role, then "default".
 func TestToolCallLimitFromEmbeddedSpec(t *testing.T) {
-	lm := Model{Provider: "lmcoder", Name: "coder", Tier: "low"}
-	for role, want := range map[string]int{"reviewer": 15, "advisor": 15, "developer": 40} {
-		got, err := ToolCallLimit(lm, role)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if got != want {
-			t.Errorf("ToolCallLimit(lmcoder:coder, %s) = %d, want %d", role, got, want)
-		}
-	}
 	got, err := ToolCallLimit(Model{Provider: "claude", Name: "sonnet", Tier: "high"}, "developer")
 	if err != nil {
 		t.Fatal(err)

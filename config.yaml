@@ -18,8 +18,6 @@ global_section_targets:
   - ~/.claude/CLAUDE.md
   - ~/.codex/AGENTS.md
   - ~/.gemini/GEMINI.md
-  - ~/.prime/agent/AGENTS.md
-  - ~/.pi/agent/AGENTS.md
 retired_global_sections:
   # Moved to the per-repo rules (.harnez/rules/Tools.md, rendered from agents_md below); the global copy
   # went stale and still recommended status:open, which hides Backlog tickets (2026-11-06).
@@ -47,7 +45,7 @@ global_sections:
       If prompted after a long quiet stretch and nothing has failed, confirm with
       `harnez rate --ok` instead of staying silent — no tool name, score, or ticket required.
 
-# Global copyable docs to install into ~/.claude/docs/ and ~/.prime/agent/docs/ on `apply`.
+# Global copyable docs to install into ~/.claude/docs/ on `apply`.
 # Global docs are opt-in via `apply --docs <name>...` (or `--docs all` / `-d <name>...`) and default to empty.
 docs: []
 
@@ -199,7 +197,7 @@ debloat:
     harnez-init: user-invocable-only
     harnez-handoff: user-invocable-only
     harnez-cleanup: user-invocable-only
-    harnez-land: user-invocable-only
+    land: user-invocable-only
     gokay-sweep: user-invocable-only
     sitegen-sweep: user-invocable-only
     reverse-sprint: user-invocable-only
@@ -335,7 +333,6 @@ env:
   HARNEZ_DISTILL_AUTOPIPE: "false"
 
 distill_autopipe:
-  pi_extension_target: ~/.pi/agent/extensions/harnez-distill.ts
   opencode_plugin_target: ~/.config/opencode/plugins/harnez-distill.ts
 
 # MVP: cwd only. Renders on its own row above Claude Code's built-in footer
@@ -376,15 +373,13 @@ codex_skills_target: ~/.codex/skills
 codex_hooks_target: ~/.codex/config.toml
 agy_hooks_target: ~/.gemini/config/hooks.json
 claude_skills_target: ~/.claude/skills
-prime_agent_target: ~/.prime/agent
-pi_agent_target: ~/.pi/agent
 agy_target: ~/.gemini/antigravity-cli
 
 # Third-party skills that ship inside harnez (issue 631 step A). Source of
 # truth for which skills are bundled. `harnez skill vendor` copies them from
 # url at commit into dir (with LICENSE); rebuild to embed them; `harnez apply`
 # installs them explicit-only (Claude: /name only; Codex: implicit off;
-# Gemini/Prime: no copy). Never edit the vendored copies; to update, raise
+# Gemini: no copy). Never edit the vendored copies; to update, raise
 # commit and re-run vendor. Names must not clash with `skills:` below.
 bundled_skills: []
 
@@ -463,10 +458,10 @@ skills:
     description: "Measure, shrink and retest agent-facing rules, docs and skills with cheap test sessions; scope is prose (repo rules by default, named skills, or a full sweep). Only on explicit /harnez-cleanup."
     file: docs/commands/HarnezCleanup.md
 
-  - name: harnez-land
+  - name: land
     license: AGPL-3.0-or-later
-    description: "Commit and land changes (direct to main when allowed, else AGit, else a topic branch and PR), switch to latest main, and audit/clean up stale worktrees, local/remote branches, and AGit topics/PRs with a concrete plan (interactive or auto). Only on explicit /harnez-land."
-    file: docs/commands/HarnezLand.md
+    description: "Commit and land changes (direct to main when allowed, else AGit, else a topic branch and PR), switch to latest main, and audit/clean up stale worktrees, local/remote branches, and AGit topics/PRs with a concrete plan (interactive or auto). Only on explicit /land."
+    file: docs/commands/Land.md
 
   - name: evergreen
     license: AGPL-3.0-or-later
@@ -795,9 +790,6 @@ agents_md:
           - Unsure about this host's background tools: run `harnez agent selftest --step hello` once and
             pass the printed `--session <id>` to every later step. Report a missing background tool by
             name; do not fake background work.
-          - Pi: the tools are `background_task`, `background_task_list`, `background_task_result` and
-            `background_task_cancel`. If they are not listed, the runner is not loaded in this session;
-            say so.
 
           ## Feedback & Skills
           - A genuine harnez bug or a broken or contradictory instruction:
@@ -1105,7 +1097,7 @@ agents_md:
       # item 7) that loads on relevance instead of being baked into every
       # project's baseline AGENTS.md. Still copyable via `init --docs website`
       # for anyone who wants the doc project-local, and via `--docs website`
-      # for Prime Agent's install-everything path.
+      # for an install-everything path.
       default: false
     deployment-transparency:
       name: "Deployment Transparency Practices"

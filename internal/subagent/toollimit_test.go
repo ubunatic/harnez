@@ -1,7 +1,6 @@
 package subagent
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -87,14 +86,14 @@ func TestToolCallLimiter(t *testing.T) {
 func TestEffectiveToolCallConfigPrecedence(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	lm := Model{Provider: "lmcoder", Name: "coder", Tier: "low"}
+	lm := Model{Provider: "claude", Name: "sonnet", Tier: "high"}
 
-	// Baseline from spec/agent.yaml.
+	// Baseline from spec/agent.yaml: no limit for a paid model.
 	cfg, err := EffectiveToolCallConfig(lm, "reviewer", 0, false)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Limit != 15 || cfg.NativeBackstopCalls <= 0 || strings.TrimSpace(cfg.SynthesisPrompt) == "" {
+	if cfg.Limit != 0 || cfg.NativeBackstopCalls <= 0 || strings.TrimSpace(cfg.SynthesisPrompt) == "" {
 		t.Fatalf("unexpected spec baseline: %+v", cfg)
 	}
 
@@ -109,7 +108,7 @@ func TestEffectiveToolCallConfigPrecedence(t *testing.T) {
     native_backstop_calls: 7
     synthesis_prompt: "custom synthesis"
     models:
-      lmcoder:coder:
+      claude:sonnet:
         reviewer: 4
         default: 6
 `
@@ -136,33 +135,6 @@ func TestEffectiveToolCallConfigPrecedence(t *testing.T) {
 	// Negative flag rejected.
 	if _, err := EffectiveToolCallConfig(lm, "reviewer", -1, true); err == nil {
 		t.Fatal("expected error for negative --max-tool-calls")
-	}
-}
-
-func TestPiEmptyResponseAndToolExecutionEvent(t *testing.T) {
-	var events []Event
-	line := `{"type":"tool_execution_start","toolCallId":"pi-tc-1","toolName":"read"}`
-	piLineFunc(func(e Event) { events = append(events, e) })([]byte(line))
-	if len(events) != 1 || !events[0].ToolCall || events[0].CallID != "pi-tc-1" {
-		t.Fatalf("piLineFunc events = %+v", events)
-	}
-
-	raw := strings.Join([]string{
-		`{"type":"session","id":"pi-sess-1"}`,
-		`{"type":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"partial finding"}],"usage":{"input":10,"output":5,"cacheRead":2,"cacheWrite":0,"totalTokens":17}}}`,
-		`{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"stop","usage":{"input":12,"output":1,"cacheRead":0,"cacheWrite":0,"totalTokens":13}}}`,
-		`{"type":"agent_settled"}`,
-	}, "\n")
-	res, err := parsePi([]byte(raw))
-	if res != nil {
-		t.Fatalf("expected nil TurnResult on empty final response, got %+v", res)
-	}
-	var emptyErr *PiEmptyResponseError
-	if !errors.As(err, &emptyErr) || emptyErr.Result == nil {
-		t.Fatalf("expected PiEmptyResponseError with partial result, got %v", err)
-	}
-	if len(emptyErr.Result.Messages) != 1 || emptyErr.Result.Messages[0] != "partial finding" || emptyErr.Result.Response != "" {
-		t.Fatalf("partial messages mismatch: %+v", emptyErr.Result)
 	}
 }
 

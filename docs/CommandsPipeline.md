@@ -28,7 +28,7 @@ or OS filesystem). It overrides `content` if both are set.
 
 ## Apply flow
 
-1. `ApplyAll` creates `~/.claude/commands/` and, when configured, `~/.prime/agent/prompts/`.
+1. `ApplyAll` creates `~/.claude/commands/`.
 2. For each entry: generate content → compare with existing file → write if changed.
 3. Front-matter (`description:`) is prepended as YAML if `cmd.Description != ""`:
    ```
@@ -84,7 +84,7 @@ so unmeasured speeds stay labelled as estimates.
 ## Agent Skills (`skills:`)
 
 Each skill is a directory containing a `SKILL.md` file. harnez installs these to the
-configured Gemini, Codex, Claude Code, and Prime Agent skill roots.
+configured Gemini, Codex, and Claude Code skill roots.
 
 ### Frontmatter difference
 
@@ -95,7 +95,6 @@ only. `genSkillContent` handles this — do not use `genCommandContent` for skil
 skills_target: ~/.gemini/skills   # default; override to ~/.gemini/antigravity-cli/skills for agy-only
 codex_skills_target: ~/.codex/skills
 claude_skills_target: ~/.claude/skills  # real Agent Skills dir — description-matched, auto-loaded
-prime_agent_target: ~/.prime/agent  # prompts/, skills/, AGENTS.md, and docs/
 
 skills:
   - name: evergreen
@@ -111,16 +110,12 @@ skills:
 | Antigravity CLI only | `~/.gemini/antigravity-cli/skills/<name>/SKILL.md` |
 | Codex | `~/.codex/skills/<name>/SKILL.md` |
 | Claude Code | `~/.claude/skills/<name>/SKILL.md` |
-| Prime Agent | `~/.prime/agent/skills/<name>/SKILL.md` |
 | Project | `<project>/.agents/skills/<name>/SKILL.md` |
 
 `skills_target` controls the Gemini/Antigravity target. `codex_skills_target` controls the
 Codex target. `claude_skills_target` controls Claude Code's own personal Agent Skills dir
 (`~/.claude/skills/<name>/SKILL.md`, distinct from `~/.claude/commands/` — Skills are
 description-matched and auto-loaded on relevance; commands stay manually invoked via `/name`).
-`prime_agent_target` is the Prime Agent root; leave it empty to disable all Prime Agent
-outputs. Prime prompt templates reuse command format unchanged because both formats accept
-`description` frontmatter.
 
 ### Adding a new skill
 
@@ -146,7 +141,7 @@ the installed skill directory and are included in apply, diff, status, revert --
 and idempotency checks. Keep resource targets relative to the skill directory;
 the installer rejects absolute paths and parent traversal.
 
-Pitfall: agents without a native skill copy (Gemini, Prime; see `docs/ExternalSkills.md`) load
+Pitfall: agents without a native skill copy (Gemini; see `docs/ExternalSkills.md`) load
 skills via `harnez skill show`, which prints only `SKILL.md`. They cannot reach resources
 (issue 727). Prefer a self-contained `SKILL.md`.
 
@@ -207,7 +202,7 @@ help keywords can attract accidental skill selection even inside an exclusion.
 ### Source reuse
 
 A single `docs/commands/<name>.md` file can back both a Claude command (`commands:` entry) and
-an Antigravity, Codex, or Prime Agent skill (`skills:` entry). The frontmatter is generated
+an Antigravity or Codex skill (`skills:` entry). The frontmatter is generated
 differently by `genCommandContent` vs `genSkillContent`; the body is identical.
 
 ---

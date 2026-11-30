@@ -92,9 +92,6 @@ func newApplyCmd() *cobra.Command {
 			if err := claude.ApplyAllVariant(t, cfg, applyOpts); err != nil {
 				return err
 			}
-			if err := applyPiCompaction(claude.PiAgentRoot(cfg), cmd.ErrOrStderr()); err != nil {
-				return err
-			}
 			toolEnv := companion.DefaultEnv()
 			toolEnv.Upgrade = upgradeTools
 			companions.install(toolEnv, os.Stdout, cmd.ErrOrStderr())
@@ -235,8 +232,8 @@ func newApplyCmd() *cobra.Command {
 	apply.Flags().StringVar(&agyTarget, "agy-target", "", "Antigravity config directory (default: agy_target from config.yaml)")
 	apply.Flags().StringSliceVarP(&applyDocs, "docs", "d", nil, "doc(s) to install globally, comma-separated or repeated (e.g. golang,canary,all)")
 	apply.Flags().BoolVar(&forceDocs, "force-docs", false, "overwrite existing docs with bundled versions")
-	apply.Flags().BoolVar(&applyCleanDocs, "clean-docs", false, "remove unmanaged global docs from ~/.claude/docs/ and ~/.prime/agent/docs/")
-	apply.Flags().BoolVar(&applyRemoveDocs, "remove-docs", false, "remove all global docs from ~/.claude/docs/ and ~/.prime/agent/docs/")
+	apply.Flags().BoolVar(&applyCleanDocs, "clean-docs", false, "remove unmanaged global docs from ~/.claude/docs//")
+	apply.Flags().BoolVar(&applyRemoveDocs, "remove-docs", false, "remove all global docs from ~/.claude/docs//")
 	apply.Flags().BoolVar(&applyNoDocs, "no-docs", false, "do not install global docs, removing any previously installed global docs")
 	apply.Flags().StringVar(&applyVariant, "variant", "full", "doc variant to install: lite or full (docs without a lite variant fall back to full)")
 	apply.Flags().BoolVar(&applySystemd, "systemd", false,

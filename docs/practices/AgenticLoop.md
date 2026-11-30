@@ -53,7 +53,7 @@ Normal engineering practice is assumed and not restated. Command details live in
    - For files of 100 lines or more use `harnez read -L <range>` or `harnez read -n`
      (`harnez read -I` is paused until issue 543 is fixed). Hooks may enforce this when
      `reading_discipline.enforce` is set in `~/.harnez/config.yaml` or via `HARNEZ_READ_ENFORCE`.
-   - Global instruction files (`~/.claude/CLAUDE.md`, `~/.prime/agent/AGENTS.md`) cite docs as
+   - Global instruction files (`~/.claude/CLAUDE.md`) cite docs as
      plain text ("see docs/Bash.md, Directory scoping"), never as `@docs/...`. Claude Code
      inlines an `@path` into every session of every project. Keep `@docs/...` for a project's
      own `AGENTS.md` doc list.

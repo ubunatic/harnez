@@ -10,27 +10,22 @@ import (
 // adapterOwnershipSetup isolates ApplyAllVariant to a throwaway home: every
 // target lives under it, Pi's runner is disabled, and only the distill adapter
 // paths are of interest to the caller (issue 1061 M1).
-func adapterOwnershipSetup(t *testing.T) (target string, cfg *Config, piPath, openCodePath string) {
+func adapterOwnershipSetup(t *testing.T) (target string, cfg *Config, adapterPath string) {
 	t.Helper()
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	t.Setenv("PI_CODING_AGENT_DIR", "")
 	cfg = loadTestConfig(t)
 	cfg.ClaudeSkillsTarget = filepath.Join(home, "claude-skills")
 	cfg.SkillsTarget = filepath.Join(home, "gemini-skills")
 	cfg.CodexSkillsTarget = filepath.Join(home, "codex-skills")
-	cfg.PrimeAgentTarget = ""
-	cfg.PiAgentTarget = ""
 	cfg.CodexHooksTarget = ""
 	cfg.AgyHooksTarget = ""
 	cfg.DistillAutopipe = DistillAutopipe{
-		PiExtensionTarget:    "~/.pi/agent/extensions/harnez-distill.ts",
 		OpenCodePluginTarget: "~/.config/opencode/plugins/harnez-distill.ts",
 	}
-	piPath = filepath.Join(home, ".pi", "agent", "extensions", "harnez-distill.ts")
-	openCodePath = filepath.Join(home, ".config", "opencode", "plugins", "harnez-distill.ts")
+	adapterPath = filepath.Join(home, ".config", "opencode", "plugins", "harnez-distill.ts")
 	target = filepath.Join(home, ".claude")
-	return target, cfg, piPath, openCodePath
+	return target, cfg, adapterPath
 }
 
 func writeAdapterTestFile(t *testing.T, path, content string) {
@@ -43,13 +38,13 @@ func writeAdapterTestFile(t *testing.T, path, content string) {
 	}
 }
 
-const userPiExtension = "// My own Pi extension, not written by harnez.\nexport default function () {}\n"
+const userAdapter = "// My own distill adapter, not written by harnez.\nexport default function () {}\n"
 
 // A user-authored file at the Pi adapter path survives install, and apply
 // reports it as kept instead of overwriting it.
 func TestDistillAdapterUserFileKeptOnInstall(t *testing.T) {
-	target, cfg, piPath, openCodePath := adapterOwnershipSetup(t)
-	writeAdapterTestFile(t, piPath, userPiExtension)
+	target, cfg, adapterPath := adapterOwnershipSetup(t)
+	writeAdapterTestFile(t, adapterPath, userAdapter)
 
 	out, err := CaptureTestStdout(func() error {
 		return ApplyAllVariant(target, cfg, ApplyOptions{})
@@ -57,22 +52,19 @@ func TestDistillAdapterUserFileKeptOnInstall(t *testing.T) {
 	if err != nil {
 		t.Fatalf("apply must succeed when an adapter path holds a user file: %v", err)
 	}
-	if got, _ := os.ReadFile(piPath); string(got) != userPiExtension {
-		t.Fatalf("user-authored Pi adapter was overwritten:\n%s", got)
+	if got, _ := os.ReadFile(adapterPath); string(got) != userAdapter {
+		t.Fatalf("user-authored adapter was overwritten:\n%s", got)
 	}
-	if !strings.Contains(out, "kept "+piPath+": not harnez-managed") {
+	if !strings.Contains(out, "kept "+adapterPath+": not harnez-managed") {
 		t.Fatalf("apply must report the kept adapter, got:\n%s", out)
-	}
-	if got, _ := os.ReadFile(openCodePath); string(got) != openCodeDistillAdapter {
-		t.Fatalf("missing OpenCode adapter must install normally, got:\n%s", got)
 	}
 }
 
 // The same user file must survive a selection that drops telemetry, which
 // today deletes it without warning.
 func TestDistillAdapterUserFileKeptOnRemove(t *testing.T) {
-	target, cfg, piPath, _ := adapterOwnershipSetup(t)
-	writeAdapterTestFile(t, piPath, userPiExtension)
+	target, cfg, adapterPath := adapterOwnershipSetup(t)
+	writeAdapterTestFile(t, adapterPath, userAdapter)
 
 	out, err := CaptureTestStdout(func() error {
 		return ApplyAllVariant(target, cfg, ApplyOptions{Selection: Set{Skills: true}})
@@ -80,23 +72,23 @@ func TestDistillAdapterUserFileKeptOnRemove(t *testing.T) {
 	if err != nil {
 		t.Fatalf("apply without telemetry must succeed: %v", err)
 	}
-	if got, _ := os.ReadFile(piPath); string(got) != userPiExtension {
+	if got, _ := os.ReadFile(adapterPath); string(got) != userAdapter {
 		t.Fatalf("user-authored Pi adapter was removed or changed:\n%s", got)
 	}
-	if !strings.Contains(out, "kept "+piPath+": not harnez-managed") {
+	if !strings.Contains(out, "kept "+adapterPath+": not harnez-managed") {
 		t.Fatalf("apply must report the kept adapter on removal, got:\n%s", out)
 	}
 }
 
 // A symlink at an adapter path is never followed or replaced, on either path.
 func TestDistillAdapterSymlinkKept(t *testing.T) {
-	target, cfg, piPath, _ := adapterOwnershipSetup(t)
+	target, cfg, adapterPath := adapterOwnershipSetup(t)
 	elsewhere := filepath.Join(t.TempDir(), "elsewhere.ts")
-	writeAdapterTestFile(t, elsewhere, userPiExtension)
-	if err := os.MkdirAll(filepath.Dir(piPath), 0755); err != nil {
+	writeAdapterTestFile(t, elsewhere, userAdapter)
+	if err := os.MkdirAll(filepath.Dir(adapterPath), 0755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Symlink(elsewhere, piPath); err != nil {
+	if err := os.Symlink(elsewhere, adapterPath); err != nil {
 		t.Fatal(err)
 	}
 
@@ -105,7 +97,7 @@ func TestDistillAdapterSymlinkKept(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("install over a symlink must succeed: %v", err)
 	}
-	if got, _ := os.ReadFile(elsewhere); string(got) != userPiExtension {
+	if got, _ := os.ReadFile(elsewhere); string(got) != userAdapter {
 		t.Fatalf("apply wrote through a symlink into %s:\n%s", elsewhere, got)
 	}
 	if _, err := CaptureTestStdout(func() error {
@@ -113,7 +105,7 @@ func TestDistillAdapterSymlinkKept(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("removal over a symlink must succeed: %v", err)
 	}
-	fi, err := os.Lstat(piPath)
+	fi, err := os.Lstat(adapterPath)
 	if err != nil || fi.Mode()&os.ModeSymlink == 0 {
 		t.Fatalf("symlink at adapter path was removed: fi=%v err=%v", fi, err)
 	}
@@ -124,18 +116,18 @@ func TestDistillAdapterSymlinkKept(t *testing.T) {
 // removes it (issue 1061 review item 3; the regular-file guard in
 // inspectDistillAdapter is what this pins).
 func TestDistillAdapterSymlinkToManagedHeaderKept(t *testing.T) {
-	target, cfg, piPath, _ := adapterOwnershipSetup(t)
+	target, cfg, adapterPath := adapterOwnershipSetup(t)
 	elsewhere := filepath.Join(t.TempDir(), "elsewhere.ts")
 	managed := distillAdapterHeader + "\n// harnez content behind a symlink\n"
 	writeAdapterTestFile(t, elsewhere, managed)
-	if err := os.MkdirAll(filepath.Dir(piPath), 0755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(adapterPath), 0755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Symlink(elsewhere, piPath); err != nil {
+	if err := os.Symlink(elsewhere, adapterPath); err != nil {
 		t.Fatal(err)
 	}
 
-	if owner, err := inspectDistillAdapter(piPath); err != nil || owner != adapterKept {
+	if owner, err := inspectDistillAdapter(adapterPath); err != nil || owner != adapterKept {
 		t.Fatalf("symlink to a managed-header file: owner=%v err=%v, want adapterKept", owner, err)
 	}
 	if _, err := CaptureTestStdout(func() error {
@@ -155,7 +147,7 @@ func TestDistillAdapterSymlinkToManagedHeaderKept(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("pruned apply over a symlink: %v", err)
 	}
-	fi, err := os.Lstat(piPath)
+	fi, err := os.Lstat(adapterPath)
 	if err != nil || fi.Mode()&os.ModeSymlink == 0 {
 		t.Fatalf("symlink at adapter path was removed: fi=%v err=%v", fi, err)
 	}
@@ -167,16 +159,16 @@ func TestDistillAdapterSymlinkToManagedHeaderKept(t *testing.T) {
 // Managed files, including ones written by older harnez versions that share
 // the header line, are updated on install and removed on removal.
 func TestDistillAdapterManagedFileUpdatedAndRemoved(t *testing.T) {
-	target, cfg, piPath, _ := adapterOwnershipSetup(t)
+	target, cfg, adapterPath := adapterOwnershipSetup(t)
 	olderManaged := "// Managed by harnez.\n// older generated body\nexport {};\n"
-	writeAdapterTestFile(t, piPath, olderManaged)
+	writeAdapterTestFile(t, adapterPath, olderManaged)
 
 	if _, err := CaptureTestStdout(func() error {
 		return ApplyAllVariant(target, cfg, ApplyOptions{})
 	}); err != nil {
 		t.Fatalf("install over an older managed adapter: %v", err)
 	}
-	if got, _ := os.ReadFile(piPath); string(got) != piDistillAdapter {
+	if got, _ := os.ReadFile(adapterPath); string(got) != openCodeDistillAdapter {
 		t.Fatalf("older managed adapter was not updated to the current content:\n%s", got)
 	}
 
@@ -185,7 +177,7 @@ func TestDistillAdapterManagedFileUpdatedAndRemoved(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("removal of managed adapter: %v", err)
 	}
-	if _, err := os.Lstat(piPath); !os.IsNotExist(err) {
+	if _, err := os.Lstat(adapterPath); !os.IsNotExist(err) {
 		t.Fatalf("managed adapter should be removed without telemetry, stat err=%v", err)
 	}
 }

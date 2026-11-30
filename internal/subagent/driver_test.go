@@ -222,91 +222,6 @@ func TestResolveModelRejectsUnknownTierAliases(t *testing.T) {
 	}
 }
 
-func TestResolveLmcoderCoderThroughCatalog(t *testing.T) {
-	for _, spec := range []string{"lmcoder:coder", "lmcoder:coder:low"} {
-		m, err := ResolveModel(spec)
-		if err != nil {
-			t.Fatalf("ResolveModel(%q): %v", spec, err)
-		}
-		if m.Provider != "lmcoder" || m.Name != "coder" || m.Tier != "low" {
-			t.Fatalf("ResolveModel(%q) = %#v, want lmcoder:coder:low", spec, m)
-		}
-	}
-}
-
-func TestResolveStrataCoderThroughCatalog(t *testing.T) {
-	for _, spec := range []string{"strata", "strata-coder:qwen3.8-flash-next-coder-iq1_m", "strata-coder:qwen3.8-flash-next-coder-iq1_m:low"} {
-		m, err := ResolveModel(spec)
-		if err != nil {
-			t.Fatalf("ResolveModel(%q): %v", spec, err)
-		}
-		if m.Provider != "strata-coder" || m.Name != "qwen3.8-flash-next-coder-iq1_m" || m.Tier != "low" {
-			t.Fatalf("ResolveModel(%q) = %#v, want the loaded Strata Coder model at low tier", spec, m)
-		}
-	}
-	if _, err := ResolveModel("strata-coder:missing"); err == nil {
-		t.Fatal("unknown Strata model resolved; missing Pi configuration should remain a clear model resolution error")
-	}
-}
-
-func TestResolveStrataQuantizedModelsThroughCatalog(t *testing.T) {
-	for _, tc := range []struct {
-		alias, model string
-	}{
-		{"strata-iq2", "qwen3.8-flash-next-iq2_xs"},
-		{"strata-iq3", "qwen3.8-flash-next-iq3_xxs"},
-	} {
-		for _, spec := range []string{tc.alias, "strata:" + tc.model + ":low"} {
-			m, err := ResolveModel(spec)
-			if err != nil {
-				t.Fatalf("ResolveModel(%q): %v", spec, err)
-			}
-			if m.Provider != "strata" || m.Name != tc.model || m.Tier != "low" {
-				t.Fatalf("ResolveModel(%q) = %#v, want strata:%s:low", spec, m, tc.model)
-			}
-			if _, ok := DriverFor(m, "").(PiDriver); !ok {
-				t.Errorf("DriverFor(%q) = %T, want PiDriver", spec, DriverFor(m, ""))
-			}
-			if _, ok := StreamDriverFor(m, "").(PiStreamDriver); !ok {
-				t.Errorf("StreamDriverFor(%q) = %T, want PiStreamDriver", spec, StreamDriverFor(m, ""))
-			}
-		}
-	}
-}
-
-func TestLmcoderCoderListedAsPiSupported(t *testing.T) {
-	entries, err := KnownModelEntriesE()
-	if err != nil {
-		t.Fatal(err)
-	}
-	found := false
-	for _, e := range ModelEntriesWithDriver(entries, func(m Model) Driver { return DriverFor(m, "") }) {
-		if e.Spec != "lmcoder:coder:low" {
-			continue
-		}
-		found = true
-		if !e.Batch {
-			t.Fatal("lmcoder:coder:low is not listed as supported by the Pi driver")
-		}
-	}
-	if !found {
-		t.Fatal("lmcoder:coder:low missing from KnownModelEntriesE")
-	}
-	if _, ok := DriverFor(Model{Provider: "lmcoder", Name: "coder", Tier: "low"}, "").(PiDriver); !ok {
-		t.Fatal("DriverFor(lmcoder) is not PiDriver")
-	}
-	if _, ok := StreamDriverFor(Model{Provider: "lmcoder", Name: "coder", Tier: "low"}, "").(PiStreamDriver); !ok {
-		t.Fatal("StreamDriverFor(lmcoder) is not PiStreamDriver")
-	}
-	strata := Model{Provider: "strata-coder", Name: "qwen3.8-flash-next-coder-iq1_m", Tier: "low"}
-	if _, ok := DriverFor(strata, "").(PiDriver); !ok {
-		t.Fatal("DriverFor(strata-coder) is not PiDriver")
-	}
-	if _, ok := StreamDriverFor(strata, "").(PiStreamDriver); !ok {
-		t.Fatal("StreamDriverFor(strata-coder) is not PiStreamDriver")
-	}
-}
-
 func TestCodexPassesReasoningEffort(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	var got []string
@@ -479,7 +394,7 @@ func TestModelPolicyDisableAllButNAndResolvedAliases(t *testing.T) {
 	if _, err := resolveModelWithCatalog(aliases, catalog, "codex:luna:high"); err != nil {
 		t.Fatalf("ResolveModel(high) error = %v", err)
 	}
-	for _, spec := range []string{"luna:low", "gpt-6-luna", "gpt-6-luna:low", "codex:gpt-6-luna:low", "pi:OpenAI/gpt-5.6-Sol:high"} {
+	for _, spec := range []string{"luna:low", "gpt-6-luna", "gpt-6-luna:low", "codex:gpt-6-luna:low"} {
 		if _, err := resolveModelWithCatalog(aliases, catalog, spec); err == nil || !strings.Contains(err.Error(), "disabled by user policy") {
 			t.Fatalf("ResolveModel(%q) error = %v, want policy denial", spec, err)
 		}
@@ -513,16 +428,6 @@ func TestDisabledDefaultModelErrorNamesRemedy(t *testing.T) {
 	_, err := resolveDefaultModelWithCatalog(aliases, catalog, "codex:luna:low")
 	if err == nil || !strings.Contains(err.Error(), "codex:luna:low") || !strings.Contains(err.Error(), "--model") || !strings.Contains(err.Error(), "enable it in models.yaml") {
 		t.Fatalf("disabled default message = %v", err)
-	}
-}
-
-func TestPiDirectIDPolicyEnablementPreservesCase(t *testing.T) {
-	catalog := loadTestModelPolicy(t, "version: 1\ndefault_enabled: false\nenabled: [pi:anthropic/Claude-Opus-4.6]\nmodels: {}\n")
-	if _, err := resolveModelWithCatalog(nil, catalog, "pi:anthropic/Claude-Opus-4.6"); err != nil {
-		t.Fatalf("enabled exact Pi ID rejected: %v", err)
-	}
-	if _, err := resolveModelWithCatalog(nil, catalog, "pi:anthropic/claude-opus-4.6"); err == nil || !strings.Contains(err.Error(), "disabled by user policy") {
-		t.Fatalf("case-changed Pi ID error = %v, want policy denial", err)
 	}
 }
 
@@ -1162,7 +1067,7 @@ func TestDriverForRunsProviderInDir(t *testing.T) {
 	bin := t.TempDir()
 	capture := filepath.Join(t.TempDir(), "pwd.txt")
 	script := "#!/bin/sh\npwd >> \"$PWD_CAPTURE\"\n"
-	for _, name := range []string{"claude", "codex", "pi"} {
+	for _, name := range []string{"claude", "codex"} {
 		if err := os.WriteFile(filepath.Join(bin, name), []byte(script), 0755); err != nil {
 			t.Fatal(err)
 		}
@@ -1194,7 +1099,6 @@ func TestDriverForRunsProviderInDir(t *testing.T) {
 		{"codex run", Model{Provider: "codex", Name: "gpt"}, run},
 		{"codex resume", Model{Provider: "codex", Name: "gpt"}, resume},
 		{"codex stream", Model{Provider: "codex", Name: "gpt"}, stream},
-		{"pi run", Model{Provider: "pi", Name: "local"}, run},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -1241,7 +1145,7 @@ func TestXHighAndMaxEffortTiers(t *testing.T) {
 		}
 	}
 
-	for _, bad := range []string{"codex:luna:xhigh", "codex:luna:max", "luna:xhigh", "pi:local:xhigh", "lmcoder:coder:max", "agy:sonnet:xhigh"} {
+	for _, bad := range []string{"codex:luna:xhigh", "codex:luna:max", "luna:xhigh", "agy:sonnet:xhigh"} {
 		if _, err := ResolveModel(bad); err == nil {
 			t.Errorf("ResolveModel(%q) succeeded, want error", bad)
 		}
@@ -1273,10 +1177,6 @@ func TestXHighAndMaxEffortTiers(t *testing.T) {
 	}{
 		{"codex run", func() error {
 			_, err := (CodexDriver{}).Run(context.Background(), RunOptions{Prompt: "p", Model: Model{Provider: "codex", Name: "gpt-6-luna", Tier: "xhigh"}})
-			return err
-		}},
-		{"pi run", func() error {
-			_, err := (PiDriver{}).Run(context.Background(), RunOptions{Prompt: "p", Model: Model{Provider: "pi", Name: "local", Tier: "max"}})
 			return err
 		}},
 		{"interactive", func() error {

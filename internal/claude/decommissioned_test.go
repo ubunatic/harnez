@@ -13,7 +13,6 @@ import (
 
 func TestRemoveDecommissionedArtifacts(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
-	t.Setenv("PI_CODING_AGENT_DIR", "")
 	target := t.TempDir()
 	skillsRoot := t.TempDir()
 	cfg := &Config{
@@ -78,17 +77,14 @@ func TestRemoveDecommissionedSkillOwnership(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			home := t.TempDir()
 			t.Setenv("HOME", home)
-			t.Setenv("PI_CODING_AGENT_DIR", "")
 			cfg := &Config{
 				SkillsTarget:       "~/.gemini/skills",
 				CodexSkillsTarget:  "~/.codex/skills",
 				ClaudeSkillsTarget: "~/.claude/skills",
-				PrimeAgentTarget:   "~/.prime/agent",
-				PiAgentTarget:      "~/.pi/agent",
 				Decommissioned:     DecommissionedConfig{Skills: []string{"domain-modeling"}},
 			}
 			// Enumerate roots independently so missing cleanup targets fail the test.
-			roots := []string{".claude/skills", ".codex/skills", ".gemini/skills", ".prime/agent/skills", ".pi/agent/skills"}
+			roots := []string{".claude/skills", ".codex/skills", ".gemini/skills"}
 			for _, root := range roots {
 				dir := filepath.Join(home, root, "domain-modeling")
 				if err := os.MkdirAll(dir, 0o755); err != nil {

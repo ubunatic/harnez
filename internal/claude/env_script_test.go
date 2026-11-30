@@ -42,11 +42,9 @@ func TestHarnezEnvScriptAndShellIntegration(t *testing.T) {
 	cfg.CodexHooksTarget = filepath.Join(tmpHome, ".codex", "config.toml")
 	cfg.AgyHooksTarget = filepath.Join(tmpHome, ".gemini", "config", "hooks.json")
 	cfg.ClaudeSkillsTarget = filepath.Join(tmpHome, ".claude", "skills")
-	cfg.PrimeAgentTarget = filepath.Join(tmpHome, ".prime", "agent")
 	cfg.AgentsMD.Global.Target = filepath.Join(tmpHome, ".claude", "CLAUDE.md")
 	cfg.AgentsMD.Global.Symlink = ""
 	cfg.AgentsMD.Agents = nil
-	cfg.DistillAutopipe.PiExtensionTarget = filepath.Join(tmpHome, ".pi", "harnez-distill.ts")
 	cfg.DistillAutopipe.OpenCodePluginTarget = filepath.Join(tmpHome, ".config", "opencode", "harnez-distill.ts")
 
 	// 1. Plain ApplyAll (without installShell) should create ~/.harnez/env.sh but not modify .bashrc / .zshrc
@@ -190,11 +188,9 @@ func TestHarnezEnvHagyAlias(t *testing.T) {
 	cfg.CodexHooksTarget = filepath.Join(tmpHome, ".codex", "config.toml")
 	cfg.AgyHooksTarget = filepath.Join(tmpHome, ".gemini", "config", "hooks.json")
 	cfg.ClaudeSkillsTarget = filepath.Join(tmpHome, ".claude", "skills")
-	cfg.PrimeAgentTarget = filepath.Join(tmpHome, ".prime", "agent")
 	cfg.AgentsMD.Global.Target = filepath.Join(tmpHome, ".claude", "CLAUDE.md")
 	cfg.AgentsMD.Global.Symlink = ""
 	cfg.AgentsMD.Agents = nil
-	cfg.DistillAutopipe.PiExtensionTarget = filepath.Join(tmpHome, ".pi", "harnez-distill.ts")
 	cfg.DistillAutopipe.OpenCodePluginTarget = filepath.Join(tmpHome, ".config", "opencode", "harnez-distill.ts")
 
 	if err := claude.ApplyAll(targetDir, cfg, nil, false, false, false); err != nil {

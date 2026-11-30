@@ -44,14 +44,13 @@ func TestIsStaleSession(t *testing.T) {
 		provider string
 		err      error
 	}{
-		"nil":                 {"claude", nil},
-		"plain error":         {"claude", errors.New("No conversation found with session ID: abc")},
-		"model output":        {"claude", errors.New("claude: result: the agent said No conversation found with session ID: x")},
-		"mid-line stderr":     {"claude", &ProviderExitError{Err: errors.New("exit status 1"), Stderr: "warn: No conversation found with session ID: x"}},
-		"quota":               {"claude", &ProviderExitError{Err: errors.New("exit status 1"), Stderr: "usage limit reached"}},
-		"unverified provider": {"pi", &ProviderExitError{Err: errors.New("exit status 1"), Stderr: "No conversation found with session ID: x"}},
-		"codex other":         {"codex", &ProviderExitError{Err: errors.New("exit status 1"), Stderr: "session not found"}},
-		"codex quota":         {"codex", &ProviderExitError{Err: errors.New("exit status 1"), Stderr: "Error: usage limit reached"}},
+		"nil":             {"claude", nil},
+		"plain error":     {"claude", errors.New("No conversation found with session ID: abc")},
+		"model output":    {"claude", errors.New("claude: result: the agent said No conversation found with session ID: x")},
+		"mid-line stderr": {"claude", &ProviderExitError{Err: errors.New("exit status 1"), Stderr: "warn: No conversation found with session ID: x"}},
+		"quota":           {"claude", &ProviderExitError{Err: errors.New("exit status 1"), Stderr: "usage limit reached"}},
+		"codex other":     {"codex", &ProviderExitError{Err: errors.New("exit status 1"), Stderr: "session not found"}},
+		"codex quota":     {"codex", &ProviderExitError{Err: errors.New("exit status 1"), Stderr: "Error: usage limit reached"}},
 	} {
 		if IsStaleSession(tc.provider, tc.err) {
 			t.Errorf("%s: IsStaleSession = true", name)

@@ -242,7 +242,6 @@ sections:
       target_dir: ~/.claude
       skills_target: ~/.gemini/skills
       codex_skills_target: ~/.codex/skills
-      pi_agent_target: ~/.pi/agent
 
       global_section_targets:
         - ~/.claude/CLAUDE.md
