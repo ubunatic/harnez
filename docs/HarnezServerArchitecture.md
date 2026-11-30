@@ -60,11 +60,11 @@ the binary unchanged and logs the target path and detected failure reason.
  │  └──────┬───────────┬───────────┬───────────┬──────────────────┘   │
  └─────────┼───────────┼───────────┼───────────┼──────────────────────┘
            │           │           │           │
-     ┌─────▼────┐┌─────▼────┐┌─────▼────┐┌─────▼──────────┐
-     │ Claude   ││ Codex    ││ agy      ││ Pi / Pi Durable│
-     │ driver   ││ driver   ││ driver   ││ worker bridge  │
-     └─────┬────┘└─────┬────┘└─────┬────┘└─────┬──────────┘
-           ▼           ▼           ▼           ▼
+     ┌─────▼────┐┌─────▼────┐┌─────▼────┐
+     │ Claude   ││ Codex    ││ agy      │
+     │ driver   ││ driver   ││ driver   │
+     └─────┬────┘└─────┬────┘└─────┬────┘
+           ▼           ▼           ▼
        provider's own transcript (kept as a reference, never copied)
 ```
 
@@ -84,13 +84,10 @@ the binary unchanged and logs the target path and detected failure reason.
 ## Design rules
 
 - **Native CLI sessions are the execution unit.** Workers drive the real `claude -p`,
-  `codex exec`, `agy` (and `pi`) sessions so subscriptions (Claude Pro/Max, ChatGPT, Google)
-  keep paying; no silent API fallback for subscription providers. Pi Durable and Pi Pocket call
-  provider APIs through `pi-ai` (API keys or `/login` subscription tokens), which puts Claude on
-  API billing, so they are not the execution engine. Consequences: the smallest checkpoint is a
-  finished provider turn, crash recovery resumes the native session by provider ID, and policy is
-  enforced through each CLI's own controls (permission modes, hooks, sandbox flags). A Pi Durable
-  worker is only for API-billed models (OpenAI API, local/lmcoder). See 776.
+  `codex exec`, `agy` sessions so subscriptions (Claude Pro/Max, ChatGPT, Google)
+  keep paying; no silent API fallback for subscription providers. Consequences: the smallest
+  checkpoint is a finished provider turn, crash recovery resumes the native session by provider ID,
+  and policy is enforced through each CLI's own controls (permission modes, hooks, sandbox flags).
 - Durability (crash recovery) and autonomy (no human approving steps) are separate axes.
 - State crash guarantees at commit boundaries, including the streaming loss window.
 - Durable is not exactly-once: external effects need idempotency keys or postcondition checks.
@@ -180,8 +177,7 @@ adapters; it is not required for usage collection.
    Canary: kill client, worker and server separately.
 4. Immediate task handles, cursor subscriptions, outbox delivery; move CLI, MCP and TUI onto it.
 5. Unattended goals with enforced limits, durable approvals, cancellation trees.
-6. ACP, web, Slack and cloud adapters with authenticated sessions; cross-provider handoffs;
-   optional Pi Durable worker bridge.
+6. ACP, web, Slack and cloud adapters with authenticated sessions; cross-provider handoffs.
 
 ## Lessons from Pi Pocket's code (2026-10-20)
 

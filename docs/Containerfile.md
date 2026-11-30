@@ -63,8 +63,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && git lfs install --system \
     && rm -rf /var/lib/apt/lists/*
 
-# Latest upstream agents, one layer each for targeted cache reuse.
-RUN npm install -g @openai/codex
+# Pinned upstream agents, one npm layer each for targeted cache reuse.
+# Bump the ARG and rebuild; the image never picks up a new release by itself.
+ARG CODEX_VERSION=0.172.0
+ARG CLAUDE_CODE_VERSION=2.1.332
+ARG OPENCODE_VERSION=2.4.3
+RUN npm install -g @openai/codex@${CODEX_VERSION}
+RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}
+RUN npm install -g @opencode/cli@${OPENCODE_VERSION}
 
 COPY --from=harnez-build /out/harnez /usr/local/bin/harnez
 
@@ -76,6 +82,7 @@ RUN chmod 755 /usr/local/bin/harnez ... \
 
 ENV HARNEZ_AGENT_CANARY_BASE_URL=http://127.0.0.1:8734/v1 \
     HARNEZ_AGENT_CANARY_CONTEXT_WINDOW=32768 \
+    DISABLE_AUTOUPDATER=1 \
     HOME=/home/agent \
     ...
 

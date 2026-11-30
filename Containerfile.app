@@ -1,4 +1,4 @@
-# Containerfile.app — harnez plus the local-LLM agents it manages (Pi, Codex).
+# Containerfile.app — harnez plus the local-LLM agents it manages (Codex).
 #
 # Build context is the repository root. The smoke test runs this image next to
 # Containerfile.lmcoder in one podman pod: make smoke-container (issue 723).
@@ -26,8 +26,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && git lfs install --system \
     && rm -rf /var/lib/apt/lists/*
 
-# Latest upstream agents, one layer each for targeted cache reuse.
-RUN npm install -g @openai/codex
+# Pinned upstream agents, one npm layer each for targeted cache reuse.
+# Bump the ARG and rebuild; the image never picks up a new release by itself.
+ARG CODEX_VERSION=0.172.0
+ARG CLAUDE_CODE_VERSION=2.1.332
+ARG OPENCODE_VERSION=2.4.3
+RUN npm install -g @openai/codex@${CODEX_VERSION}
+RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}
+RUN npm install -g @opencode/cli@${OPENCODE_VERSION}
 
 COPY --from=harnez-build /out/harnez /usr/local/bin/harnez
 
@@ -36,12 +42,13 @@ COPY scripts/agent-canary/smoke.sh /usr/local/bin/smoke-test
 
 RUN chmod 755 /usr/local/bin/harnez \
       /usr/local/bin/codex-launch \
-      /usr/local/bin/smoke-test \
-    && chmod 755 /etc/harnez-agent-canary
+      /usr/local/bin/smoke-test
+
 
 # The model server shares the pod's loopback (Containerfile.lmcoder).
 ENV HARNEZ_AGENT_CANARY_BASE_URL=http://127.0.0.1:8734/v1 \
     HARNEZ_AGENT_CANARY_CONTEXT_WINDOW=32768 \
+    DISABLE_AUTOUPDATER=1 \
     HOME=/home/agent \
     XDG_CONFIG_HOME=/home/agent/.config \
     XDG_DATA_HOME=/home/agent/.local/share \
