@@ -25,8 +25,7 @@ func TestToolCallLimitsLookupOrder(t *testing.T) {
 			"p:full":     {"reviewer": 2, "default": 3},
 			"p":          {"default": 4},
 		},
-		NativeBackstopCalls: 1,
-		SynthesisPrompt:     "x",
+		SynthesisPrompt: "x",
 	}
 	full := Model{Provider: "p", Name: "full", Tier: "low"}
 	if n := s.Limit(full, "reviewer"); n != 1 {
@@ -52,13 +51,12 @@ func TestToolCallLimitsValidate(t *testing.T) {
 	if err := (ToolCallLimitsSpec{}).validate(); err != nil {
 		t.Fatalf("absent section must be valid: %v", err)
 	}
-	ok := ToolCallLimitsSpec{NativeBackstopCalls: 1, SynthesisPrompt: "x"}
+	ok := ToolCallLimitsSpec{SynthesisPrompt: "x"}
 	for name, tc := range map[string]struct {
 		mut  func(*ToolCallLimitsSpec)
 		want string
 	}{
 		"negative default": {func(s *ToolCallLimitsSpec) { s.Default = -1 }, "default"},
-		"no backstop":      {func(s *ToolCallLimitsSpec) { s.NativeBackstopCalls = 0 }, "native_backstop_calls"},
 		"blank prompt":     {func(s *ToolCallLimitsSpec) { s.SynthesisPrompt = " " }, "synthesis_prompt"},
 		"negative role":    {func(s *ToolCallLimitsSpec) { s.Models = map[string]map[string]int{"m": {"r": -1}} }, "models.m.r"},
 		"empty model":      {func(s *ToolCallLimitsSpec) { s.Models = map[string]map[string]int{"m": {}} }, "models.m"},

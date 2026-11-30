@@ -63,7 +63,6 @@ compact_thresholds:
 tool_call_limits:
   default: 0
   models: {}
-  native_backstop_calls: 20
   synthesis_prompt: "Tool-call limit reached. No more tools are available. Answer now with what you have, and say what you could not check."
 # Selectable context modes for agent runs (issue 1027).
 context_modes:

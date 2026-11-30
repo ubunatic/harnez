@@ -93,7 +93,7 @@ func TestEffectiveToolCallConfigPrecedence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Limit != 0 || cfg.NativeBackstopCalls <= 0 || strings.TrimSpace(cfg.SynthesisPrompt) == "" {
+	if cfg.Limit != 0 || strings.TrimSpace(cfg.SynthesisPrompt) == "" {
 		t.Fatalf("unexpected spec baseline: %+v", cfg)
 	}
 
@@ -105,7 +105,6 @@ func TestEffectiveToolCallConfigPrecedence(t *testing.T) {
 	cfgYAML := `agent:
   tool_call_limits:
     default: 9
-    native_backstop_calls: 7
     synthesis_prompt: "custom synthesis"
     models:
       claude:sonnet:
@@ -119,7 +118,7 @@ func TestEffectiveToolCallConfigPrecedence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Limit != 4 || cfg.NativeBackstopCalls != 7 || cfg.SynthesisPrompt != "custom synthesis" {
+	if cfg.Limit != 4 || cfg.SynthesisPrompt != "custom synthesis" {
 		t.Fatalf("user config override = %+v", cfg)
 	}
 

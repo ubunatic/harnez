@@ -12,14 +12,13 @@ import (
 // ToolCallLimitsSpec is the tool_call_limits section of spec/agent.yaml
 // (issue 1033). An absent section means no limit anywhere.
 type ToolCallLimitsSpec struct {
-	Default             int                       `yaml:"default"`
-	Models              map[string]map[string]int `yaml:"models"`
-	NativeBackstopCalls int                       `yaml:"native_backstop_calls"`
-	SynthesisPrompt     string                    `yaml:"synthesis_prompt"`
+	Default         int                       `yaml:"default"`
+	Models          map[string]map[string]int `yaml:"models"`
+	SynthesisPrompt string                    `yaml:"synthesis_prompt"`
 }
 
 func (s ToolCallLimitsSpec) absent() bool {
-	return s.Default == 0 && len(s.Models) == 0 && s.NativeBackstopCalls == 0 && s.SynthesisPrompt == ""
+	return s.Default == 0 && len(s.Models) == 0 && s.SynthesisPrompt == ""
 }
 
 func (s ToolCallLimitsSpec) validate() error {
@@ -28,9 +27,6 @@ func (s ToolCallLimitsSpec) validate() error {
 	}
 	if s.Default < 0 {
 		return fmt.Errorf("agent spec: tool_call_limits.default must not be negative")
-	}
-	if s.NativeBackstopCalls <= 0 {
-		return fmt.Errorf("agent spec: tool_call_limits.native_backstop_calls must be positive")
 	}
 	if strings.TrimSpace(s.SynthesisPrompt) == "" {
 		return fmt.Errorf("agent spec: tool_call_limits.synthesis_prompt is required")
@@ -81,18 +77,16 @@ func ToolCallLimit(model Model, role string) (int, error) {
 // ToolCallConfig holds the effective per-turn tool-call limit configuration
 // after applying CLI flag, user config, and embedded spec precedence.
 type ToolCallConfig struct {
-	Limit               int
-	NativeBackstopCalls int
-	SynthesisPrompt     string
+	Limit           int
+	SynthesisPrompt string
 }
 
 type userToolCallLimitsConfig struct {
 	Agent struct {
 		ToolCallLimits struct {
-			Default             *int                      `yaml:"default"`
-			Models              map[string]map[string]int `yaml:"models"`
-			NativeBackstopCalls *int                      `yaml:"native_backstop_calls"`
-			SynthesisPrompt     *string                   `yaml:"synthesis_prompt"`
+			Default         *int                      `yaml:"default"`
+			Models          map[string]map[string]int `yaml:"models"`
+			SynthesisPrompt *string                   `yaml:"synthesis_prompt"`
 		} `yaml:"tool_call_limits"`
 	} `yaml:"agent"`
 }
@@ -132,9 +126,8 @@ func EffectiveToolCallConfig(model Model, role string, flagMax int, flagSet bool
 		return ToolCallConfig{}, err
 	}
 	out := ToolCallConfig{
-		Limit:               spec.ToolCallLimits.Limit(model, role),
-		NativeBackstopCalls: spec.ToolCallLimits.NativeBackstopCalls,
-		SynthesisPrompt:     spec.ToolCallLimits.SynthesisPrompt,
+		Limit:           spec.ToolCallLimits.Limit(model, role),
+		SynthesisPrompt: spec.ToolCallLimits.SynthesisPrompt,
 	}
 	if home, err := os.UserHomeDir(); err == nil {
 		b, readErr := os.ReadFile(filepath.Join(home, ".harnez", "config.yaml"))
@@ -147,12 +140,6 @@ func EffectiveToolCallConfig(model Model, role string, flagMax int, flagSet bool
 				return ToolCallConfig{}, fmt.Errorf("parse agent tool_call_limits config: %w", err)
 			}
 			tc := cfg.Agent.ToolCallLimits
-			if tc.NativeBackstopCalls != nil {
-				if *tc.NativeBackstopCalls <= 0 {
-					return ToolCallConfig{}, fmt.Errorf("agent.tool_call_limits.native_backstop_calls must be positive")
-				}
-				out.NativeBackstopCalls = *tc.NativeBackstopCalls
-			}
 			if tc.SynthesisPrompt != nil {
 				if strings.TrimSpace(*tc.SynthesisPrompt) == "" {
 					return ToolCallConfig{}, fmt.Errorf("agent.tool_call_limits.synthesis_prompt must be non-empty")
