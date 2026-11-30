@@ -1,4 +1,4 @@
-# 1336 — Rule: read a changed file's diff before calling the change someone else's
+# 1337 — Rule: read a changed file's diff before calling the change someone else's
 
 **Status**: Open
 **Priority**: P2 (Medium)
