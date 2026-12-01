@@ -37,6 +37,11 @@ So the only way to stop the poll today is to stop the whole collector, which als
 - Cadence and timeout come from the spec: `spec/usage.yaml:17` (`collector_cadence: 5m`) and `:25` (`collector_timeout: 2m`).
 - The agy binary is resolved with `exec.LookPath` first, then `~/.local/bin`, `go/bin`, `.cargo/bin` (`internal/usage/lookup.go:10-22`).
 - `agy.go:443-482` is the only place the backoff is written. It runs only inside the live-fetch branch (`client != nil`, cache stale).
+- **The backoff marker cannot be written under the shipped unit.** `harnez-agent-collector.service` sets `ProtectHome=read-only`, and its `ReadWritePaths=` (`-%t/harnez -%S/harnez -%C/harnez -%h/.local/share/harnez`) does not include `~/.gemini/antigravity-cli`. The marker write therefore fails. Journal, 16:47:55 on the owner's PC (after the stub workaround was installed; `elapsed: 275ms`):
+  ```
+  harnez server: provider agy fetch failed: ... cause: agy -p "/usage" requires reauthentication (login required); cannot persist backoff: open /home/alfred/.gemini/antigravity-cli/harnez-agy-auth-backoff.json.tmp: read-only file system
+  ```
+  Consequence: even when the stub's login-required phrase matches, the 30-min backoff does not arm and the agy call repeats every 5 min. The fix must make the marker writable (step 1). A fix that only changes the arming condition would still fail here.
 - Browser opening is not in harnez source. It is the agy CLI's OAuth flow, observed here via `xdg-open` and Firefox cmdlines. Mechanism **unverified** in source.
 - Codex fails separately on the same host with `HTTP 401` (`provider codex fetch failed ... cause: HTTP 401`). Out of scope here; noted for follow-up.
 
@@ -44,6 +49,10 @@ Workaround applied on the owner's PC only (not in this repo): a systemd drop-in 
 
 ## 3. Implementation & Verification Plan
 1. **Arm backoff on any live-fetch failure.** In `collectAGYWithHome` (`internal/usage/agy.go:476`), arm the backoff when the live call fails for any reason, including timeout and signal kill, not only on auth text. Keep the 30-min cooldown, moved to `spec/usage.yaml` with a schema entry (see `docs/Spec.md`; no Go-side default).
+   1b. **Make the marker writable under the unit sandbox.** Choose one, owner decides:
+   - (a) Add `-%h/.gemini/antigravity-cli` to the unit's `ReadWritePaths=` (in the shipped unit, not only the owner's drop-in). This widens write access to the agy config dir.
+   - (b) Move the marker to a path the unit can already write (for example under `~/.local/share/harnez`, which is in `ReadWritePaths=`). This keeps the unit unchanged, but the marker must then be read from the new path by the interactive `harnez usage` too.
+   Either way, the verify step below must show the marker file written with no `read-only file system` line in the journal.
 2. **A background poll must not start an interactive login.** Canary first (`docs/Canary.md`): with an expired login under a scratch `HOME`/`PATH`, check whether the OAuth flow starts a browser at all and which agy flag or env var stops it. Only then choose the mechanism (non-interactive invocation, or skip live agy while login is needed). Do not run agy against the owner's real login.
 3. **Per-provider kill switch.** Add a spec key (for example `providers.agy.live_fetch: false`) in `spec/usage.yaml` with its JSON schema (`spec/schemas/usage.schema.json`). The collector list built at `registry.go:396` skips the live `agy` collector when it is off; cached and `agy-meter` data still show.
 4. **Tests.** In `internal/usage`, stub `runAGYUsageCmdFn` (`agy.go:55-56`) to return a timeout error with no auth text. Assert the backoff marker is written and the next poll does not exec. Assert the kill switch skips exec entirely.
