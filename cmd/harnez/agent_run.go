@@ -71,7 +71,7 @@ func preflightCodex(ctx context.Context, provider string, driver subagent.Driver
 		if _, ok := driver.(subagent.CodexDriver); !ok {
 			return nil
 		}
-		check = subagent.CheckCodexAuth
+		check = subagent.CheckCodexLaunch
 	}
 	if ctx == nil {
 		ctx = context.Background()

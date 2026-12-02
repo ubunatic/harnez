@@ -117,7 +117,7 @@ func (ac *agentCLI) startCmd() *cobra.Command {
 			return runDetachedWorker(cmd, req, ac.storeDir)
 		}
 		if ac.detach {
-			return launchDetachedWithPreflight(cmd, req, ac.storeDir, ac.parent(), subagent.CheckCodexAuth)
+			return launchDetachedWithPreflight(cmd, req, ac.storeDir, ac.parent(), subagent.CheckCodexLaunch)
 		}
 		return withAgentTimeout(cmd, ac.agentTimeout, func(ctx context.Context) error {
 			return runStart(ctx, cmd, agentDeps{store: ac.store, parent: ac.parent, find: ac.find, storeDir: ac.storeDir, dbPath: agentUsageDBPath()}, req)

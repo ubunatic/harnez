@@ -74,14 +74,9 @@ type codexAuthFile struct {
 }
 
 func probeCodexAuth(ctx context.Context) error {
-	home := os.Getenv("CODEX_HOME")
-	if home == "" {
-		var err error
-		home, err = os.UserHomeDir()
-		if err != nil {
-			return err
-		}
-		home = filepath.Join(home, ".codex")
+	home, err := codexPreflightHome()
+	if err != nil {
+		return err
 	}
 	data, err := os.ReadFile(filepath.Join(home, "auth.json"))
 	if err != nil {

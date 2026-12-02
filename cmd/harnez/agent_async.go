@@ -432,7 +432,7 @@ func runDetachedWorker(cmd *cobra.Command, req startRequest, storeDir string) er
 	req.StoredPrompt = sess.StartPrompt
 	ctx, stopSignals := agentSignalContext(agentCommandContext(cmd))
 	defer stopSignals()
-	err = runStart(ctx, cmd, agentDeps{store: func() (*subagent.FileSessionStore, error) { return store, nil }, parent: func() string { return sess.ParentSessionID }, preflight: subagent.CheckCodexAuth, dbPath: agentUsageDBPath()}, req)
+	err = runStart(ctx, cmd, agentDeps{store: func() (*subagent.FileSessionStore, error) { return store, nil }, parent: func() string { return sess.ParentSessionID }, preflight: subagent.CheckCodexLaunch, dbPath: agentUsageDBPath()}, req)
 	current, getErr := store.Get(sess.ID)
 	if getErr != nil {
 		return getErr
@@ -487,7 +487,7 @@ func runDetachedResumeWorker(cmd *cobra.Command, sessionID string, req resumeReq
 		find: func(_ *cobra.Command, s *subagent.FileSessionStore, id string) (*subagent.Session, error) {
 			return s.Find(id)
 		},
-		preflight: subagent.CheckCodexAuth,
+		preflight: subagent.CheckCodexLaunch,
 	}
 	ctx, stopSignals := agentSignalContext(agentCommandContext(cmd))
 	defer stopSignals()
