@@ -1,6 +1,6 @@
 # 1344 — Sprint skills check for taia and its live agents before dispatching harnez agent
 
-**Status**: Open
+**Status**: Closed — Landed concise Dispatch Route preflight in lean-sprint, lean-sprint-v1, factory-sprint, and Tools.md (checks SessionInfo/ListAgents for idle leaf peers, SendMessage dispatch, harnez agent start fallback) with unit test in internal/claude/dispatch_route_skill_test.go.
 **Priority**: P2 (Medium)
 **Severity**: Moderate
 **Category**: Agentic Ergonomics
