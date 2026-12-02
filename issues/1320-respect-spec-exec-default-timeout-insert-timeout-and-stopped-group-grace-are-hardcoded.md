@@ -1,6 +1,6 @@
 # 1320 — Respect spec: exec default timeout, insert timeout and stopped-group grace are hardcoded
 
-**Status**: Open
+**Status**: Closed — Done in ad814932: default_timeout, insert_timeout, stopped_group_grace, and agy_attribution_slack moved to spec/exec.yaml and exec.schema.json; loaded via internal/exec/spec.go. internal/exec and cmd/harnez tests pass.
 **Priority**: P2 (Medium)
 **Severity**: Minor
 **Category**: Refactor
