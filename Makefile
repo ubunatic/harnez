@@ -116,10 +116,7 @@ test-ubuntu: ⚙️ container-test  # alias for container-test (Ubuntu 24.04, gi
 macos-ci: ⚙️  # trigger and watch macos-hello CI workflow on the GitHub mirror
 	bash scripts/macos-ci.sh
 
-test-pi: ⚙️  # Pi background-task extension tests (node 22.18+; fails when node is missing)
-	bash scripts/test-pi.sh
-
-check: ⚙️ test-pi  # run static analysis and tests (GOWORK=off: catch go.mod pin drift behind a local workspace override)
+check: ⚙️  # run static analysis and tests (GOWORK=off: catch go.mod pin drift behind a local workspace override)
 	gofmt -l . | awk 'BEGIN {found = 0} {print; found = 1} END {exit found}'
 	GOWORK=off go vet ./...
 	GOWORK=off go test $(TESTFLAGS) -p $(TEST_PARALLELISM) -timeout $(TEST_TIMEOUT) ./...
@@ -127,7 +124,7 @@ check: ⚙️ test-pi  # run static analysis and tests (GOWORK=off: catch go.mod
 check-fast: ⚙️  # fast local feedback loop
 	go test ./...
 
-test-short: ⚙️ test-pi  # fast unit tier: go test -short (skips PTY/media/integration tests) and the Pi extension tests
+test-short: ⚙️  # fast unit tier: go test -short (skips PTY/media/integration tests)
 	GOWORK=off go test -short $(TESTFLAGS) -p $(TEST_PARALLELISM) -timeout $(TEST_TIMEOUT) ./...
 
 test-pkg: ⚙️  # one package with -race, uncached: make test-pkg PKG=./internal/lint/...
@@ -137,7 +134,7 @@ test-pkg: ⚙️  # one package with -race, uncached: make test-pkg PKG=./intern
 smoke: ⚙️ test build  # host-only live smoke: real apply idempotency, Claude plugin status, PATH harnez version, usage output
 	GOWORK=off go run ./scripts/smoke ./$(BINARY)
 
-smoke-container: ⚙️  # build both agent images and run the in-pod Pi/Codex smoke test (LMCODER_MODEL_DIR=reuse host models, LMCODER_CACHE_DIR=download to a host dir)
+smoke-container: ⚙️  # build both agent images and run the in-pod Codex smoke test (LMCODER_MODEL_DIR=reuse host models, LMCODER_CACHE_DIR=download to a host dir)
 	bash scripts/agent-canary/run.sh
 
 test: ⚙️ check  # full tier: alias for check (gofmt, vet, all tests)

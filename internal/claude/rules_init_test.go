@@ -112,7 +112,7 @@ func TestRunInit_GeneratedToolsMCPAndSelftestGuidance(t *testing.T) {
 	for _, want := range []string{
 		"list_projects", "index_status", "index_repository",
 		"harnez find code|docs", "`rg`",
-		"background_task_list", "--session <id>",
+		"--session <id>",
 	} {
 		if !strings.Contains(tools, want) {
 			t.Errorf("generated Tools.md missing %q", want)

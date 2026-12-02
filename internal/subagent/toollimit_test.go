@@ -1,7 +1,6 @@
 package subagent
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -136,33 +135,6 @@ func TestEffectiveToolCallConfigPrecedence(t *testing.T) {
 	// Negative flag rejected.
 	if _, err := EffectiveToolCallConfig(lm, "reviewer", -1, true); err == nil {
 		t.Fatal("expected error for negative --max-tool-calls")
-	}
-}
-
-func TestPiEmptyResponseAndToolExecutionEvent(t *testing.T) {
-	var events []Event
-	line := `{"type":"tool_execution_start","toolCallId":"pi-tc-1","toolName":"read"}`
-	piLineFunc(func(e Event) { events = append(events, e) })([]byte(line))
-	if len(events) != 1 || !events[0].ToolCall || events[0].CallID != "pi-tc-1" {
-		t.Fatalf("piLineFunc events = %+v", events)
-	}
-
-	raw := strings.Join([]string{
-		`{"type":"session","id":"pi-sess-1"}`,
-		`{"type":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"partial finding"}],"usage":{"input":10,"output":5,"cacheRead":2,"cacheWrite":0,"totalTokens":17}}}`,
-		`{"type":"message_end","message":{"role":"assistant","content":[],"stopReason":"stop","usage":{"input":12,"output":1,"cacheRead":0,"cacheWrite":0,"totalTokens":13}}}`,
-		`{"type":"agent_settled"}`,
-	}, "\n")
-	res, err := parsePi([]byte(raw))
-	if res != nil {
-		t.Fatalf("expected nil TurnResult on empty final response, got %+v", res)
-	}
-	var emptyErr *PiEmptyResponseError
-	if !errors.As(err, &emptyErr) || emptyErr.Result == nil {
-		t.Fatalf("expected PiEmptyResponseError with partial result, got %v", err)
-	}
-	if len(emptyErr.Result.Messages) != 1 || emptyErr.Result.Messages[0] != "partial finding" || emptyErr.Result.Response != "" {
-		t.Fatalf("partial messages mismatch: %+v", emptyErr.Result)
 	}
 }
 

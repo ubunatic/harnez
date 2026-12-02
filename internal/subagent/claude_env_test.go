@@ -225,18 +225,6 @@ func TestClaudeMalformedCallerWindowKeptWithWarning(t *testing.T) {
 	}
 }
 
-func TestPiChildEnvUnchanged(t *testing.T) {
-	claudeEnvHome(t, "agent:\n  compact_thresholds:\n    claude:testmodel:med: 150000\n")
-	fakeCLI(t, "pi", `printf 'pi-window=%s\n' "$CLAUDE_CODE_AUTO_COMPACT_WINDOW"`)
-	out, err := PiDriver{Dir: t.TempDir()}.command(context.Background(), "x")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := strings.TrimSpace(string(out)); got != "pi-window=" {
-		t.Fatalf("pi saw %q, want no harnez window", got)
-	}
-}
-
 func responseOf(r *TurnResult) string {
 	if r == nil {
 		return ""

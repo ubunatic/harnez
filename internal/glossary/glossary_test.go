@@ -184,8 +184,12 @@ func TestLoadForRepoAndMerge(t *testing.T) {
 		if err != nil {
 			t.Fatalf("LoadForRepo() error = %v", err)
 		}
-		if len(g.Terms) != 4 {
-			t.Fatalf("len(Terms) = %d, want 4", len(g.Terms))
+		base, err := Load()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(g.Terms) != len(base.Terms) {
+			t.Fatalf("len(Terms) = %d, want %d (embedded base spec)", len(g.Terms), len(base.Terms))
 		}
 		if !reflect.DeepEqual(g.Sources, []string{BaseSpecPath}) {
 			t.Errorf("Sources = %v, want %v", g.Sources, []string{BaseSpecPath})
@@ -220,7 +224,12 @@ terms:
 			t.Fatalf("LoadForRepo() error = %v", err)
 		}
 
-		wantOrder := []string{"Context Usage", "context window", "compaction limit", "worktree isolation"}
+		wantOrder := []string{
+			"Context Usage", "context window", "compaction limit",
+			// "cached re-read" is disabled by the override.
+			"fleet", "manager", "worker", "hub", "board", "brief", "round", "report line", "ledger", "sweep", "handoff",
+			"worktree isolation",
+		}
 		if len(g.Terms) != len(wantOrder) {
 			t.Fatalf("len(Terms) = %d, want %d", len(g.Terms), len(wantOrder))
 		}

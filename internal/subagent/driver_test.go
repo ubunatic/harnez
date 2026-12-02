@@ -264,46 +264,10 @@ func TestResolveStrataQuantizedModelsThroughCatalog(t *testing.T) {
 			if m.Provider != "strata" || m.Name != tc.model || m.Tier != "low" {
 				t.Fatalf("ResolveModel(%q) = %#v, want strata:%s:low", spec, m, tc.model)
 			}
-			if _, ok := DriverFor(m, "").(PiDriver); !ok {
-				t.Errorf("DriverFor(%q) = %T, want PiDriver", spec, DriverFor(m, ""))
-			}
-			if _, ok := StreamDriverFor(m, "").(PiStreamDriver); !ok {
-				t.Errorf("StreamDriverFor(%q) = %T, want PiStreamDriver", spec, StreamDriverFor(m, ""))
+			if _, ok := DriverFor(m, "").(UnsupportedDriver); !ok {
+				t.Errorf("DriverFor(%q) = %T, want UnsupportedDriver after the Pi driver removal", spec, DriverFor(m, ""))
 			}
 		}
-	}
-}
-
-func TestLmcoderCoderListedAsPiSupported(t *testing.T) {
-	entries, err := KnownModelEntriesE()
-	if err != nil {
-		t.Fatal(err)
-	}
-	found := false
-	for _, e := range ModelEntriesWithDriver(entries, func(m Model) Driver { return DriverFor(m, "") }) {
-		if e.Spec != "lmcoder:coder:low" {
-			continue
-		}
-		found = true
-		if !e.Batch {
-			t.Fatal("lmcoder:coder:low is not listed as supported by the Pi driver")
-		}
-	}
-	if !found {
-		t.Fatal("lmcoder:coder:low missing from KnownModelEntriesE")
-	}
-	if _, ok := DriverFor(Model{Provider: "lmcoder", Name: "coder", Tier: "low"}, "").(PiDriver); !ok {
-		t.Fatal("DriverFor(lmcoder) is not PiDriver")
-	}
-	if _, ok := StreamDriverFor(Model{Provider: "lmcoder", Name: "coder", Tier: "low"}, "").(PiStreamDriver); !ok {
-		t.Fatal("StreamDriverFor(lmcoder) is not PiStreamDriver")
-	}
-	strata := Model{Provider: "strata-coder", Name: "qwen3.8-flash-next-coder-iq1_m", Tier: "low"}
-	if _, ok := DriverFor(strata, "").(PiDriver); !ok {
-		t.Fatal("DriverFor(strata-coder) is not PiDriver")
-	}
-	if _, ok := StreamDriverFor(strata, "").(PiStreamDriver); !ok {
-		t.Fatal("StreamDriverFor(strata-coder) is not PiStreamDriver")
 	}
 }
 
@@ -1162,7 +1126,7 @@ func TestDriverForRunsProviderInDir(t *testing.T) {
 	bin := t.TempDir()
 	capture := filepath.Join(t.TempDir(), "pwd.txt")
 	script := "#!/bin/sh\npwd >> \"$PWD_CAPTURE\"\n"
-	for _, name := range []string{"claude", "codex", "pi"} {
+	for _, name := range []string{"claude", "codex"} {
 		if err := os.WriteFile(filepath.Join(bin, name), []byte(script), 0755); err != nil {
 			t.Fatal(err)
 		}
@@ -1194,7 +1158,6 @@ func TestDriverForRunsProviderInDir(t *testing.T) {
 		{"codex run", Model{Provider: "codex", Name: "gpt"}, run},
 		{"codex resume", Model{Provider: "codex", Name: "gpt"}, resume},
 		{"codex stream", Model{Provider: "codex", Name: "gpt"}, stream},
-		{"pi run", Model{Provider: "pi", Name: "local"}, run},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -1273,10 +1236,6 @@ func TestXHighAndMaxEffortTiers(t *testing.T) {
 	}{
 		{"codex run", func() error {
 			_, err := (CodexDriver{}).Run(context.Background(), RunOptions{Prompt: "p", Model: Model{Provider: "codex", Name: "gpt-6-luna", Tier: "xhigh"}})
-			return err
-		}},
-		{"pi run", func() error {
-			_, err := (PiDriver{}).Run(context.Background(), RunOptions{Prompt: "p", Model: Model{Provider: "pi", Name: "local", Tier: "max"}})
 			return err
 		}},
 		{"interactive", func() error {

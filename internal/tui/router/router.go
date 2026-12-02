@@ -1,6 +1,6 @@
 // Package router runs harnez tui turns through the existing subagent drivers.
 //
-// Subscription-bound providers (claude, codex, agy, pi) go through their CLI
+// Subscription-bound providers (claude, codex, agy) go through their CLI
 // driver so a turn draws on the user's plan quota. Drivers that implement
 // subagent.StreamingDriver (codex, claude, pi via subagent.StreamDriverFor)
 // report messages and activity while the turn runs; batch drivers (agy)

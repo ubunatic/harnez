@@ -109,8 +109,4 @@ func TestCompactWindowLine(t *testing.T) {
 	if !strings.Contains(got, "(threshold, -c model_auto_compact_token_limit)") {
 		t.Fatalf("codex threshold line = %q, want threshold source and -c mechanism", got)
 	}
-	got = CompactWindowLine(Model{Provider: "pi", Name: "x", Tier: "low", CompactTokens: 5000})
-	if want := "5000 (--autocompact, not passed to provider)"; got != want {
-		t.Fatalf("pi line = %q, want %q", got, want)
-	}
 }

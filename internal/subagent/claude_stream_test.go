@@ -220,39 +220,6 @@ func processAlive(pid int) bool {
 	return !strings.HasPrefix(rest, "Z") && !strings.HasPrefix(rest, "X")
 }
 
-func TestPiStreamDriverEmitsSessionAndMessages(t *testing.T) {
-	head := `{"type":"session","id":"pi-1"}
-{"type":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"first"}],"stopReason":"toolUse"}}
-`
-	tail := `{"type":"message_end","message":{"role":"assistant","content":[{"type":"text","text":"final"}],"stopReason":"stop"}}
-{"type":"agent_settled"}
-`
-	installFakeCLI(t, "pi", head, "printf '%s' '"+tail+"'\n")
-	gate := filepath.Join(t.TempDir(), "gate")
-	t.Setenv("FAKE_GATE", gate)
-	d := StreamDriverFor(Model{Provider: "pi", Name: "default", Tier: "low"}, t.TempDir())
-	if _, ok := d.(PiStreamDriver); !ok {
-		t.Fatalf("StreamDriverFor(pi) = %T", d)
-	}
-	var got []string
-	r, err := d.(StreamingDriver).RunStream(context.Background(), RunOptions{Prompt: "p"}, func(ev Event) {
-		got = append(got, ev.Kind+":"+ev.Text)
-		if ev.Kind == "message" && ev.Text == "first" {
-			// The script is still blocked on the gate: this event is live.
-			if err := os.WriteFile(gate, nil, 0o644); err != nil {
-				t.Error(err)
-			}
-		}
-	})
-	if err != nil || r.SessionID != "pi-1" || r.Response != "final" {
-		t.Fatalf("RunStream = %+v, %v", r, err)
-	}
-	want := []string{"session:pi-1", "message:first", "message:final", "other:"}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("events = %q, want %q", got, want)
-	}
-}
-
 func TestReadLinesDeliversOversizedLineIntact(t *testing.T) {
 	big := `{"type":"user","content":"` + strings.Repeat("x", 200*1024) + `"}`
 	in := `{"type":"a"}` + "\n" + big + "\n" + `{"type":"b"}`

@@ -36,7 +36,7 @@ putting frequently-changed things last maximizes what stays cached.
 
 ## Worked example: harnez's `Containerfile.app`
 
-This repo's own `Containerfile.app` (harnez plus the Pi and Codex agent CLIs) follows the rule
+This repo's own `Containerfile.app` (harnez plus the Codex agent CLI) follows the rule
 and is a good template to copy from:
 
 ```dockerfile
@@ -65,19 +65,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Latest upstream agents, one layer each for targeted cache reuse.
 RUN npm install -g @openai/codex
-# Pi needs --ignore-scripts, matching the lmcoder canary image finding.
-RUN npm install -g --ignore-scripts @earendil-works/pi-coding-agent
 
 COPY --from=harnez-build /out/harnez /usr/local/bin/harnez
 
-COPY scripts/agent-canary/configs/pi-models.json.template /etc/harnez-agent-canary/pi-models.json.template
-COPY scripts/agent-canary/bin/pi-launch /usr/local/bin/pi-launch
 COPY scripts/agent-canary/bin/codex-launch /usr/local/bin/codex-launch
 COPY scripts/agent-canary/smoke.sh /usr/local/bin/smoke-test
 
-RUN chmod 755 /usr/local/bin/harnez ... \
-    && chmod 755 /etc/harnez-agent-canary \
-    && chmod 644 /etc/harnez-agent-canary/*.template
+RUN chmod 755 /usr/local/bin/harnez /usr/local/bin/codex-launch /usr/local/bin/smoke-test
 
 ENV HARNEZ_AGENT_CANARY_BASE_URL=http://127.0.0.1:8734/v1 \
     HARNEZ_AGENT_CANARY_CONTEXT_WINDOW=32768 \
@@ -100,12 +94,11 @@ What it does right:
 - **`apt-get install` before any `npm install`**: system packages rarely change; the `npm`
   layers below them change more often (a new agent CLI, a version bump) but still less often
   than the harnez binary itself.
-- **One `RUN npm install -g` per package group, not combined**: `@openai/codex` and
-  `@earendil-works/pi-coding-agent` are separate `RUN` layers "for targeted cache reuse" (see
-  the comment in the file). If one package needs a version bump or a different install flag
-  (`--ignore-scripts` for Pi), only that layer rebuilds — not both.
+- **One `RUN npm install -g` per package group, not combined**: each agent CLI gets its own
+  `RUN` layer "for targeted cache reuse" (see the comment in the file). If one package needs a
+  version bump or a different install flag, only that layer rebuilds.
 - **Configs and launch scripts copied after the binary**: editing
-  `scripts/agent-canary/bin/pi-launch` never triggers a re-run of `npm install` or `go build`.
+  `scripts/agent-canary/bin/codex-launch` never triggers a re-run of `npm install` or `go build`.
 - **`ENV` and `WORKDIR` last**: adjusting `HARNEZ_AGENT_CANARY_CONTEXT_WINDOW` invalidates only
   the final layers.
 - **`apt-get update && ... && rm -rf /var/lib/apt/lists/*` in one `RUN`**: keeps the apt cache
@@ -134,9 +127,8 @@ runtime error instead of a build-time signal, which is harder to diagnose. See
   keeps context transfer and cache-key computation fast, especially for `COPY . .` steps.
 - **Order `RUN` steps by volatility, not by topic.** Grouping "all npm installs" into a single
   `RUN` with `&&` looks tidy but forces every package in that group to reinstall whenever any one
-  of them changes. Split `RUN` per install group when the packages version-bump independently
-  (as `Containerfile.app` does for `@openai/codex` vs.
-  `@earendil-works/pi-coding-agent`); combine only steps that always change together (e.g.
+  of them changes. Split `RUN` per install group when the packages version-bump independently;
+  combine only steps that always change together (e.g.
   `apt-get update && apt-get install && rm -rf /var/lib/apt/lists/*`, which must stay one layer
   to avoid leaving apt's package lists in the image).
 - **Copy dependency manifests before source.** `COPY go.mod go.sum ./` (or `package.json` /

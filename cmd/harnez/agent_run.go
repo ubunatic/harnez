@@ -713,9 +713,6 @@ func runStart(ctx context.Context, cmd *cobra.Command, d agentDeps, req startReq
 	if err := preflightCodex(ctx, m.Provider, baseDriver, d.preflight); err != nil {
 		return fmt.Errorf("agent start %q preflight: %w", spec, err)
 	}
-	if m.Provider == "pi" || m.Provider == "lmcoder" {
-		warnSmallPiWindow(cmd.ErrOrStderr(), m, piAgentDir())
-	}
 	tl := newTimeline(cmd)
 	opts := subagent.RunOptions{Prompt: req.Prompt, Model: m, Dir: canonicalWorkDir, ContextMode: req.ContextMode}
 	parentID := d.parent() // read before the child's environment replaces it
@@ -776,10 +773,6 @@ func runStart(ctx context.Context, cmd *cobra.Command, d agentDeps, req startReq
 	// watchdog sees live usage (ticket 1264 M1, M2).
 	if tcGuard != nil || m.Provider == "claude" {
 		driver = asStreamingDriverForToolLimit(driver)
-	}
-	if tcGuard != nil && tcGuard.isPi {
-		driver = subagent.WithToolCallLimit(driver, tcGuard.cfg.Limit)
-		defer setToolCallEnv(tcGuard.cfg)()
 	}
 	sd, canStream := driver.(subagent.StreamingDriver)
 	streaming := canStream && !req.JSON
@@ -1185,10 +1178,6 @@ func runResume(ctx context.Context, cmd *cobra.Command, d agentDeps, req resumeR
 		// Claude streams on every path so the token watchdog sees live usage (ticket 1264 M1, M2).
 		if tcGuard != nil || model.Provider == "claude" {
 			driver = asStreamingDriverForToolLimit(driver)
-		}
-		if tcGuard != nil && tcGuard.isPi {
-			driver = subagent.WithToolCallLimit(driver, tcGuard.cfg.Limit)
-			defer setToolCallEnv(tcGuard.cfg)()
 		}
 		// CheckResumable cannot tell a gone session from a lookup in another
 		// CODEX_HOME, so it refuses instead of starting fresh (issue 791).
@@ -1842,35 +1831,18 @@ func setAgentEnv(role, name, model string) func() {
 	return setEnvWithRestore([][2]string{{agentRoleEnv, role}, {agentSessionEnv, name}, {agentModelEnv, model}, {agentLauncherEnv, strconv.Itoa(os.Getpid())}})
 }
 
-func isPiProvider(provider string) bool {
-	return provider == "pi" || provider == "lmcoder" || provider == "strata" || provider == "strata-coder"
-}
-
 func asStreamingDriverForToolLimit(d subagent.Driver) subagent.Driver {
 	switch v := d.(type) {
 	case subagent.ClaudeDriver:
 		return subagent.ClaudeStreamDriver{ClaudeDriver: v}
-	case subagent.PiDriver:
-		return subagent.PiStreamDriver{PiDriver: v}
 	default:
 		return d
 	}
 }
 
-func setToolCallEnv(cfg subagent.ToolCallConfig) func() {
-	if cfg.Limit <= 0 {
-		return func() {}
-	}
-	return setEnvWithRestore([][2]string{
-		{"HARNEZ_TOOL_CALL_LIMIT", strconv.Itoa(cfg.Limit)},
-		{"HARNEZ_TOOL_CALL_LIMIT_PROMPT", cfg.SynthesisPrompt},
-	})
-}
-
 type toolCallGuard struct {
 	cfg     subagent.ToolCallConfig
 	limiter *subagent.ToolCallLimiter
-	isPi    bool
 	crossed bool
 }
 
@@ -1888,15 +1860,9 @@ func newToolCallGuard(m subagent.Model, role string, flagMax int, flagSet bool, 
 		}
 		return nil, nil
 	}
-	isPi := isPiProvider(m.Provider)
-	streamLimit := cfg.Limit
-	if isPi {
-		streamLimit = cfg.Limit + cfg.NativeBackstopCalls
-	}
 	return &toolCallGuard{
 		cfg:     cfg,
-		limiter: subagent.NewToolCallLimiter(streamLimit),
-		isPi:    isPi,
+		limiter: subagent.NewToolCallLimiter(cfg.Limit),
 	}, nil
 }
 
@@ -1939,15 +1905,8 @@ func (g *toolCallGuard) handleStoppedError(ctx context.Context, sd subagent.Stre
 	if g == nil {
 		return nil, nil, false, err
 	}
-	var emptyErr *subagent.PiEmptyResponseError
-	if errors.As(err, &emptyErr) && g.reached() {
-		return nil, emptyErr.Result, true, err
-	}
 	if !g.crossed {
 		return nil, nil, false, err
-	}
-	if g.isPi {
-		return nil, nil, true, err
 	}
 	if sd != nil && providerSessionID != "" && ctx.Err() == nil {
 		if ts != nil {

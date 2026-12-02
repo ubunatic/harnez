@@ -92,9 +92,6 @@ func newApplyCmd() *cobra.Command {
 			if err := claude.ApplyAllVariant(t, cfg, applyOpts); err != nil {
 				return err
 			}
-			if err := applyPiCompaction(claude.PiAgentRoot(cfg), cmd.ErrOrStderr()); err != nil {
-				return err
-			}
 			toolEnv := companion.DefaultEnv()
 			toolEnv.Upgrade = upgradeTools
 			companions.install(toolEnv, os.Stdout, cmd.ErrOrStderr())

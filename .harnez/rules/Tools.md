@@ -57,9 +57,6 @@ Harnez-only rules in .harnez/rules/. Flags and details: `harnez <verb> --help`.
 - Unsure about this host's background tools: run `harnez agent selftest --step hello` once and
   pass the printed `--session <id>` to every later step. Report a missing background tool by
   name; do not fake background work.
-- Pi: the tools are `background_task`, `background_task_list`, `background_task_result` and
-  `background_task_cancel`. If they are not listed, the runner is not loaded in this session;
-  say so.
 
 ## Feedback & Skills
 - A genuine harnez bug or a broken or contradictory instruction:

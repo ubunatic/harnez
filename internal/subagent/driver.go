@@ -47,9 +47,6 @@ func DriverFor(m Model, dir string) Driver {
 		return CodexDriver{Dir: dir}
 	case "agy":
 		return AgyDriver{Dir: dir, ModelSpec: m.Spec()}
-	case "pi", "lmcoder", "strata", "strata-coder":
-		// lmcoder models are served through Pi, which reads the proxy URL from ~/.pi/agent/models.json.
-		return PiDriver{Dir: dir}
 	case "jules":
 		return JulesDriver{Dir: dir}
 	default:
@@ -76,13 +73,6 @@ func PreviewArgs(model Model, dir, id, prompt, mode string, approve bool, resume
 		}
 	case "agy":
 		args = (AgyDriver{Dir: dir, AutoApproveTools: approve}).turnArgs(id, prompt, model, resume)
-	case "pi", "lmcoder", "strata", "strata-coder":
-		command = "pi"
-		if resume {
-			args = piResumeArgs(id, prompt, model)
-		} else {
-			args = piRunArgs(model, prompt, mode)
-		}
 	default:
 		return nil, fmt.Errorf("batch agent lifecycle is not supported for provider %q", model.Provider)
 	}
@@ -90,14 +80,12 @@ func PreviewArgs(model Model, dir, id, prompt, mode string, approve bool, resume
 }
 
 // StreamDriverFor is DriverFor for interactive callers (harnez tui): claude
-// and pi get drivers that also implement StreamingDriver. Batch callers keep
-// DriverFor, whose claude and pi drivers do not stream.
+// gets a driver that also implements StreamingDriver. Batch callers keep
+// DriverFor, whose claude driver does not stream.
 func StreamDriverFor(m Model, dir string) Driver {
 	switch d := DriverFor(m, dir).(type) {
 	case ClaudeDriver:
 		return ClaudeStreamDriver{d}
-	case PiDriver:
-		return PiStreamDriver{d}
 	default:
 		return d
 	}

@@ -43,7 +43,7 @@ entry of spec/tui.yaml found on PATH. Ctrl+O opens the active model's backend
 session in the provider's own CLI (claude --resume, codex resume, agy
 --conversation); the tui returns when it exits.
 
-Prompts run through the active model's harness CLI (claude, codex, agy, pi), so
+Prompts run through the active model's harness CLI (claude, codex, agy), so
 turns draw on the matching subscription; the next prompt resumes the same
 backend session natively. Backend session ids are saved per --session id
 (sessions.dir of spec/tui.yaml), so "harnez tui --session X" resumes them after

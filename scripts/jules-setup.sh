@@ -18,8 +18,8 @@ then sudo_cmd="sudo"
 fi
 
 case "$(uname -m)" in
-x86_64)  go_arch=amd64 node_arch=x64 ;;
-aarch64) go_arch=arm64 node_arch=arm64 ;;
+x86_64)  go_arch=amd64 ;;
+aarch64) go_arch=arm64 ;;
 *)       printf 'ERROR: unsupported arch %s\n' "$(uname -m)" >&2
          exit 1 ;;
 esac
@@ -54,18 +54,6 @@ go version
 # A tool whose go.mod needs a newer Go than the repo's fetches that toolchain itself.
 # GOWORK stays on: uman builds through its tracked go.work (with ../loom), as on the owner's machine.
 export GOTOOLCHAIN=auto
-
-# harnez `make test-pi` needs Node 22; any preinstalled Node 22 (Jules has one via nvm) is kept.
-if test -f go.mod && grep -q '^module ubunatic.com/harnez$' go.mod
-then printf '==> Node\n'
-     case "$(node --version 2>/dev/null)" in
-     v22.*) ;;
-     *)     node_version=22.23.1   # keep in sync with Containerfile.test
-            curl -fsSL "https://nodejs.org/dist/v${node_version}/node-v${node_version}-linux-${node_arch}.tar.gz" \
-               | $sudo_cmd tar -C /usr/local --strip-components=1 -xz ;;
-     esac
-     node --version
-fi
 
 printf '==> harnez, loom, lmcoder, gokay\n'
 go install ubunatic.com/harnez/cmd/harnez@latest
