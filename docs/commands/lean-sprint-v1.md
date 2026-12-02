@@ -45,12 +45,21 @@ milestone dispatch, concise pre-commit/milestone review, and teardown with statu
 
 ---
 
+## Dispatch Route
+Check live peers once before dispatching; report `Dispatch route: taia peer <name>` or `Dispatch route: harnez agent start (<reason>)`.
+- **Detect**: in `taia` (or similar live-peer host) when `SessionInfo`/`ListAgents` + `SendMessage` are exposed or `TAIA_SESSION_DIR` is set.
+- **Pick**: inspect `SessionInfo`/`ListAgents` for an idle leaf peer (`send: allowed`; `dev-*`/`search-*`/`arch-*`/`advisor-*`/`reviewer-*`; never `pm-*`, coordinators, or self). Prefer same-repo `CWD`, then a parent-dir generic peer. Match by name (IDs rotate).
+- **Send**: `SendMessage` with role + "do not spawn subagents" (brief >4096 B: write a file, send its path). Reply = completion; never poll. Skip `harnez agent status/wait/delete` for peers.
+- **Fallback**: no live peer or send refused -> `harnez agent start` (note why).
+
+---
+
 ## Lean Milestone-Review Workflow
 
 For focused, milestone-based tasks, execute this fast-path, token-efficient loop:
 
 ### 1. Goal Handoff to Low-Cost Developer
-- The Host Orchestrator dispatches a developer worker using `harnez agent start --role developer --name <worker> --model <model> -d <dir> "<milestone_prompt>"` (or the active subagent dispatch method), run with `HTO=0` as one session-background job per the host table in `harnez agent start --help` (Claude Code: Bash with `run_in_background: true`). `run_in_background`: Claude Code Bash tool parameter only; not a harnez flag. Report the job id and session name to the user; the job's exit is the only completion signal, so never promise a review without it. Use `--role dev --model lean` for standard work, `--role dev --model std` for moderate work, `--role dev --model smart` for complex work, `--role dev --model fast` for easy work, and `--role dev --model cheap` for low-cost work. A Haiku 5.5 request whose prompt exceeds 100k tokens costs 5x on every rate ([Claude model configuration](https://code.claude.com/docs/en/model-config#haiku-55-context-window)); harnez compacts Haiku at 100k by default; override via `agent.compact_thresholds` (issue 969; docs/AutoCompaction.md). High thinking effort fills that budget quickly.
+- The Host Orchestrator dispatches a developer worker using `harnez agent start --role developer --name <worker> --model <model> -d <dir> "<milestone_prompt>"` (or the route chosen under Dispatch Route), run with `HTO=0` as one session-background job per the host table in `harnez agent start --help` (Claude Code: Bash with `run_in_background: true`). `run_in_background`: Claude Code Bash tool parameter only; not a harnez flag. Report the job id and session name to the user; the job's exit is the only completion signal, so never promise a review without it. Use `--role dev --model lean` for standard work, `--role dev --model std` for moderate work, `--role dev --model smart` for complex work, `--role dev --model fast` for easy work, and `--role dev --model cheap` for low-cost work. A Haiku 5.5 request whose prompt exceeds 100k tokens costs 5x on every rate ([Claude model configuration](https://code.claude.com/docs/en/model-config#haiku-55-context-window)); harnez compacts Haiku at 100k by default; override via `agent.compact_thresholds` (issue 969; docs/AutoCompaction.md). High thinking effort fills that budget quickly.
 - An explicitly named `provider:model:tier` must be dispatched exactly through `harnez agent start`; on failure, report it and ask for guidance rather than substituting the host model or a native subagent.
 - Provide these facts in every handoff (a required checklist, not a wording template; missing items caused most follow-up turns):
   - Ticket number and goal, with its acceptance criteria.

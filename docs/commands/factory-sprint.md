@@ -54,6 +54,15 @@ Reference Practice: `@docs/AgenticLoop.md`
 
 ---
 
+## Dispatch Route
+Applies to Searcher/Architect; Developers always use `harnez agent start` (fresh context per milestone). Check live peers once; report `Dispatch route: taia peer <name>` or `Dispatch route: harnez agent start (<reason>)`.
+- **Detect**: in `taia` (or similar live-peer host) when `SessionInfo`/`ListAgents` + `SendMessage` are exposed or `TAIA_SESSION_DIR` is set.
+- **Pick**: inspect `SessionInfo`/`ListAgents` for an idle leaf peer (`send: allowed`; `search-*`/`arch-*`/`advisor-*`; never `pm-*`, coordinators, or self). Prefer same-repo `CWD`, then a parent-dir generic peer. Match by name (IDs rotate).
+- **Send**: `SendMessage` with role + "do not spawn subagents" (brief >4096 B: write a file, send its path). Reply = completion; never poll. Skip `harnez agent status/wait/compact/delete` for peers.
+- **Fallback**: no live peer or send refused -> `harnez agent start`/`resume` (note why).
+
+---
+
 ## Milestone Execution Loop
 
 For each milestone in the ticket:
@@ -61,7 +70,7 @@ For each milestone in the ticket:
 ### Phase 1: Bounded Discovery (Resumable Searcher)
 If `search-<ticket>` ran a large search round in an earlier milestone, compact it before resuming: `HTO=0 harnez agent compact --name search-<ticket>`. This compacts between milestones, not in the middle of a search.
 
-1. Resume or start `search-<ticket>` (`--role advisor --model cheap`):
+1. Resume or start `search-<ticket>` (`--role advisor --model cheap`, by the Dispatch Route):
    ```bash
    HTO=0 harnez agent resume --name search-<ticket> -f prompt-search.md
    ```
@@ -69,7 +78,7 @@ If `search-<ticket>` ran a large search round in an earlier milestone, compact i
 3. Collect exact file paths, existing library helpers, and pattern citations.
 
 ### Phase 2: Single-Turn Advisory Spec (Architect)
-1. Feed the aggregated search findings and milestone goals into a single prompt for `arch-<ticket>` (`--role advisor --model smart`):
+1. Feed the aggregated search findings and milestone goals into a single prompt for `arch-<ticket>` (`--role advisor --model smart`, by the Dispatch Route):
    ```bash
    HTO=0 harnez agent resume --name arch-<ticket> -f prompt-arch.md
    ```

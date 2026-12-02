@@ -28,6 +28,7 @@ Harnez-only rules in .harnez/rules/. Flags and details: `harnez <verb> --help`.
   spawn-and-wait MCP synchronously.
 - Then: `harnez agent list`, `harnez agent status --name <session>`, `harnez agent wait <session>`,
   `harnez agent resume --name <session> <prompt>`, `harnez agent stop --name <session>`.
+- Sprint dispatch: check live peers first (`SessionInfo`/`ListAgents`); reuse an idle leaf peer (same repo, then parent generic; never `pm-*`) via `SendMessage`, else `harnez agent start`. Name the route in the report.
 - Read a worker's output in full; never pipe it through `head` or `cut`.
 - To see what a worker ran, read its provider transcript, not its own summary: Codex
   `~/.codex/sessions/YYYY/MM/DD/rollout-*<id>.jsonl`, Claude
