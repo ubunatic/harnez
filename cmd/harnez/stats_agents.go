@@ -13,6 +13,7 @@ import (
 	"text/tabwriter"
 	"time"
 
+	internalexec "ubunatic.com/harnez/internal/exec"
 	"ubunatic.com/harnez/internal/subagent"
 	"ubunatic.com/harnez/internal/telemetry"
 	"ubunatic.com/harnez/internal/usage"
@@ -49,11 +50,6 @@ type agySessionCoverage struct {
 	DoubleWrapped int       `json:"double_wrapped"`
 	lastSeen      time.Time `json:"-"`
 }
-
-// agyShimAttributionWindow covers the gap between a PreToolUse observation
-// and the shim's exec row. The row is written when the command exits, so a
-// default 60-second exec timeout must still be attributable to its hook.
-const agyShimAttributionWindow = defaultExecTimeout + 15*time.Second
 
 type agentSessionRow struct {
 	SessionID               string    `json:"session_id"`
@@ -208,7 +204,11 @@ func runAgentStats(w io.Writer, opts agentStatsOptions) error {
 	hostRows := hostSessionRows(calls, known, history, codexRolloutModels(opts.HomeDir))
 	shareFittedDrain(hostRows)
 	rows = append(rows, hostRows...)
-	agyCoverage := collectAgyCoverage(calls)
+	execSpec, err := internalexec.LoadExecSpec()
+	if err != nil {
+		return fmt.Errorf("stats --agents: load exec spec: %w", err)
+	}
+	agyCoverage := collectAgyCoverage(calls, execSpec.Timeouts.AgyAttributionWindow())
 	sort.Slice(rows, func(i, j int) bool { return rows[i].LastActiveAt.After(rows[j].LastActiveAt) })
 	models := modelTotals(rows)
 	shown := rows
@@ -224,8 +224,10 @@ func runAgentStats(w io.Writer, opts agentStatsOptions) error {
 
 // collectAgyCoverage compares PreToolUse observations with exec telemetry by
 // Antigravity conversation ID. Missing exec rows are unrouted; extra rows are
-// counted as double-wrapped (or otherwise unexplained) calls.
-func collectAgyCoverage(calls []telemetry.ToolCall) []agySessionCoverage {
+// counted as double-wrapped (or otherwise unexplained) calls. window is how long after an
+// AGY shim observation its exec row may still land: the row is written when the command exits,
+// so it is the exec default timeout plus slack (spec timeouts.agy_attribution_slack_ms).
+func collectAgyCoverage(calls []telemetry.ToolCall, window time.Duration) []agySessionCoverage {
 	type hookObservation struct {
 		at    time.Time
 		route string
@@ -302,7 +304,7 @@ func collectAgyCoverage(calls []telemetry.ToolCall) []agySessionCoverage {
 			// row consequently gets a PPID fallback session ID; attribute only
 			// an unmatched shim observation to the next foreign AGY exec row.
 			if match < 0 && observation.route == "shim" {
-				deadline := observation.at.Add(agyShimAttributionWindow)
+				deadline := observation.at.Add(window)
 				for i := range execs {
 					if !execs[i].used && execs[i].sessionID != sessionID &&
 						!execs[i].at.Before(observation.at) && !execs[i].at.After(deadline) {

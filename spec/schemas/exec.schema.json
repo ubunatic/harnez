@@ -3,8 +3,31 @@
   "title": "harnez exec settings",
   "type": "object",
   "additionalProperties": false,
-  "required": ["truncate"],
+  "required": ["truncate", "timeouts"],
   "properties": {
+    "timeouts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["default_ms", "insert_ms", "stopped_group_grace_ms", "agy_attribution_slack_ms"],
+      "properties": {
+        "default_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "insert_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stopped_group_grace_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "agy_attribution_slack_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
     "truncate": {
       "type": "object",
       "additionalProperties": false,

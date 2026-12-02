@@ -10,7 +10,6 @@ import (
 )
 
 const (
-	stoppedGroupGrace    = 300 * time.Millisecond
 	stoppedPollInterval  = time.Second
 	stoppedGroupExitCode = 125
 )
@@ -23,9 +22,6 @@ type stoppedGroupOutcome struct {
 func monitorStoppedGroup(done <-chan struct{}, pgid int, grace, interval time.Duration,
 	isStopped func(int) (bool, error), signal func(int, syscall.Signal) error) stoppedGroupOutcome {
 	outcome := stoppedGroupOutcome{}
-	if grace <= 0 {
-		grace = stoppedGroupGrace
-	}
 	if interval <= 0 {
 		interval = stoppedPollInterval
 	}

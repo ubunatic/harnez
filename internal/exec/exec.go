@@ -56,13 +56,6 @@ import (
 	"ubunatic.com/harnez/internal/telemetry"
 )
 
-// defaultExecInsertTimeout bounds how long the wrapper will wait for the
-// best-effort telemetry write before giving up and returning the child's
-// exit code anyway. See execOptions.InsertTimeout and runExecWrapper's doc
-// comment: the wrapped command's own execution/exit must never be at the
-// mercy of a slow or hung DB write.
-const defaultExecInsertTimeout = 200 * time.Millisecond
-const defaultExecTimeout = 60 * time.Second
 const distillAutopipeEnv = "HARNEZ_DISTILL_AUTOPIPE"
 const execTimeoutEnv = "HARNEZ_TIMEOUT"
 const execTimeoutShortEnv = "HTO"
@@ -331,7 +324,7 @@ type execOptions struct {
 	Getenv              func(string) string                                // nil means os.Getenv
 	StateDir            string                                             // resolve.Session/Ticket state/lock dir override
 	DBPath              string                                             // telemetry DB path override; empty means telemetry.DefaultDBPath()
-	InsertTimeout       time.Duration                                      // bound on waiting for the telemetry write; <=0 means defaultExecInsertTimeout
+	InsertTimeout       time.Duration                                      // bound on waiting for the telemetry write; <=0 means the spec timeouts.insert_ms
 	Insert              func(dbPath string, call telemetry.ToolCall) error // nil means defaultInsertExecRow
 	Timeout             time.Duration
 	TimeoutSet          bool
@@ -566,7 +559,7 @@ func inferToolFromArgs(args []string, defaultTool string) string {
 // After the child exits, it makes one best-effort, bounded attempt to
 // write a call_type='shell' telemetry row: the write runs on its own
 // goroutine and the wrapper waits at most opts.InsertTimeout (default
-// defaultExecInsertTimeout) for it before giving up and returning anyway
+// timeouts.insert_ms in spec/exec.yaml) for it before giving up and returning anyway
 // — a slow or hung DB write can delay the wrapper's own return by at most
 // that bound, but never by the writer's actual (possibly unbounded) delay.
 func runExecWrapper(args []string, opts execOptions, in io.Reader, out, errOut io.Writer) (int, error) {
@@ -636,7 +629,7 @@ func runExecWrapper(args []string, opts execOptions, in io.Reader, out, errOut i
 		defer quotaLogFile.Close()
 	}
 
-	timeout := resolveExecTimeout(opts, args)
+	timeout := resolveExecTimeout(opts, args, execSpec.Timeouts.Default())
 	ctx := context.Background()
 	var cancel context.CancelFunc
 	if timeout > 0 {
@@ -734,7 +727,7 @@ func runExecWrapper(args []string, opts execOptions, in io.Reader, out, errOut i
 	stoppedDone := make(chan struct{})
 	stoppedResult := make(chan stoppedGroupOutcome, 1)
 	go func() {
-		stoppedResult <- monitorStoppedGroup(stoppedDone, c.Process.Pid, stoppedGroupGrace, stoppedPollInterval,
+		stoppedResult <- monitorStoppedGroup(stoppedDone, c.Process.Pid, execSpec.Timeouts.StoppedGroupGrace(), stoppedPollInterval,
 			processGroupStopped, signalProcessGroup)
 	}()
 	runErr := c.Wait()
@@ -963,7 +956,9 @@ func quota1PreTestFailure(output string) bool {
 	return strings.Contains(output, "gofmt -l .") || strings.Contains(output, "go vet ./...")
 }
 
-func resolveExecTimeout(opts execOptions, args []string) time.Duration {
+// resolveExecTimeout applies the flag, environment, command and config.yaml precedence. def is
+// the spec default (timeouts.default_ms), used when none of them sets a timeout.
+func resolveExecTimeout(opts execOptions, args []string, def time.Duration) time.Duration {
 	if value := explicitTimeoutPrefix(args); value != "" {
 		if value == "0" {
 			return 0
@@ -1010,7 +1005,7 @@ func resolveExecTimeout(opts execOptions, args []string) time.Duration {
 			return parsed
 		}
 	}
-	return defaultExecTimeout
+	return def
 }
 
 func explicitTimeoutPrefix(args []string) string {
@@ -1075,7 +1070,12 @@ type execCall struct {
 func recordExecTelemetry(opts execOptions, call execCall) {
 	timeout := opts.InsertTimeout
 	if timeout <= 0 {
-		timeout = defaultExecInsertTimeout
+		spec, err := LoadExecSpec()
+		if err != nil {
+			logging.Debugf("exec wrapper: load exec spec, dropping telemetry row: %v", err)
+			return
+		}
+		timeout = spec.Timeouts.Insert()
 	}
 
 	done := make(chan struct{})

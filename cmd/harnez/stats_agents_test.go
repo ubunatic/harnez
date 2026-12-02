@@ -10,6 +10,8 @@ import (
 	"testing"
 	"time"
 
+	internalexec "ubunatic.com/harnez/internal/exec"
+
 	"ubunatic.com/harnez/internal/subagent"
 	"ubunatic.com/harnez/internal/telemetry"
 	"ubunatic.com/harnez/internal/usage"
@@ -166,7 +168,11 @@ func TestCollectAgyCoverageMatchesRoutesAndFlagsGaps(t *testing.T) {
 		call(base.Add(20*time.Second), "conversation-shim", "hook:prep", "run_command", "preps:Bash | agy-route=shim | command"),
 		telemetry.ToolCall{CreatedAt: base.Add(21 * time.Second), SessionID: "shim-host-session", AgentID: "claude", CallType: "shell", ToolName: "Bash"},
 	)
-	got := collectAgyCoverage(calls)
+	execSpec, err := internalexec.LoadExecSpec()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := collectAgyCoverage(calls, execSpec.Timeouts.AgyAttributionWindow())
 	if len(got) != 4 {
 		t.Fatalf("coverage rows = %+v, want four sessions", got)
 	}

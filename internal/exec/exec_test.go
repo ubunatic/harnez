@@ -534,15 +534,27 @@ func TestRunExecWrapper_RepoSettingAndFlagPrecedence(t *testing.T) {
 		t.Fatalf("flag did not override repo timeout: %v", elapsed)
 	}
 }
+
+// mustLoadExecSpec returns the embedded spec/exec.yaml and fails the test on error.
+func mustLoadExecSpec(t *testing.T) ExecSpec {
+	t.Helper()
+	spec, err := LoadExecSpec()
+	if err != nil {
+		t.Fatalf("LoadExecSpec: %v", err)
+	}
+	return spec
+}
+
 func TestResolveExecTimeout_DefaultFlagAndExplicitPrefix(t *testing.T) {
 	t.Setenv(execTimeoutEnv, "")
 	t.Setenv(execTimeoutShortEnv, "")
 
+	def := mustLoadExecSpec(t).Timeouts.Default()
 	missing := filepath.Join(t.TempDir(), "missing.yaml")
-	if got := resolveExecTimeout(execOptions{ConfigPath: missing}, []string{"sleep", "1"}); got != defaultExecTimeout {
-		t.Fatalf("default timeout = %v, want %v", got, defaultExecTimeout)
+	if got := resolveExecTimeout(execOptions{ConfigPath: missing}, []string{"sleep", "1"}, def); got != def {
+		t.Fatalf("default timeout = %v, want %v", got, def)
 	}
-	if got := resolveExecTimeout(execOptions{Timeout: 25 * time.Millisecond}, []string{"sleep", "1"}); got != 25*time.Millisecond {
+	if got := resolveExecTimeout(execOptions{Timeout: 25 * time.Millisecond}, []string{"sleep", "1"}, def); got != 25*time.Millisecond {
 		t.Fatalf("flag timeout = %v", got)
 	}
 	cases := []struct {
@@ -565,13 +577,13 @@ func TestResolveExecTimeout_DefaultFlagAndExplicitPrefix(t *testing.T) {
 				return tc.env
 			}
 			return ""
-		}}, tc.args); got != tc.want {
+		}}, tc.args, def); got != tc.want {
 			t.Errorf("%s timeout = %v, want %v", tc.name, got, tc.want)
 		}
 	}
 
 	t.Setenv(execTimeoutShortEnv, "3m")
-	if got := resolveExecTimeout(execOptions{ConfigPath: missing}, []string{"sleep", "1"}); got != 3*time.Minute {
+	if got := resolveExecTimeout(execOptions{ConfigPath: missing}, []string{"sleep", "1"}, def); got != 3*time.Minute {
 		t.Errorf("ambient timeout = %v, want %v", got, 3*time.Minute)
 	}
 	for _, tc := range []struct {
@@ -581,7 +593,7 @@ func TestResolveExecTimeout_DefaultFlagAndExplicitPrefix(t *testing.T) {
 		{args: []string{"harnez", "agent", "start", "--timeout", "7m"}, want: 7 * time.Minute},
 		{args: []string{"bash", "-c", "harnez agent resume --timeout=8m worker next"}, want: 8 * time.Minute},
 	} {
-		if got := resolveExecTimeout(execOptions{ConfigPath: missing, Getenv: func(string) string { return "" }}, tc.args); got != tc.want {
+		if got := resolveExecTimeout(execOptions{ConfigPath: missing, Getenv: func(string) string { return "" }}, tc.args, def); got != tc.want {
 			t.Errorf("agent timeout for %v = %v, want %v", tc.args, got, tc.want)
 		}
 		if !hasExplicitExecTimeout(execOptions{Getenv: func(string) string { return "" }}, tc.args) {
@@ -593,6 +605,7 @@ func TestResolveExecTimeout_HarnezAgentWaitDefaultsUnlimited(t *testing.T) {
 	t.Setenv(execTimeoutEnv, "")
 	t.Setenv(execTimeoutShortEnv, "")
 	missing := filepath.Join(t.TempDir(), "missing.yaml")
+	def := mustLoadExecSpec(t).Timeouts.Default()
 	cases := []struct {
 		name    string
 		args    []string
@@ -607,7 +620,7 @@ func TestResolveExecTimeout_HarnezAgentWaitDefaultsUnlimited(t *testing.T) {
 		{name: "agent start", args: []string{"bash", "-c", "cd /r; harnez agent start --model jules -- x"}, want: 0},
 		{name: "agent resume", args: []string{"harnez", "agent", "resume", "--name", "j", "wait"}, want: 0},
 		{name: "pr wait", args: []string{"bash", "-c", "harnez pr wait 99 --contains abc"}, want: 0},
-		{name: "agent list keeps default", args: []string{"harnez", "agent", "list"}, want: defaultExecTimeout},
+		{name: "agent list keeps default", args: []string{"harnez", "agent", "list"}, want: def},
 		{name: "explicit flag wins", args: []string{"harnez", "agent", "wait", "worker"}, timeout: 5 * time.Minute, want: 5 * time.Minute},
 		{name: "explicit HTO prefix wins", args: []string{"bash", "-c", "HTO=2m harnez agent wait worker"}, want: 2 * time.Minute},
 		{name: "explicit HARNEZ_TIMEOUT prefix wins", args: []string{"bash", "-c", "HARNEZ_TIMEOUT=3m harnez agent wait worker"}, want: 3 * time.Minute},
@@ -623,11 +636,11 @@ func TestResolveExecTimeout_HarnezAgentWaitDefaultsUnlimited(t *testing.T) {
 			}
 			return ""
 		}, want: 6 * time.Minute},
-		{name: "regular command keeps default", args: []string{"sleep", "1"}, want: defaultExecTimeout},
+		{name: "regular command keeps default", args: []string{"sleep", "1"}, want: def},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := resolveExecTimeout(execOptions{ConfigPath: missing, Timeout: tc.timeout, Getenv: tc.getenv}, tc.args); got != tc.want {
+			if got := resolveExecTimeout(execOptions{ConfigPath: missing, Timeout: tc.timeout, Getenv: tc.getenv}, tc.args, def); got != tc.want {
 				t.Errorf("timeout = %v, want %v", got, tc.want)
 			}
 		})
@@ -636,7 +649,7 @@ func TestResolveExecTimeout_HarnezAgentWaitDefaultsUnlimited(t *testing.T) {
 	if err := os.WriteFile(configured, []byte("exec:\n  timeout: 5m\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if got := resolveExecTimeout(execOptions{ConfigPath: configured}, []string{"harnez", "agent", "wait", "worker"}); got != 0 {
+	if got := resolveExecTimeout(execOptions{ConfigPath: configured}, []string{"harnez", "agent", "wait", "worker"}, def); got != 0 {
 		t.Errorf("wait timeout with repo config = %v, want 0", got)
 	}
 }

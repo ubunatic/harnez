@@ -16,8 +16,6 @@ type Options = execOptions
 type Call = execCall
 
 const (
-	DefaultExecTimeout       = defaultExecTimeout
-	DefaultExecInsertTimeout = defaultExecInsertTimeout
 	TimeoutEnv               = execTimeoutEnv
 	TimeoutShortEnv          = execTimeoutShortEnv
 	TimeoutExplicitEnv       = execTimeoutExplicitEnv
@@ -39,8 +37,14 @@ func RecordTelemetry(opts Options, call Call) { recordExecTelemetry(opts, call) 
 // RunHook processes the exec PreToolUse payload.
 func RunHook(in io.Reader, out io.Writer) error { return runExecHook(in, out) }
 
-// ResolveTimeout applies exec's timeout precedence rules.
-func ResolveTimeout(opts Options, args []string) time.Duration { return resolveExecTimeout(opts, args) }
+// ResolveTimeout applies exec's timeout precedence rules, with the default from spec/exec.yaml.
+func ResolveTimeout(opts Options, args []string) (time.Duration, error) {
+	spec, err := LoadExecSpec()
+	if err != nil {
+		return 0, err
+	}
+	return resolveExecTimeout(opts, args, spec.Timeouts.Default()), nil
+}
 
 func ExitCodeFromError(err error) int { return exitCodeFromError(err) }
 func InferToolFromArgs(args []string, fallback string) string {

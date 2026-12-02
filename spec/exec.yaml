@@ -13,3 +13,13 @@ truncate:
   spill_dir: ""
   # File-name prefix for spill files (created as <prefix>*.log).
   spill_prefix: "harnez-exec-"
+
+timeouts:
+  # Command timeout when no flag, environment variable or config.yaml value sets one.
+  default_ms: 60000
+  # Bound on waiting for the best-effort telemetry write before the exit code is returned.
+  insert_ms: 200
+  # How long a stopped process group must stay stopped before the wrapper treats it as stuck.
+  stopped_group_grace_ms: 300
+  # Slack added to the default timeout when attributing an AGY shim observation to its exec row.
+  agy_attribution_slack_ms: 15000

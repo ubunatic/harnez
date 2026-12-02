@@ -12,8 +12,6 @@ type execOptions = internalexec.Options
 type execCall = internalexec.Call
 
 const (
-	defaultExecTimeout       = internalexec.DefaultExecTimeout
-	defaultExecInsertTimeout = internalexec.DefaultExecInsertTimeout
 	execTimeoutEnv           = internalexec.TimeoutEnv
 	execTimeoutShortEnv      = internalexec.TimeoutShortEnv
 	execTimeoutExplicitEnv   = internalexec.TimeoutExplicitEnv

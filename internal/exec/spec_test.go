@@ -23,12 +23,19 @@ func execSpecFS(t *testing.T, body string) fstest.MapFS {
 	}
 }
 
-const validExecSpec = `truncate:
+const validExecTruncateSpec = `truncate:
   enabled: true
   max_output_bytes: 51200
   max_output_lines: 2000
   spill_dir: ""
   spill_prefix: "harnez-exec-"
+`
+
+const validExecSpec = validExecTruncateSpec + `timeouts:
+  default_ms: 60000
+  insert_ms: 200
+  stopped_group_grace_ms: 300
+  agy_attribution_slack_ms: 15000
 `
 
 func TestLoadExecSpec_EmbeddedValues(t *testing.T) {
@@ -50,6 +57,10 @@ func TestLoadExecSpecFrom_ValidDocument(t *testing.T) {
 	if s.Truncate.MaxOutputBytes != 51200 || s.Truncate.MaxOutputLines != 2000 {
 		t.Fatalf("limits = %d/%d, want 51200/2000", s.Truncate.MaxOutputBytes, s.Truncate.MaxOutputLines)
 	}
+	want := TimeoutSpec{DefaultMS: 60000, InsertMS: 200, StoppedGroupGraceMS: 300, AgyAttributionSlackMS: 15000}
+	if s.Timeouts != want {
+		t.Fatalf("Timeouts = %+v, want %+v", s.Timeouts, want)
+	}
 }
 
 func TestLoadExecSpecFrom_RejectsInvalidDocuments(t *testing.T) {
@@ -65,8 +76,13 @@ func TestLoadExecSpecFrom_RejectsInvalidDocuments(t *testing.T) {
 		{"enabled as string", strings.Replace(validExecSpec, "enabled: true", `enabled: "yes"`, 1), "enabled"},
 		{"missing truncate", "{}\n", "truncate"},
 		{"missing key", strings.Replace(validExecSpec, "  spill_dir: \"\"\n", "", 1), "spill_dir"},
-		{"unknown key", validExecSpec + "  extra: 1\n", "extra"},
+		{"unknown key", strings.Replace(validExecSpec, "  spill_prefix", "  extra: 1\n  spill_prefix", 1), "extra"},
 		{"unsafe prefix", strings.Replace(validExecSpec, `"harnez-exec-"`, `"../x"`, 1), "spill_prefix"},
+		{"missing timeouts", validExecTruncateSpec, "timeouts"},
+		{"zero default timeout", strings.Replace(validExecSpec, "default_ms: 60000", "default_ms: 0", 1), "default_ms"},
+		{"missing insert timeout", strings.Replace(validExecSpec, "  insert_ms: 200\n", "", 1), "insert_ms"},
+		{"negative grace", strings.Replace(validExecSpec, "stopped_group_grace_ms: 300", "stopped_group_grace_ms: -1", 1), "stopped_group_grace_ms"},
+		{"string slack", strings.Replace(validExecSpec, "agy_attribution_slack_ms: 15000", `agy_attribution_slack_ms: "15s"`, 1), "agy_attribution_slack_ms"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
