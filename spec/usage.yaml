@@ -50,6 +50,7 @@ providers:
   codex_usage_url: https://chatgpt.com/backend-api/wham/usage
   agy_usage_timeout: 15s
   agy_turn_quota_timeout: 17s
+  agy_live_fetch: true
 # Quota-history window names and lengths (issue 1317). The names are the stored
 # window labels; Session (5-hour) is also the display label. weekly_length is the
 # all-models weekly window; Codex reports any window longer than it as Monthly.

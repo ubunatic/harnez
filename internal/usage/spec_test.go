@@ -59,6 +59,9 @@ func TestProvidersAndWindowsComeFromSpec(t *testing.T) {
 			t.Errorf("%s() = %v, spec value %v", d.name, d.got, want)
 		}
 	}
+	if spec.Providers.AGYLiveFetch == nil || AGYLiveFetchDefault() != *spec.Providers.AGYLiveFetch {
+		t.Errorf("AGYLiveFetchDefault() = %v, spec value %v", AGYLiveFetchDefault(), spec.Providers.AGYLiveFetch)
+	}
 }
 
 // The report's quiet-rise threshold comes from the spec (ticket 1302 M4): it
@@ -202,6 +205,7 @@ providers:
   codex_usage_url: https://chatgpt.com/backend-api/wham/usage
   agy_usage_timeout: 15s
   agy_turn_quota_timeout: 17s
+  agy_live_fetch: true
 windows:
   claude_weekly_name: Weekly (7-day)
   claude_five_hour_name: Session (5-hour)

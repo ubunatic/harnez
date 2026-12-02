@@ -383,3 +383,45 @@ func TestUsageRegistryKillCheckDoesNotDelayFetchAndLogsRotationRecord(t *testing
 		}
 	}
 }
+
+func TestAGYLiveFetchKillSwitchSkipsLiveCollectorAndExec(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", "")
+	cfgDir := LocalConfigDir(home)
+	if err := os.MkdirAll(cfgDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(cfgDir, "local.yaml"), []byte("usage:\n  agy_live_fetch: false\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	orig := runAGYUsageCmdFn
+	runAGYUsageCmdFn = func(context.Context) ([]byte, error) {
+		t.Fatal("runAGYUsageCmdFn must not run when agy_live_fetch is false")
+		return nil, nil
+	}
+	t.Cleanup(func() { runAGYUsageCmdFn = orig })
+
+	registry, err := newUsageRegistry(home, http.DefaultClient, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ids := make(map[string]bool, len(registry.collectors))
+	for _, c := range registry.collectors {
+		ids[c.ID] = true
+	}
+	if ids["agy"] {
+		t.Fatalf("live agy collector should be skipped when agy_live_fetch is false; got %v", ids)
+	}
+	for _, want := range []string{"claude", "agy-meter", "codex"} {
+		if !ids[want] {
+			t.Errorf("collector %q missing when agy_live_fetch is false; got %v", want, ids)
+		}
+	}
+
+	geminiDir := filepath.Join(home, ".gemini", "antigravity-cli")
+	if err := os.MkdirAll(geminiDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	_ = collectAGYWithHome(context.Background(), geminiDir, home, http.DefaultClient)
+}

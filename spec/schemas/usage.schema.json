@@ -64,13 +64,14 @@
     "agent_quota_max_reading_age": { "type": "string", "pattern": "^[1-9][0-9]*(ns|us|µs|ms|s|m|h)$" },
     "providers": {
       "type": "object",
-      "required": ["claude_usage_url", "claude_usage_timeout", "codex_usage_url", "agy_usage_timeout", "agy_turn_quota_timeout"],
+      "required": ["claude_usage_url", "claude_usage_timeout", "codex_usage_url", "agy_usage_timeout", "agy_turn_quota_timeout", "agy_live_fetch"],
       "properties": {
         "claude_usage_url": { "type": "string", "pattern": "^https://" },
         "claude_usage_timeout": { "type": "string", "pattern": "^[1-9][0-9]*(ns|us|µs|ms|s|m|h)$" },
         "codex_usage_url": { "type": "string", "pattern": "^https://" },
         "agy_usage_timeout": { "type": "string", "pattern": "^[1-9][0-9]*(ns|us|µs|ms|s|m|h)$" },
-        "agy_turn_quota_timeout": { "type": "string", "pattern": "^[1-9][0-9]*(ns|us|µs|ms|s|m|h)$" }
+        "agy_turn_quota_timeout": { "type": "string", "pattern": "^[1-9][0-9]*(ns|us|µs|ms|s|m|h)$" },
+        "agy_live_fetch": { "type": "boolean" }
       },
       "additionalProperties": false
     },

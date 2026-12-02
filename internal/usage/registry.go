@@ -390,13 +390,17 @@ func newUsageRegistry(homeDir string, client *http.Client, live bool) (*Registry
 			return u, nil
 		}
 	}
-	registry, err := NewRegistry(
-		Collector{ID: "claude", Provider: "claude", Command: ClaudeUsageURL(), Capabilities: []string{"quota", "tokens", "metadata"}, Cadence: cadence, Timeout: timeout, Collect: collect("claude", func(ctx context.Context) AgentUsage {
+	collectors := []Collector{
+		{ID: "claude", Provider: "claude", Command: ClaudeUsageURL(), Capabilities: []string{"quota", "tokens", "metadata"}, Cadence: cadence, Timeout: timeout, Collect: collect("claude", func(ctx context.Context) AgentUsage {
 			return CollectClaude(ctx, filepath.Join(homeDir, ".claude"), client)
 		})},
-		Collector{ID: "agy", Provider: "agy", Command: AGYUsageCommand, Capabilities: []string{"quota", "tokens", "metadata", "agy-meter"}, Cadence: cadence, Timeout: timeout, Collect: collect("agy", func(ctx context.Context) AgentUsage {
+	}
+	if agyLiveFetchEnabled(homeDir) {
+		collectors = append(collectors, Collector{ID: "agy", Provider: "agy", Command: AGYUsageCommand, Capabilities: []string{"quota", "tokens", "metadata", "agy-meter"}, Cadence: cadence, Timeout: timeout, Collect: collect("agy", func(ctx context.Context) AgentUsage {
 			return collectAGYWithHome(ctx, filepath.Join(homeDir, ".gemini", "antigravity-cli"), homeDir, client)
-		})},
+		})})
+	}
+	collectors = append(collectors,
 		Collector{ID: "agy-meter", Provider: "agy", Command: "internal/agymeter", Capabilities: []string{"quota", "passive", "proxy"}, Cadence: cadence, Timeout: timeout, Collect: func(context.Context) (AgentUsage, error) {
 			u, ok := applyRecentAGYMeterQuota(AgentUsage{AgentID: "agy", Name: "Antigravity (AGY)"}, homeDir, time.Now())
 			if !ok {
@@ -408,7 +412,7 @@ func newUsageRegistry(homeDir string, client *http.Client, live bool) (*Registry
 			return CollectCodex(ctx, filepath.Join(homeDir, ".codex"), client)
 		})},
 	)
-	return registry, err
+	return NewRegistry(collectors...)
 }
 
 func remoteLoadCollector(host string) (Collector, error) {

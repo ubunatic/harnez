@@ -266,6 +266,7 @@ type usageProvidersSpec struct {
 	CodexUsageURL       string `yaml:"codex_usage_url"`
 	AGYUsageTimeout     string `yaml:"agy_usage_timeout"`
 	AGYTurnQuotaTimeout string `yaml:"agy_turn_quota_timeout"`
+	AGYLiveFetch        *bool  `yaml:"agy_live_fetch"`
 }
 
 type usageWindowsSpec struct {
@@ -281,6 +282,7 @@ type usageEndpoints struct {
 	ClaudeWeeklyName, ClaudeFiveHourName                     string
 	ClaudeUsageTimeout, AGYUsageTimeout, AGYTurnQuotaTimeout time.Duration
 	WeeklyLength, FiveHourLength                             time.Duration
+	AGYLiveFetch                                             bool
 }
 
 // endpoints parses and validates providers and windows. Nothing defaults them:
@@ -330,6 +332,10 @@ func (s usageSpec) endpoints() (usageEndpoints, error) {
 	if e.AGYTurnQuotaTimeout <= e.AGYUsageTimeout {
 		return usageEndpoints{}, fmt.Errorf("%s: providers.agy_turn_quota_timeout must exceed providers.agy_usage_timeout", usageSpecPath)
 	}
+	if s.Providers.AGYLiveFetch == nil {
+		return usageEndpoints{}, fmt.Errorf("%s: providers.agy_live_fetch is required", usageSpecPath)
+	}
+	e.AGYLiveFetch = *s.Providers.AGYLiveFetch
 	return e, nil
 }
 
@@ -368,6 +374,20 @@ func AGYTurnQuotaTimeout() time.Duration { return mustUsageEndpoints().AGYTurnQu
 func claudeUsageTimeout() time.Duration { return mustUsageEndpoints().ClaudeUsageTimeout }
 
 func agyUsageTimeout() time.Duration { return mustUsageEndpoints().AGYUsageTimeout }
+
+// AGYLiveFetchDefault reports whether providers.agy_live_fetch is enabled in
+// spec/usage.yaml.
+func AGYLiveFetchDefault() bool { return mustUsageEndpoints().AGYLiveFetch }
+
+// agyLiveFetchEnabled reports whether live `agy -p "/usage"` polling is
+// enabled for homeDir: local.yaml usage.agy_live_fetch overrides spec/usage.yaml
+// when present.
+func agyLiveFetchEnabled(homeDir string) bool {
+	if cfg, _, err := LoadLocalConfig(homeDir); err == nil && cfg != nil && cfg.Usage.AGYLiveFetch != nil {
+		return *cfg.Usage.AGYLiveFetch
+	}
+	return AGYLiveFetchDefault()
+}
 
 type usageKillLogSpec struct {
 	Path        string `yaml:"path"`

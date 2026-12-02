@@ -54,6 +54,8 @@ type LocalUsageConfig struct {
 	DefaultHost string `yaml:"default_host"`
 	// ClaudeConfigDirs replaces spec/usage.yaml claude_config_dirs when non-empty.
 	ClaudeConfigDirs []string `yaml:"claude_config_dirs"`
+	// AGYLiveFetch overrides spec/usage.yaml providers.agy_live_fetch when set.
+	AGYLiveFetch *bool `yaml:"agy_live_fetch"`
 }
 
 // LoadWatchConfig is the `load:` section of local.yaml (issue 110).

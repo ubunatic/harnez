@@ -448,7 +448,9 @@ func collectAGYWithHome(ctx context.Context, geminiDir, homeDir string, client *
 			backoffPath := agyAuthBackoffPath(geminiDir)
 			var out []byte
 			var err error
-			if backoff := readAGYAuthBackoff(backoffPath); backoff != nil && time.Now().Before(backoff.Until) {
+			if !agyLiveFetchEnabled(homeDir) {
+				err = fmt.Errorf("agy live fetch disabled by config")
+			} else if backoff := readAGYAuthBackoff(backoffPath); backoff != nil && time.Now().Before(backoff.Until) {
 				// A prior poll (this process or a sibling one, since the
 				// marker is shared on disk) already detected agy needs
 				// interactive reauth. Skip the exec entirely rather than
