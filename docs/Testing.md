@@ -68,7 +68,7 @@ boundary or depends on the real environment. The shared Makefile tiers
   `TestApplyDiffRepairCycle`.
 - **Canaries and live checks** — `scripts/canary-*.sh` and the matching Go
   programs probe external CLIs, network/SSH behavior, microphones, and PTYs.
-  Use `make smoke-container` to run Pi and Codex against a local model in one
+  Use `make smoke-container` to run Codex against a local model in one
   podman pod (issue 723); set `LMCODER_CACHE_DIR` to download models to a
   scratch disk. Use `make install-canary` to verify the latest release
   installation. Use the focused canaries when a fake cannot establish that the real mechanism works.

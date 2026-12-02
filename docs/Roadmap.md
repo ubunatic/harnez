@@ -7,7 +7,7 @@ progress sections. Parked tickets (`status:backlog`, `issues/BACKLOG.md`) are no
 
 **Value axis.** harnez is the single source of truth for everything a coding agent reads:
 `config.yaml` drives settings, hooks, instructions, skills and doc copies across Claude Code,
-Codex and AGY, and `apply` stays idempotent and never touches user-managed keys
+Codex, AGY and Prime Agent, and `apply` stays idempotent and never touches user-managed keys
 (README). On that core sit the surfaces used every day: `harnez agent` dispatch, the issue
 tracker (local and forge), the usage collector, and now the **fleet workflow**, where one manager
 session drives many cheap taia workers across repos. Work that keeps those loops correct and
@@ -121,7 +121,7 @@ timeouts) and 1319 (agent stream timings) first, as workers hit those daily; the
 | 1112 — auto mode refuses Bash calls the gear-shim rewrote | S/M | **Next** |
 | 1257 — native Read guard denies re-reading a changed file | S | **Next** |
 | 1289 — retire the runner contract after runner-mode removal | M refactor | **Next** |
-| 1296, 1191, 1265 | decide skill, website skill, land cleanup plan (1265 needs only its live check) | **Next** |
+| 1296, 1191, 1265 | decide skill, website skill, /land cleanup plan (1265 needs only its live check) | **Next** |
 | 1274 — `/rewind` command | L | **Later** |
 | 1229 — 993 shipped without the 2026-11-07 owner decisions | needs the owner | **Park** (owner) |
 

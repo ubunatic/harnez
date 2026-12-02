@@ -63,26 +63,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && git lfs install --system \
     && rm -rf /var/lib/apt/lists/*
 
-# Pinned upstream agents, one npm layer each for targeted cache reuse.
-# Bump the ARG and rebuild; the image never picks up a new release by itself.
-ARG CODEX_VERSION=0.172.0
-ARG CLAUDE_CODE_VERSION=2.1.332
-ARG OPENCODE_VERSION=2.4.3
-RUN npm install -g @openai/codex@${CODEX_VERSION}
-RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}
-RUN npm install -g @opencode/cli@${OPENCODE_VERSION}
+# Latest upstream agents, one layer each for targeted cache reuse.
+RUN npm install -g @openai/codex
 
 COPY --from=harnez-build /out/harnez /usr/local/bin/harnez
 
 COPY scripts/agent-canary/bin/codex-launch /usr/local/bin/codex-launch
 COPY scripts/agent-canary/smoke.sh /usr/local/bin/smoke-test
 
-RUN chmod 755 /usr/local/bin/harnez ... \
-    && chmod 755 /etc/harnez-agent-canary \
+RUN chmod 755 /usr/local/bin/harnez /usr/local/bin/codex-launch /usr/local/bin/smoke-test
 
 ENV HARNEZ_AGENT_CANARY_BASE_URL=http://127.0.0.1:8734/v1 \
     HARNEZ_AGENT_CANARY_CONTEXT_WINDOW=32768 \
-    DISABLE_AUTOUPDATER=1 \
     HOME=/home/agent \
     ...
 
@@ -102,7 +94,7 @@ What it does right:
 - **`apt-get install` before any `npm install`**: system packages rarely change; the `npm`
   layers below them change more often (a new agent CLI, a version bump) but still less often
   than the harnez binary itself.
-- **One `RUN npm install -g` per package group, not combined**: each agent CLI is a separate
+- **One `RUN npm install -g` per package group, not combined**: each agent CLI gets its own
   `RUN` layer "for targeted cache reuse" (see the comment in the file). If one package needs a
   version bump or a different install flag, only that layer rebuilds.
 - **Configs and launch scripts copied after the binary**: editing
@@ -135,8 +127,8 @@ runtime error instead of a build-time signal, which is harder to diagnose. See
   keeps context transfer and cache-key computation fast, especially for `COPY . .` steps.
 - **Order `RUN` steps by volatility, not by topic.** Grouping "all npm installs" into a single
   `RUN` with `&&` looks tidy but forces every package in that group to reinstall whenever any one
-  of them changes. Split `RUN` per install group when the packages version-bump independently
-  (as `Containerfile.app` does for each agent CLI); combine only steps that always change together (e.g.
+  of them changes. Split `RUN` per install group when the packages version-bump independently;
+  combine only steps that always change together (e.g.
   `apt-get update && apt-get install && rm -rf /var/lib/apt/lists/*`, which must stay one layer
   to avoid leaving apt's package lists in the image).
 - **Copy dependency manifests before source.** `COPY go.mod go.sum ./` (or `package.json` /

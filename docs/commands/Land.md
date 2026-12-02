@@ -4,7 +4,7 @@ description: Commit and land changes (direct to main when allowed, else AGit, el
 disable-model-invocation: true
 ---
 
-# Harnez Land
+# Land
 
 Bring the repository to a clean, up-to-date default branch and triage all leftover work so no
 stale branches or lost experiments remain. Mechanical through step 3 (stop on first failure and
