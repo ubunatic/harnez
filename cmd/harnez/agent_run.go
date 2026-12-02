@@ -79,6 +79,27 @@ func preflightCodex(ctx context.Context, provider string, driver subagent.Driver
 	return check(ctx)
 }
 
+// useCodexWorkerHome scopes CODEX_HOME to the launch and rollout readers.
+func useCodexWorkerHome(store *subagent.FileSessionStore, id string, resume bool, enabled bool) (func(), error) {
+	if !enabled {
+		return func() {}, nil
+	}
+	home, err := store.PrepareCodexHome(id, resume)
+	if err != nil {
+		return nil, err
+	}
+	if home == "" {
+		return func() {}, nil
+	}
+	return setEnvWithRestore([][2]string{{"CODEX_HOME", home}}), nil
+}
+
+func cleanupUnregisteredCodexStage(store *subagent.FileSessionStore, id string) {
+	if _, err := store.Get(id); errors.Is(err, subagent.ErrSessionNotFound) {
+		_ = store.RemoveCodexStage(id)
+	}
+}
+
 func recordTurnQuota(dbPath string, capture func(context.Context, string, bool) usage.TurnQuotaReading, sessionID, provider string, turn int, boundary string, force bool, turnStarted, baselineCacheAt time.Time) usage.TurnQuotaReading {
 	var reading usage.TurnQuotaReading
 	timeout, err := usage.TurnQuotaTimeoutForProvider(provider)
@@ -710,6 +731,16 @@ func runStart(ctx context.Context, cmd *cobra.Command, d agentDeps, req startReq
 		return printAgentPreview(cmd, m, role, sessName, canonicalWorkDir, "", req.Prompt, req.PromptSource, req.ContextMode, autoApprove, false, req.AcceptCost, d.availability)
 	}
 	baseDriver := withAgyAutoApprove(agentDriver(m, canonicalWorkDir), autoApprove)
+	_, nativeCodex := baseDriver.(subagent.CodexDriver)
+	restoreHome, err := useCodexWorkerHome(s, id, false, nativeCodex && d.preflight == nil)
+	if err != nil {
+		return fmt.Errorf("agent start %q preflight: %w", spec, err)
+	}
+	defer restoreHome()
+	if nativeCodex && d.preflight == nil && req.SessionID == "" {
+		defer cleanupUnregisteredCodexStage(s, id)
+	}
+
 	if err := preflightCodex(ctx, m.Provider, baseDriver, d.preflight); err != nil {
 		return fmt.Errorf("agent start %q preflight: %w", spec, err)
 	}
@@ -1171,6 +1202,12 @@ func runResume(ctx context.Context, cmd *cobra.Command, d agentDeps, req resumeR
 			return err
 		}
 		baseDriver := withAgyAutoApprove(agentDriver(model, sess.WorkingDir), autoApprove)
+		_, nativeCodex := baseDriver.(subagent.CodexDriver)
+		restoreHome, err := useCodexWorkerHome(s, sess.ID, true, nativeCodex && d.preflight == nil)
+		if err != nil {
+			return fmt.Errorf("agent resume %q preflight: %w", sess.Name, err)
+		}
+		defer restoreHome()
 		if err := preflightCodex(ctx, sess.Provider, baseDriver, d.preflight); err != nil {
 			return fmt.Errorf("agent resume %q preflight: %w", sess.Name, err)
 		}

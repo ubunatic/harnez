@@ -261,9 +261,6 @@ func launchDetachedWithPreflight(cmd *cobra.Command, req startRequest, storeDir,
 	} else if warning != "" {
 		fmt.Fprintln(cmd.ErrOrStderr(), warning)
 	}
-	if err := preflightCodex(cmd.Context(), model.Provider, nil, check); err != nil {
-		return fmt.Errorf("agent start preflight: %w", err)
-	}
 	store, err := subagent.NewSessionStore(storeDir)
 	if err != nil {
 		return err
@@ -293,6 +290,19 @@ func launchDetachedWithPreflight(cmd *cobra.Command, req startRequest, storeDir,
 		return err
 	}
 	id := uuid.NewString()
+	restoreHome, err := useCodexWorkerHome(store, id, false, model.Provider == "codex" && check == nil)
+	if err != nil {
+		return fmt.Errorf("agent start preflight: %w", err)
+	}
+	defer restoreHome()
+	if model.Provider == "codex" && check == nil {
+		defer cleanupUnregisteredCodexStage(store, id)
+	}
+
+	if err := preflightCodex(cmd.Context(), model.Provider, agentDriver(model, dir), check); err != nil {
+		return fmt.Errorf("agent start preflight: %w", err)
+	}
+
 	stdoutPath := filepath.Join(storeDir, id+".stdout.log")
 	stderrPath := filepath.Join(storeDir, id+".stderr.log")
 	now := time.Now()
@@ -432,7 +442,7 @@ func runDetachedWorker(cmd *cobra.Command, req startRequest, storeDir string) er
 	req.StoredPrompt = sess.StartPrompt
 	ctx, stopSignals := agentSignalContext(agentCommandContext(cmd))
 	defer stopSignals()
-	err = runStart(ctx, cmd, agentDeps{store: func() (*subagent.FileSessionStore, error) { return store, nil }, parent: func() string { return sess.ParentSessionID }, preflight: subagent.CheckCodexLaunch, dbPath: agentUsageDBPath()}, req)
+	err = runStart(ctx, cmd, agentDeps{store: func() (*subagent.FileSessionStore, error) { return store, nil }, parent: func() string { return sess.ParentSessionID }, dbPath: agentUsageDBPath()}, req)
 	current, getErr := store.Get(sess.ID)
 	if getErr != nil {
 		return getErr
@@ -487,7 +497,6 @@ func runDetachedResumeWorker(cmd *cobra.Command, sessionID string, req resumeReq
 		find: func(_ *cobra.Command, s *subagent.FileSessionStore, id string) (*subagent.Session, error) {
 			return s.Find(id)
 		},
-		preflight: subagent.CheckCodexLaunch,
 	}
 	ctx, stopSignals := agentSignalContext(agentCommandContext(cmd))
 	defer stopSignals()

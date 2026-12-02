@@ -569,6 +569,9 @@ func (s *FileSessionStore) Delete(id string) error {
 	if err := os.WriteFile(archivePath, data, 0600); err != nil {
 		return fmt.Errorf("failed to archive session before deletion: %w", err)
 	}
+	if err := s.RemoveCodexStage(id); err != nil {
+		return fmt.Errorf("remove staged Codex home: %w", err)
+	}
 	if err := os.Remove(path); err != nil {
 		if os.IsNotExist(err) {
 			return fmt.Errorf("session %q not found", id)
