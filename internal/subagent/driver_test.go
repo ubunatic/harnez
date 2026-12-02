@@ -222,55 +222,6 @@ func TestResolveModelRejectsUnknownTierAliases(t *testing.T) {
 	}
 }
 
-func TestResolveLmcoderCoderThroughCatalog(t *testing.T) {
-	for _, spec := range []string{"lmcoder:coder", "lmcoder:coder:low"} {
-		m, err := ResolveModel(spec)
-		if err != nil {
-			t.Fatalf("ResolveModel(%q): %v", spec, err)
-		}
-		if m.Provider != "lmcoder" || m.Name != "coder" || m.Tier != "low" {
-			t.Fatalf("ResolveModel(%q) = %#v, want lmcoder:coder:low", spec, m)
-		}
-	}
-}
-
-func TestResolveStrataCoderThroughCatalog(t *testing.T) {
-	for _, spec := range []string{"strata", "strata-coder:qwen3.8-flash-next-coder-iq1_m", "strata-coder:qwen3.8-flash-next-coder-iq1_m:low"} {
-		m, err := ResolveModel(spec)
-		if err != nil {
-			t.Fatalf("ResolveModel(%q): %v", spec, err)
-		}
-		if m.Provider != "strata-coder" || m.Name != "qwen3.8-flash-next-coder-iq1_m" || m.Tier != "low" {
-			t.Fatalf("ResolveModel(%q) = %#v, want the loaded Strata Coder model at low tier", spec, m)
-		}
-	}
-	if _, err := ResolveModel("strata-coder:missing"); err == nil {
-		t.Fatal("unknown Strata model resolved; missing Pi configuration should remain a clear model resolution error")
-	}
-}
-
-func TestResolveStrataQuantizedModelsThroughCatalog(t *testing.T) {
-	for _, tc := range []struct {
-		alias, model string
-	}{
-		{"strata-iq2", "qwen3.8-flash-next-iq2_xs"},
-		{"strata-iq3", "qwen3.8-flash-next-iq3_xxs"},
-	} {
-		for _, spec := range []string{tc.alias, "strata:" + tc.model + ":low"} {
-			m, err := ResolveModel(spec)
-			if err != nil {
-				t.Fatalf("ResolveModel(%q): %v", spec, err)
-			}
-			if m.Provider != "strata" || m.Name != tc.model || m.Tier != "low" {
-				t.Fatalf("ResolveModel(%q) = %#v, want strata:%s:low", spec, m, tc.model)
-			}
-			if _, ok := DriverFor(m, "").(UnsupportedDriver); !ok {
-				t.Errorf("DriverFor(%q) = %T, want UnsupportedDriver after the Pi driver removal", spec, DriverFor(m, ""))
-			}
-		}
-	}
-}
-
 func TestCodexPassesReasoningEffort(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	var got []string
@@ -443,7 +394,7 @@ func TestModelPolicyDisableAllButNAndResolvedAliases(t *testing.T) {
 	if _, err := resolveModelWithCatalog(aliases, catalog, "codex:luna:high"); err != nil {
 		t.Fatalf("ResolveModel(high) error = %v", err)
 	}
-	for _, spec := range []string{"luna:low", "gpt-6-luna", "gpt-6-luna:low", "codex:gpt-6-luna:low", "pi:OpenAI/gpt-5.6-Sol:high"} {
+	for _, spec := range []string{"luna:low", "gpt-6-luna", "gpt-6-luna:low", "codex:gpt-6-luna:low"} {
 		if _, err := resolveModelWithCatalog(aliases, catalog, spec); err == nil || !strings.Contains(err.Error(), "disabled by user policy") {
 			t.Fatalf("ResolveModel(%q) error = %v, want policy denial", spec, err)
 		}
@@ -477,16 +428,6 @@ func TestDisabledDefaultModelErrorNamesRemedy(t *testing.T) {
 	_, err := resolveDefaultModelWithCatalog(aliases, catalog, "codex:luna:low")
 	if err == nil || !strings.Contains(err.Error(), "codex:luna:low") || !strings.Contains(err.Error(), "--model") || !strings.Contains(err.Error(), "enable it in models.yaml") {
 		t.Fatalf("disabled default message = %v", err)
-	}
-}
-
-func TestPiDirectIDPolicyEnablementPreservesCase(t *testing.T) {
-	catalog := loadTestModelPolicy(t, "version: 1\ndefault_enabled: false\nenabled: [pi:anthropic/Claude-Opus-4.6]\nmodels: {}\n")
-	if _, err := resolveModelWithCatalog(nil, catalog, "pi:anthropic/Claude-Opus-4.6"); err != nil {
-		t.Fatalf("enabled exact Pi ID rejected: %v", err)
-	}
-	if _, err := resolveModelWithCatalog(nil, catalog, "pi:anthropic/claude-opus-4.6"); err == nil || !strings.Contains(err.Error(), "disabled by user policy") {
-		t.Fatalf("case-changed Pi ID error = %v, want policy denial", err)
 	}
 }
 
@@ -1204,7 +1145,7 @@ func TestXHighAndMaxEffortTiers(t *testing.T) {
 		}
 	}
 
-	for _, bad := range []string{"codex:luna:xhigh", "codex:luna:max", "luna:xhigh", "pi:local:xhigh", "lmcoder:coder:max", "agy:sonnet:xhigh"} {
+	for _, bad := range []string{"codex:luna:xhigh", "codex:luna:max", "luna:xhigh", "agy:sonnet:xhigh"} {
 		if _, err := ResolveModel(bad); err == nil {
 			t.Errorf("ResolveModel(%q) succeeded, want error", bad)
 		}
