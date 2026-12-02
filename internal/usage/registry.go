@@ -391,7 +391,7 @@ func newUsageRegistry(homeDir string, client *http.Client, live bool) (*Registry
 		}
 	}
 	registry, err := NewRegistry(
-		Collector{ID: "claude", Provider: "claude", Command: ClaudeOAuthUsageURL, Capabilities: []string{"quota", "tokens", "metadata"}, Cadence: cadence, Timeout: timeout, Collect: collect("claude", func(ctx context.Context) AgentUsage {
+		Collector{ID: "claude", Provider: "claude", Command: ClaudeUsageURL(), Capabilities: []string{"quota", "tokens", "metadata"}, Cadence: cadence, Timeout: timeout, Collect: collect("claude", func(ctx context.Context) AgentUsage {
 			return CollectClaude(ctx, filepath.Join(homeDir, ".claude"), client)
 		})},
 		Collector{ID: "agy", Provider: "agy", Command: AGYUsageCommand, Capabilities: []string{"quota", "tokens", "metadata", "agy-meter"}, Cadence: cadence, Timeout: timeout, Collect: collect("agy", func(ctx context.Context) AgentUsage {
@@ -404,7 +404,7 @@ func newUsageRegistry(homeDir string, client *http.Client, live bool) (*Registry
 			}
 			return u, nil
 		}},
-		Collector{ID: "codex", Provider: "codex", Command: CodexWhamUsageURL, Capabilities: []string{"quota", "tokens", "metadata"}, Cadence: cadence, Timeout: timeout, Collect: collect("codex", func(ctx context.Context) AgentUsage {
+		Collector{ID: "codex", Provider: "codex", Command: CodexUsageURL(), Capabilities: []string{"quota", "tokens", "metadata"}, Cadence: cadence, Timeout: timeout, Collect: collect("codex", func(ctx context.Context) AgentUsage {
 			return CollectCodex(ctx, filepath.Join(homeDir, ".codex"), client)
 		})},
 	)

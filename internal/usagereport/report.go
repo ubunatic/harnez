@@ -22,8 +22,8 @@ type windowSel struct {
 }
 
 var (
-	weeklySel   = windowSel{usage.ClaudeWeeklyWindowName, 7 * 24 * time.Hour}
-	fiveHourSel = windowSel{usage.ClaudeFiveHourWindowName, 5 * time.Hour}
+	weeklySel   = windowSel{usage.ClaudeWeeklyWindowName(), usage.WeeklyWindowLength()}
+	fiveHourSel = windowSel{usage.ClaudeFiveHourWindowName(), usage.FiveHourWindowLength()}
 )
 
 // Call is one deduplicated Claude API call. CostMicros is filled by Build; nil

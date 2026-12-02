@@ -55,8 +55,6 @@ func decodeJWTPayload(token string) (map[string]any, error) {
 	return claims, nil
 }
 
-const CodexWhamUsageURL = "https://chatgpt.com/backend-api/wham/usage"
-
 // CodexRateWindow models one rate-limit window (primary or secondary) in the
 // wham/usage response. Codex reports a short session window (typically
 // 5-hour) as primary and a rolling weekly window as secondary, but the
@@ -214,7 +212,7 @@ func buildCodexQuotaWindow(pw *CodexRateWindow, now time.Time) QuotaWindow {
 	switch {
 	case pw.LimitWindowSeconds <= 0:
 		windowName = "Quota"
-		if left := codexTimeLeft(pw, now); left > 7*24*time.Hour {
+		if left := codexTimeLeft(pw, now); left > WeeklyWindowLength() {
 			windowName = "Monthly"
 		}
 	case pw.LimitWindowSeconds < 86400:
@@ -391,7 +389,7 @@ func CollectCodex(ctx context.Context, codexDir string, client *http.Client) Age
 			defer unlockLiveFetchCache(lockFile)
 		}
 
-		req, err := http.NewRequestWithContext(ctx, http.MethodGet, CodexWhamUsageURL, nil)
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, CodexUsageURL(), nil)
 		if err == nil {
 			req.Header.Set("Authorization", "Bearer "+accessToken)
 			if auth.Tokens.AccountID != "" {

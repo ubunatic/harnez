@@ -31,6 +31,8 @@ type usageSpec struct {
 	AgentQuotaMaxReadingAge  string             `yaml:"agent_quota_max_reading_age"`
 	TurnQuotaPairing         quotaPairSpec      `yaml:"turn_quota_pairing"`
 	TurnQuota                turnQuotaSpec      `yaml:"turn_quota"`
+	Providers                usageProvidersSpec `yaml:"providers"`
+	Windows                  usageWindowsSpec   `yaml:"windows"`
 	UsageReport              usageReportSpec    `yaml:"usage_report"`
 	CollectorTimeout         string             `yaml:"collector_timeout"`
 	PassiveDedupeInterval    string             `yaml:"passive_dedupe_interval"`
@@ -258,6 +260,115 @@ func turnQuotaPairTolerance() (usagestore.PairTolerance, error) {
 	return usagestore.PairTolerance{Reset: reset, Snapshot: snapshot}, nil
 }
 
+type usageProvidersSpec struct {
+	ClaudeUsageURL      string `yaml:"claude_usage_url"`
+	ClaudeUsageTimeout  string `yaml:"claude_usage_timeout"`
+	CodexUsageURL       string `yaml:"codex_usage_url"`
+	AGYUsageTimeout     string `yaml:"agy_usage_timeout"`
+	AGYTurnQuotaTimeout string `yaml:"agy_turn_quota_timeout"`
+}
+
+type usageWindowsSpec struct {
+	ClaudeWeeklyName   string `yaml:"claude_weekly_name"`
+	ClaudeFiveHourName string `yaml:"claude_five_hour_name"`
+	WeeklyLength       string `yaml:"weekly_length"`
+	FiveHourLength     string `yaml:"five_hour_length"`
+}
+
+// usageEndpoints is the parsed providers and windows block (issue 1317).
+type usageEndpoints struct {
+	ClaudeUsageURL, CodexUsageURL                            string
+	ClaudeWeeklyName, ClaudeFiveHourName                     string
+	ClaudeUsageTimeout, AGYUsageTimeout, AGYTurnQuotaTimeout time.Duration
+	WeeklyLength, FiveHourLength                             time.Duration
+}
+
+// endpoints parses and validates providers and windows. Nothing defaults them:
+// a missing or invalid value is an error, because the embedded spec is code.
+func (s usageSpec) endpoints() (usageEndpoints, error) {
+	var e usageEndpoints
+	for _, u := range []struct {
+		key, val string
+		dst      *string
+	}{
+		{"providers.claude_usage_url", s.Providers.ClaudeUsageURL, &e.ClaudeUsageURL},
+		{"providers.codex_usage_url", s.Providers.CodexUsageURL, &e.CodexUsageURL},
+	} {
+		if !strings.HasPrefix(u.val, "https://") {
+			return usageEndpoints{}, fmt.Errorf("%s: %s must be an https URL", usageSpecPath, u.key)
+		}
+		*u.dst = u.val
+	}
+	for _, n := range []struct {
+		key, val string
+		dst      *string
+	}{
+		{"windows.claude_weekly_name", s.Windows.ClaudeWeeklyName, &e.ClaudeWeeklyName},
+		{"windows.claude_five_hour_name", s.Windows.ClaudeFiveHourName, &e.ClaudeFiveHourName},
+	} {
+		if n.val == "" {
+			return usageEndpoints{}, fmt.Errorf("%s: %s must not be empty", usageSpecPath, n.key)
+		}
+		*n.dst = n.val
+	}
+	for _, d := range []struct {
+		key, raw string
+		dst      *time.Duration
+	}{
+		{"providers.claude_usage_timeout", s.Providers.ClaudeUsageTimeout, &e.ClaudeUsageTimeout},
+		{"providers.agy_usage_timeout", s.Providers.AGYUsageTimeout, &e.AGYUsageTimeout},
+		{"providers.agy_turn_quota_timeout", s.Providers.AGYTurnQuotaTimeout, &e.AGYTurnQuotaTimeout},
+		{"windows.weekly_length", s.Windows.WeeklyLength, &e.WeeklyLength},
+		{"windows.five_hour_length", s.Windows.FiveHourLength, &e.FiveHourLength},
+	} {
+		v, err := time.ParseDuration(d.raw)
+		if err != nil || v <= 0 {
+			return usageEndpoints{}, fmt.Errorf("%s: %s must be a positive duration", usageSpecPath, d.key)
+		}
+		*d.dst = v
+	}
+	if e.AGYTurnQuotaTimeout <= e.AGYUsageTimeout {
+		return usageEndpoints{}, fmt.Errorf("%s: providers.agy_turn_quota_timeout must exceed providers.agy_usage_timeout", usageSpecPath)
+	}
+	return e, nil
+}
+
+// mustUsageEndpoints returns the validated providers and windows block. Invalid
+// embedded values are a build defect, so this panics like the other accessors.
+func mustUsageEndpoints() usageEndpoints {
+	if _, _, _, _, _, err := usageDurations(); err != nil {
+		panic(err)
+	}
+	return usageSpecEndpoints
+}
+
+// ClaudeUsageURL is the Claude OAuth usage endpoint (providers.claude_usage_url).
+func ClaudeUsageURL() string { return mustUsageEndpoints().ClaudeUsageURL }
+
+// CodexUsageURL is the Codex usage endpoint (providers.codex_usage_url).
+func CodexUsageURL() string { return mustUsageEndpoints().CodexUsageURL }
+
+// ClaudeWeeklyWindowName is the quota-history window name of Claude's all-models
+// weekly window (windows.claude_weekly_name). Quota-history rows copy it.
+func ClaudeWeeklyWindowName() string { return mustUsageEndpoints().ClaudeWeeklyName }
+
+// ClaudeFiveHourWindowName is the quota-history window name of Claude's 5-hour
+// session window (windows.claude_five_hour_name, ticket 1308 M1).
+func ClaudeFiveHourWindowName() string { return mustUsageEndpoints().ClaudeFiveHourName }
+
+// WeeklyWindowLength is the length of the all-models weekly quota window.
+func WeeklyWindowLength() time.Duration { return mustUsageEndpoints().WeeklyLength }
+
+// FiveHourWindowLength is the length of Claude's 5-hour session window.
+func FiveHourWindowLength() time.Duration { return mustUsageEndpoints().FiveHourLength }
+
+// AGYTurnQuotaTimeout bounds one AGY turn-quota reading: one /usage probe plus margin.
+func AGYTurnQuotaTimeout() time.Duration { return mustUsageEndpoints().AGYTurnQuotaTimeout }
+
+func claudeUsageTimeout() time.Duration { return mustUsageEndpoints().ClaudeUsageTimeout }
+
+func agyUsageTimeout() time.Duration { return mustUsageEndpoints().AGYUsageTimeout }
+
 type usageKillLogSpec struct {
 	Path        string `yaml:"path"`
 	MaxBytes    int64  `yaml:"max_bytes"`
@@ -360,6 +471,7 @@ var (
 	usageSpecRemoteStaleness      time.Duration
 	usageSpecStrata               strataPolicy
 	usageSpecCachePolicy          cacheFreshnessPolicy
+	usageSpecEndpoints            usageEndpoints
 )
 
 type cacheFreshnessPolicy struct {
@@ -505,6 +617,7 @@ func usageDurations() (time.Duration, time.Duration, time.Duration, time.Duratio
 			usageSpecStrata.endpoints = spec.StrataEndpoints
 			usageSpecStrata.timeout, _ = time.ParseDuration(spec.StrataTimeout)
 			usageSpecStrata.ttl, _ = time.ParseDuration(spec.StrataCacheTTL)
+			usageSpecEndpoints, _ = spec.endpoints() // Validated by parseUsageSpec.
 		}
 	})
 	return usageSpecAge, usageSpecCadence, usageSpecTimeout, usageSpecDedupe, usageSpecStoreBusyTimeout, usageSpecErr
@@ -600,6 +713,9 @@ func parseUsageSpec(data []byte) (time.Duration, time.Duration, time.Duration, t
 	storeBusy, err := time.ParseDuration(spec.UsageStoreBusyTimeout)
 	if err != nil || storeBusy <= 0 || storeBusy > time.Second {
 		return 0, 0, 0, 0, 0, fmt.Errorf("%s: usage_store_busy_timeout must be between 1ns and 1s", usageSpecPath)
+	}
+	if _, err := spec.endpoints(); err != nil {
+		return 0, 0, 0, 0, 0, err
 	}
 	return age, cachePolicy.cadence, timeout, dedupe, storeBusy, nil
 }

@@ -120,8 +120,8 @@ func TestTurnQuotaTimeoutIsProviderSpecificAndJSONRemainsBackwardCompatible(t *t
 	if err != nil {
 		t.Fatal(err)
 	}
-	if agy <= agyUsageCmdTimeout {
-		t.Fatalf("AGY turn quota timeout %s does not cover its %s probe", agy, agyUsageCmdTimeout)
+	if agy <= agyUsageTimeout() {
+		t.Fatalf("AGY turn quota timeout %s does not cover its %s probe", agy, agyUsageTimeout())
 	}
 
 	var old TurnQuotaReading

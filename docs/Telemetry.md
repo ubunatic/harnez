@@ -270,7 +270,7 @@ file wins); missing or unreadable directories are skipped with a `note:` line
 `~`-contracted directory in the `SOURCE` column (`source` in `--json`). Each call is priced by its own model
 (`telemetry.ClaudeCallPricing`). The quota share comes only from Claude's weekly
 window in `quota-history.jsonl` (agent `claude`, no group, window
-`usage.ClaudeWeeklyWindowName`), grouped into windows by `reset_at` within
+`usage.ClaudeWeeklyWindowName()`), grouped into windows by `reset_at` within
 `turn_quota_pairing.reset_tolerance`. A rise is measured from the highest value
 seen in its window, so a dip and recovery is not counted twice. A Claude weekly
 row without `reset_at` is skipped and counted, never joined or split. Each

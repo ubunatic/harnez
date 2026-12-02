@@ -12,7 +12,7 @@ import (
 
 // fiveHourRow is one Claude 5-hour window row; its reset_at ends the window.
 func fiveHourRow(at time.Time, used int, resetAt *time.Time) usage.QuotaHistoryEntry {
-	return claudeWindow(at, usage.ClaudeFiveHourWindowName, used, resetAt)
+	return claudeWindow(at, usage.ClaudeFiveHourWindowName(), used, resetAt)
 }
 
 func samePP(got, want float64) bool { return math.Abs(got-want) < 1e-9 }

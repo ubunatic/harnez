@@ -33,8 +33,8 @@ func reportFixture(t *testing.T) {
 	}
 	reset := now.Add(6 * 24 * time.Hour)
 	entries := []usage.QuotaHistoryEntry{
-		{Timestamp: now.Add(-3 * time.Hour), Agent: "claude", Window: usage.ClaudeWeeklyWindowName, UsedPercent: 10, ResetAt: &reset},
-		{Timestamp: now.Add(-30 * time.Minute), Agent: "claude", Window: usage.ClaudeWeeklyWindowName, UsedPercent: 11, ResetAt: &reset},
+		{Timestamp: now.Add(-3 * time.Hour), Agent: "claude", Window: usage.ClaudeWeeklyWindowName(), UsedPercent: 10, ResetAt: &reset},
+		{Timestamp: now.Add(-30 * time.Minute), Agent: "claude", Window: usage.ClaudeWeeklyWindowName(), UsedPercent: 11, ResetAt: &reset},
 	}
 	if err := usage.AppendQuotaHistory(usage.HistoryDir(home), entries); err != nil {
 		t.Fatal(err)

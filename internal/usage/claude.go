@@ -14,15 +14,10 @@ import (
 	"time"
 )
 
-const (
-	claudeUsageCmdTimeout = 20 * time.Second
-	ClaudeOAuthUsageURL   = "https://api.anthropic.com/api/oauth/usage"
-)
-
 var runClaudeUsageCmdFn = runClaudeUsageCmd
 
 func runClaudeUsageCmd(ctx context.Context) ([]byte, error) {
-	ctx, cancel := context.WithTimeout(ctx, claudeUsageCmdTimeout)
+	ctx, cancel := context.WithTimeout(ctx, claudeUsageTimeout())
 	defer cancel()
 	return exec.CommandContext(ctx, "claude", "-p", "/usage").CombinedOutput()
 }
@@ -110,14 +105,6 @@ const claudeFableWindowName = "Fable"
 // ClaudeAgentID is the quota-history agent of Claude's windows.
 const ClaudeAgentID = "claude"
 
-// ClaudeWeeklyWindowName is the quota-history window name of Claude's
-// all-models weekly window (quota-history rows copy the window name).
-const ClaudeWeeklyWindowName = "Weekly (7-day)"
-
-// ClaudeFiveHourWindowName is the quota-history window name of Claude's 5-hour
-// session window (ticket 1308 M1).
-const ClaudeFiveHourWindowName = "Session (5-hour)"
-
 // applyClaudeFable stores the Fable window of a payload in usage.ExtraWindows.
 func applyClaudeFable(usage *AgentUsage, w *QuotaWindow) {
 	if w == nil {
@@ -135,7 +122,7 @@ type claudeQuotaFetch struct {
 }
 
 func fetchClaudeQuota(ctx context.Context, client *http.Client, oauth ClaudeCredentials) (claudeQuotaFetch, int, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, ClaudeOAuthUsageURL, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, ClaudeUsageURL(), nil)
 	if err != nil {
 		return claudeQuotaFetch{}, 0, fmt.Errorf("request build error: %v", err)
 	}
@@ -163,7 +150,7 @@ func fetchClaudeQuota(ctx context.Context, client *http.Client, oauth ClaudeCred
 	now := time.Now()
 	if oauthUsage.FiveHour != nil {
 		qw := QuotaWindow{
-			Name:             ClaudeFiveHourWindowName,
+			Name:             ClaudeFiveHourWindowName(),
 			UsedPercent:      oauthUsage.FiveHour.Utilization,
 			RemainingPercent: 100.0 - oauthUsage.FiveHour.Utilization,
 		}
@@ -182,7 +169,7 @@ func fetchClaudeQuota(ctx context.Context, client *http.Client, oauth ClaudeCred
 	}
 	if oauthUsage.SevenDay != nil {
 		qw := QuotaWindow{
-			Name:             ClaudeWeeklyWindowName,
+			Name:             ClaudeWeeklyWindowName(),
 			UsedPercent:      oauthUsage.SevenDay.Utilization,
 			RemainingPercent: 100.0 - oauthUsage.SevenDay.Utilization,
 		}
@@ -245,10 +232,10 @@ func parseClaudeUsageOutput(out []byte) claudeQuotaPayload {
 		} else if qualifier != "" && !strings.Contains(qualifier, "all models") {
 			continue // another per-model weekly limit must not replace the all-models window
 		} else if strings.EqualFold(match[1], "session") {
-			window.Name = ClaudeFiveHourWindowName
+			window.Name = ClaudeFiveHourWindowName()
 			payload.Session = window
 		} else {
-			window.Name = ClaudeWeeklyWindowName
+			window.Name = ClaudeWeeklyWindowName()
 			payload.Weekly = window
 		}
 	}

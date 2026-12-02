@@ -7,8 +7,59 @@ import (
 	"testing"
 	"time"
 
+	"gopkg.in/yaml.v3"
 	"ubunatic.com/harnez"
 )
+
+// The providers and windows accessors read spec/usage.yaml (issue 1317): each
+// one equals the embedded document's value, so the code cannot drift from it.
+// The 5-hour window name is also the display label, so it is pinned here.
+func TestProvidersAndWindowsComeFromSpec(t *testing.T) {
+	data, err := fs.ReadFile(harnez.DefaultFS, usageSpecPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var spec usageSpec
+	if err := yaml.Unmarshal(data, &spec); err != nil {
+		t.Fatal(err)
+	}
+	strs := []struct {
+		name, got, want string
+	}{
+		{"ClaudeUsageURL", ClaudeUsageURL(), spec.Providers.ClaudeUsageURL},
+		{"CodexUsageURL", CodexUsageURL(), spec.Providers.CodexUsageURL},
+		{"ClaudeWeeklyWindowName", ClaudeWeeklyWindowName(), spec.Windows.ClaudeWeeklyName},
+		{"ClaudeFiveHourWindowName", ClaudeFiveHourWindowName(), spec.Windows.ClaudeFiveHourName},
+	}
+	for _, s := range strs {
+		if s.got == "" || s.got != s.want {
+			t.Errorf("%s() = %q, spec value %q", s.name, s.got, s.want)
+		}
+	}
+	if got := ClaudeFiveHourWindowName(); got != "Session (5-hour)" {
+		t.Errorf("ClaudeFiveHourWindowName() = %q, want the display label %q", got, "Session (5-hour)")
+	}
+	durs := []struct {
+		name string
+		got  time.Duration
+		raw  string
+	}{
+		{"claudeUsageTimeout", claudeUsageTimeout(), spec.Providers.ClaudeUsageTimeout},
+		{"agyUsageTimeout", agyUsageTimeout(), spec.Providers.AGYUsageTimeout},
+		{"AGYTurnQuotaTimeout", AGYTurnQuotaTimeout(), spec.Providers.AGYTurnQuotaTimeout},
+		{"WeeklyWindowLength", WeeklyWindowLength(), spec.Windows.WeeklyLength},
+		{"FiveHourWindowLength", FiveHourWindowLength(), spec.Windows.FiveHourLength},
+	}
+	for _, d := range durs {
+		want, err := time.ParseDuration(d.raw)
+		if err != nil {
+			t.Fatalf("%s: spec value %q: %v", d.name, d.raw, err)
+		}
+		if d.got != want {
+			t.Errorf("%s() = %v, spec value %v", d.name, d.got, want)
+		}
+	}
+}
 
 // The report's quiet-rise threshold comes from the spec (ticket 1302 M4): it
 // loads, is non-negative, and the schema requires it, so a missing key is caught
@@ -108,7 +159,7 @@ func TestUsageSpecSchemaDeclaresAgeSetting(t *testing.T) {
 	if err := json.Unmarshal(data, &schema); err != nil {
 		t.Fatal(err)
 	}
-	if len(schema.Required) != 36 || schema.Properties["claude_config_dirs"] == nil || schema.Properties["usage_report"] == nil || schema.Properties["power_peak_save_interval"] == nil || schema.Properties["remote_load_live_threshold"] == nil || schema.Properties["remote_load_poll_interval_attached"] == nil || schema.Properties["remote_load_poll_interval_detached"] == nil || schema.Properties["remote_load_staleness"] == nil || schema.Properties["usage_kill_log"] == nil || schema.Properties["debug_labels"] == nil || schema.Properties["agent_quota_warn_percent"] == nil || schema.Properties["agent_quota_max_reading_age"] == nil || schema.Properties["agy_quota"] == nil || schema.Properties["cache_staleness_multiplier"] == nil || schema.Properties["display_staleness"] == nil || schema.Properties["nvidia_smi_timeout"] == nil || schema.Properties["nvidia_smi_cache_ttl"] == nil || schema.Properties["remote_command_timeout"] == nil || schema.Properties["ssh_connect_timeout"] == nil || schema.Properties["export_host_key"] == nil || schema.Properties["history_snapshot_interval"] == nil || schema.Properties["usage_store_busy_timeout"] == nil || schema.Properties["client_heartbeat_interval"] == nil || schema.Properties["client_timeout"] == nil || schema.Properties["catchup_fetch_threshold"] == nil || schema.Properties["watch_loading_label"] == nil || schema.Properties["agy_meter_max_age"] == nil || schema.Properties["collector_cadence"] == nil || schema.Properties["collector_timeout"] == nil || schema.Properties["passive_dedupe_interval"] == nil || schema.Properties["passive_update_path"] == nil || schema.Properties["view_modes"] == nil || schema.Properties["turn_quota"] == nil {
+	if len(schema.Required) != 38 || schema.Properties["providers"] == nil || schema.Properties["windows"] == nil || schema.Properties["claude_config_dirs"] == nil || schema.Properties["usage_report"] == nil || schema.Properties["power_peak_save_interval"] == nil || schema.Properties["remote_load_live_threshold"] == nil || schema.Properties["remote_load_poll_interval_attached"] == nil || schema.Properties["remote_load_poll_interval_detached"] == nil || schema.Properties["remote_load_staleness"] == nil || schema.Properties["usage_kill_log"] == nil || schema.Properties["debug_labels"] == nil || schema.Properties["agent_quota_warn_percent"] == nil || schema.Properties["agent_quota_max_reading_age"] == nil || schema.Properties["agy_quota"] == nil || schema.Properties["cache_staleness_multiplier"] == nil || schema.Properties["display_staleness"] == nil || schema.Properties["nvidia_smi_timeout"] == nil || schema.Properties["nvidia_smi_cache_ttl"] == nil || schema.Properties["remote_command_timeout"] == nil || schema.Properties["ssh_connect_timeout"] == nil || schema.Properties["export_host_key"] == nil || schema.Properties["history_snapshot_interval"] == nil || schema.Properties["usage_store_busy_timeout"] == nil || schema.Properties["client_heartbeat_interval"] == nil || schema.Properties["client_timeout"] == nil || schema.Properties["catchup_fetch_threshold"] == nil || schema.Properties["watch_loading_label"] == nil || schema.Properties["agy_meter_max_age"] == nil || schema.Properties["collector_cadence"] == nil || schema.Properties["collector_timeout"] == nil || schema.Properties["passive_dedupe_interval"] == nil || schema.Properties["passive_update_path"] == nil || schema.Properties["view_modes"] == nil || schema.Properties["turn_quota"] == nil {
 		t.Fatalf("usage schema does not define required agy_meter_max_age: %+v", schema)
 	}
 	if schema.Definitions["viewMode"].Properties["panels"].MinItems != 1 {
@@ -145,6 +196,17 @@ strata_endpoints:
 strata_timeout: 1s
 strata_cache_ttl: 2s
 watch_loading_label: Collecting usage
+providers:
+  claude_usage_url: https://api.anthropic.com/api/oauth/usage
+  claude_usage_timeout: 20s
+  codex_usage_url: https://chatgpt.com/backend-api/wham/usage
+  agy_usage_timeout: 15s
+  agy_turn_quota_timeout: 17s
+windows:
+  claude_weekly_name: Weekly (7-day)
+  claude_five_hour_name: Session (5-hour)
+  weekly_length: 168h
+  five_hour_length: 5h
 view_modes:
   default: normal
   modes:
@@ -171,6 +233,10 @@ view_modes:
 		{name: "empty export host key", data: strings.Replace(valid, "export_host_key: export-host-key", "export_host_key: ''", 1)},
 		{name: "zero history snapshot interval", data: strings.Replace(valid, "history_snapshot_interval: 15m", "history_snapshot_interval: 0s", 1)},
 		{name: "zero cadence", data: strings.Replace(valid, "collector_cadence: 5m", "collector_cadence: 0s", 1)},
+		{name: "http claude usage url", data: strings.Replace(valid, "https://api.anthropic.com/api/oauth/usage", "http://api.anthropic.com/api/oauth/usage", 1)},
+		{name: "empty claude weekly name", data: strings.Replace(valid, "claude_weekly_name: Weekly (7-day)", "claude_weekly_name: ''", 1)},
+		{name: "zero weekly length", data: strings.Replace(valid, "weekly_length: 168h", "weekly_length: 0s", 1)},
+		{name: "turn quota not above usage timeout", data: strings.Replace(valid, "agy_turn_quota_timeout: 17s", "agy_turn_quota_timeout: 15s", 1)},
 		{name: "zero remote command timeout", data: strings.Replace(valid, "remote_command_timeout: 10s", "remote_command_timeout: 0s", 1)},
 		{name: "invalid ssh connect timeout", data: strings.Replace(valid, "ssh_connect_timeout: 5s", "ssh_connect_timeout: invalid", 1)},
 		{name: "zero remote load attached poll", data: strings.Replace(valid, "remote_load_poll_interval_attached: 10s", "remote_load_poll_interval_attached: 0s", 1)},

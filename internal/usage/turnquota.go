@@ -26,14 +26,12 @@ type TurnQuotaReading struct {
 	Error                        string              `json:"error,omitempty"`
 }
 
-const AGYTurnQuotaTimeout = agyUsageCmdTimeout + 2*time.Second
-
 // TurnQuotaTimeoutForProvider returns the bounded budget for a turn-boundary
 // quota reading: turn_quota.timeout from spec/usage.yaml for the HTTP providers
 // (issue 1303 M2). AGY's local /usage command has its own longer process bound.
 func TurnQuotaTimeoutForProvider(provider string) (time.Duration, error) {
 	if provider == "agy" {
-		return AGYTurnQuotaTimeout, nil
+		return AGYTurnQuotaTimeout(), nil
 	}
 	timeout, _, err := turnQuotaSpecValues()
 	return timeout, err

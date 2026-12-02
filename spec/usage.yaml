@@ -42,6 +42,23 @@ turn_quota:
 # Usage report (ticket 1302 M1). A weekly quota rise in an interval with no local
 # API call is "not explained locally"; the report line shows only above this many
 # percentage points (quota history moves in 1% steps).
+# Provider endpoints and command bounds (issue 1317); they were Go constants.
+# agy_turn_quota_timeout must exceed agy_usage_timeout: it covers one /usage probe.
+providers:
+  claude_usage_url: https://api.anthropic.com/api/oauth/usage
+  claude_usage_timeout: 20s
+  codex_usage_url: https://chatgpt.com/backend-api/wham/usage
+  agy_usage_timeout: 15s
+  agy_turn_quota_timeout: 17s
+# Quota-history window names and lengths (issue 1317). The names are the stored
+# window labels; Session (5-hour) is also the display label. weekly_length is the
+# all-models weekly window; Codex reports any window longer than it as Monthly.
+windows:
+  claude_weekly_name: Weekly (7-day)
+  claude_five_hour_name: Session (5-hour)
+  weekly_length: 168h
+  five_hour_length: 5h
+
 usage_report:
   unexplained_tolerance_pct: 1
   min_session_quota_pct: 1

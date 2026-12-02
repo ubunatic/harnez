@@ -39,16 +39,13 @@ type agyQuotaPayload struct {
 	ModelGroups []ModelGroup `json:"model_groups,omitempty"`
 }
 
-// agyUsageCmdTimeout bounds how long CollectAGY waits for `agy -p "/usage"`
+// agyUsageTimeout bounds how long CollectAGY waits for `agy -p "/usage"`
 // to answer. `/usage` is a local slash command — canary-verified in issue
 // 104 to not itself consume model quota, even when the account's real
 // model quota is exhausted — so it should return quickly, but the exec
 // must never be allowed to block a harnez poll indefinitely if the agy CLI
 // hangs (e.g. on an unexpected prompt or a cold start).
-const (
-	agyUsageCmdTimeout = 15 * time.Second
-	AGYUsageCommand    = `agy -p "/usage"`
-)
+const AGYUsageCommand = `agy -p "/usage"`
 
 // runAGYUsageCmdFn is runAGYUsageCmd behind a package-level variable so
 // tests can stub the exec call without a real `agy` binary on PATH.
@@ -60,7 +57,7 @@ var runAGYUsageCmdFn = runAGYUsageCmd
 // so it does not depend on an AGY process already happening to be running
 // and listening on a port at the exact moment harnez polls.
 func runAGYUsageCmd(ctx context.Context) ([]byte, error) {
-	ctx, cancel := context.WithTimeout(ctx, agyUsageCmdTimeout)
+	ctx, cancel := context.WithTimeout(ctx, agyUsageTimeout())
 	defer cancel()
 	path, err := resolveExecutable("agy")
 	if err != nil {

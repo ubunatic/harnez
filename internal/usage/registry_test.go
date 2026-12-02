@@ -300,7 +300,7 @@ func TestUsageRegistryLogsFetchFailureWithDetails(t *testing.T) {
 	r4, err := NewRegistry(Collector{
 		ID:       "claude",
 		Provider: "claude",
-		Command:  ClaudeOAuthUsageURL,
+		Command:  ClaudeUsageURL(),
 		Cadence:  time.Minute,
 		Timeout:  time.Minute,
 		Collect: func(ctx context.Context) (AgentUsage, error) {
@@ -317,7 +317,7 @@ func TestUsageRegistryLogsFetchFailureWithDetails(t *testing.T) {
 		t.Fatalf("logged count = %d, want 1", len(logged))
 	}
 	if !strings.Contains(logged[0], "provider: claude") ||
-		!strings.Contains(logged[0], ClaudeOAuthUsageURL) ||
+		!strings.Contains(logged[0], ClaudeUsageURL()) ||
 		!strings.Contains(logged[0], "HTTP 429") {
 		t.Fatalf("logged[0] = %q, want provider, command, and HTTP 429 cause", logged[0])
 	}
