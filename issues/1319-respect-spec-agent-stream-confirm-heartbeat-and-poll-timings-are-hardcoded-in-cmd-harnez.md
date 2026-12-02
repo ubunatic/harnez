@@ -1,6 +1,6 @@
 # 1319 — Respect spec: agent stream confirm, heartbeat and poll timings are hardcoded in cmd/harnez
 
-**Status**: Open
+**Status**: Closed — Done in cb77c836: stream block in spec/agent.yaml (confirm_timeout_ms, heartbeat_schedule_ms, heartbeat_repeat_ms, async_deadline_ms, jules_create_poll_ms, wait_poll_ms), schema entries, validated subagent.StreamSettings loader; literals removed from cmd/harnez agent_stream, agent_async and agent_selftest (selftest fallback now reads selftest.background_duration_ms). internal/subagent and cmd/harnez tests pass.
 **Priority**: P2 (Medium)
 **Severity**: Minor
 **Category**: Refactor
