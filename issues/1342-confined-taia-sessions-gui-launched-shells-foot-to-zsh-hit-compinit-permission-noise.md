@@ -1,4 +1,4 @@
-# 1338 — Confined taia sessions: GUI-launched shells (foot to zsh) hit compinit permission noise
+# 1342 — Confined taia sessions: GUI-launched shells (foot to zsh) hit compinit permission noise
 
 **Status**: Open
 **Priority**: P2 (Medium)

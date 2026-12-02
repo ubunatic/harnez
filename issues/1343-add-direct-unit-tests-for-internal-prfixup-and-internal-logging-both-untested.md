@@ -1,4 +1,4 @@
-# 1341 — Add direct unit tests for internal/prfixup and internal/logging, both untested
+# 1343 — Add direct unit tests for internal/prfixup and internal/logging, both untested
 
 **Status**: Closed — tests added in 4fc5ccc7 (issue 1341): prfixup 0.0% -> 78.5%, logging 0.0% -> 100.0% statement coverage
 **Priority**: P3 (Low)
