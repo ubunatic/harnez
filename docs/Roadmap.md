@@ -121,7 +121,7 @@ timeouts) and 1319 (agent stream timings) first, as workers hit those daily; the
 | 1112 — auto mode refuses Bash calls the gear-shim rewrote | S/M | **Next** |
 | 1257 — native Read guard denies re-reading a changed file | S | **Next** |
 | 1289 — retire the runner contract after runner-mode removal | M refactor | **Next** |
-| 1296, 1191, 1265 | decide skill, website skill, harnez-land cleanup plan (1265 needs only its live check) | **Next** |
+| 1296, 1191, 1265 | decide skill, website skill, /land cleanup plan (1265 needs only its live check) | **Next** |
 | 1274 — `/rewind` command | L | **Later** |
 | 1229 — 993 shipped without the 2026-11-07 owner decisions | needs the owner | **Park** (owner) |
 

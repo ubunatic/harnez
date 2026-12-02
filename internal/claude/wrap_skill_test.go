@@ -10,7 +10,7 @@ func TestWrapSkillInstallToEveryConfiguredTarget(t *testing.T) {
 		names: []string{
 			"disable-model-invocation: true",
 			"`/evergreen`",
-			"`/harnez-land`",
+			"`/land`",
 			"git push origin HEAD:refs/for/main/<topic>",
 			"harnez pr wait <number> --contains <sha>",
 		},
