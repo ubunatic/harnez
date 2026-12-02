@@ -1,6 +1,6 @@
 # 1338 — Usage collector: agy auth backoff never arms on browser-login timeouts, and a background poll can open an interactive Google login
 
-**Status**: Open
+**Status**: Closed — done
 **Priority**: P2 (Medium)
 **Severity**: Moderate
 **Category**: Bug
