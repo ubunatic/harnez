@@ -17,8 +17,10 @@ history that is not available.
 - Identify the most recently completed or explicitly continued workflow, such
   as `/lean-sprint`, `/review`, or `/issue`.
 - Carry forward its relevant parameters, such as issue scope, selected models,
-  and requested verification. Do not carry forward a one-time instruction that
-  applied only to the previous item.
+  dispatch route, and requested verification. Do not carry forward a one-time
+  instruction that applied only to the previous item.
+- In `taia` (or a similar live-peer host), check `SessionInfo`/`ListAgents` to
+  see which peers are idle or busy before picking the next item or dispatch route.
 - If there is no clear previous workflow, ask which workflow to continue.
 
 ## Target Discovery
@@ -30,8 +32,8 @@ history that is not available.
   `harnez find -d . issues -a status:active`; use the prior sequence, roadmap
   ordering, or explicit user criteria to choose the next one.
 - Do not assume the numerically lowest open issue is the next item. Exclude the
-  item just completed and items that are closed, blocked, or unrelated to the
-  established sequence.
+  item just completed and items that are closed, blocked, already active on a
+  live peer, or unrelated to the established sequence.
 - If multiple candidates remain or the ordering is unclear, present the best
   candidate and workflow parameters and ask the user to choose before execution.
 
