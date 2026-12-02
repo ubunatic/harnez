@@ -1,6 +1,6 @@
 # 1317 — Respect spec: move usage endpoints, window names and durations into spec/usage.yaml
 
-**Status**: Open
+**Status**: Closed — Done in 61e2b011: providers and windows blocks in spec/usage.yaml, schema entries, validated loader, Go constants removed. TestProvidersAndWindowsComeFromSpec and internal/usage, internal/usagereport tests pass. Session (5-hour) display label unchanged.
 **Priority**: P2 (Medium)
 **Severity**: Minor
 **Category**: Refactor
