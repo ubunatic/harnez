@@ -221,7 +221,10 @@ func newAgentSelftestCmd() *cobra.Command {
 
 				dur := backgroundDuration
 				if dur <= 0 {
-					dur = 10 * time.Second
+					var err error
+					if dur, err = subagent.SelftestBackgroundDuration(); err != nil {
+						return err
+					}
 				}
 				selftestBackgroundWait(dur)
 

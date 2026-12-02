@@ -65,7 +65,7 @@ func foregroundDetachTimeout(cmd *cobra.Command) time.Duration {
 	if err != nil || outerTimeout <= 0 {
 		return 0
 	}
-	deadline := min(outerTimeout, 60*time.Second)
+	deadline := min(outerTimeout, mustStreamTimings().AsyncDeadline)
 	if deadline <= foregroundDetachGrace {
 		return 0
 	}
@@ -380,7 +380,7 @@ func launchDetachedWithPreflight(cmd *cobra.Command, req startRequest, storeDir,
 // worker's own failure once the worker has exited without one. A detached
 // start must not report success for a Jules session that was never created.
 func awaitJulesCreate(store *subagent.FileSessionStore, id string, exited <-chan error) (*subagent.Session, error) {
-	ticker := time.NewTicker(50 * time.Millisecond)
+	ticker := time.NewTicker(mustStreamTimings().JulesCreatePoll)
 	defer ticker.Stop()
 	for {
 		sess, err := store.Get(id)
@@ -525,7 +525,7 @@ func waitForAgent(ctx context.Context, store *subagent.FileSessionStore, identif
 		ctx, cancel = context.WithTimeout(ctx, timeout)
 		defer cancel()
 	}
-	ticker := time.NewTicker(100 * time.Millisecond)
+	ticker := time.NewTicker(mustStreamTimings().WaitPoll)
 	defer ticker.Stop()
 	for {
 		sess, err := store.Find(identifier)

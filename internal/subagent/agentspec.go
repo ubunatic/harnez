@@ -36,6 +36,7 @@ type agentSpec struct {
 	PlanVATRate               *float64                       `yaml:"plan_vat_rate"`
 	Stop                      StopSpec                       `yaml:"stop"`
 	Selftest                  SelftestSpec                   `yaml:"selftest"`
+	Stream                    StreamSpec                     `yaml:"stream"`
 	ExternalSessions          map[string]ExternalSessionSpec `yaml:"external_sessions"`
 	ReplyHistoryLimit         int                            `yaml:"reply_history_limit"`
 	CompactThreshold          int                            `yaml:"compact_threshold_tokens"`
@@ -143,6 +144,64 @@ type StopSpec struct {
 // SelftestSpec defines the agent background self-test duration in milliseconds.
 type SelftestSpec struct {
 	BackgroundDurationMS int `yaml:"background_duration_ms"`
+}
+
+// StreamSpec defines the agent turn stream watchdogs and async poll pacing in
+// milliseconds (issue 1319).
+type StreamSpec struct {
+	ConfirmTimeoutMS    int   `yaml:"confirm_timeout_ms"`
+	HeartbeatScheduleMS []int `yaml:"heartbeat_schedule_ms"`
+	HeartbeatRepeatMS   int   `yaml:"heartbeat_repeat_ms"`
+	AsyncDeadlineMS     int   `yaml:"async_deadline_ms"`
+	JulesCreatePollMS   int   `yaml:"jules_create_poll_ms"`
+	WaitPollMS          int   `yaml:"wait_poll_ms"`
+}
+
+func (s StreamSpec) validate() error {
+	if s.ConfirmTimeoutMS <= 0 || s.HeartbeatRepeatMS <= 0 || s.AsyncDeadlineMS <= 0 || s.JulesCreatePollMS <= 0 || s.WaitPollMS <= 0 {
+		return fmt.Errorf("agent spec: stream durations must be positive")
+	}
+	if len(s.HeartbeatScheduleMS) == 0 {
+		return fmt.Errorf("agent spec: stream.heartbeat_schedule_ms requires at least one entry")
+	}
+	prev := 0
+	for _, ms := range s.HeartbeatScheduleMS {
+		if ms <= prev {
+			return fmt.Errorf("agent spec: stream.heartbeat_schedule_ms must be positive and strictly ascending")
+		}
+		prev = ms
+	}
+	return nil
+}
+
+// StreamTimings are the spec/agent.yaml stream durations as time values.
+type StreamTimings struct {
+	ConfirmTimeout    time.Duration
+	HeartbeatSchedule []time.Duration
+	HeartbeatRepeat   time.Duration
+	AsyncDeadline     time.Duration
+	JulesCreatePoll   time.Duration
+	WaitPoll          time.Duration
+}
+
+// StreamSettings returns the embedded agent stream timings.
+func StreamSettings() (StreamTimings, error) {
+	spec, err := agentSpecOnce()
+	if err != nil {
+		return StreamTimings{}, err
+	}
+	ms := func(v int) time.Duration { return time.Duration(v) * time.Millisecond }
+	out := StreamTimings{
+		ConfirmTimeout:  ms(spec.Stream.ConfirmTimeoutMS),
+		HeartbeatRepeat: ms(spec.Stream.HeartbeatRepeatMS),
+		AsyncDeadline:   ms(spec.Stream.AsyncDeadlineMS),
+		JulesCreatePoll: ms(spec.Stream.JulesCreatePollMS),
+		WaitPoll:        ms(spec.Stream.WaitPollMS),
+	}
+	for _, v := range spec.Stream.HeartbeatScheduleMS {
+		out.HeartbeatSchedule = append(out.HeartbeatSchedule, ms(v))
+	}
+	return out, nil
 }
 
 // SelftestBackgroundDuration returns the embedded self-test background duration.
@@ -310,6 +369,9 @@ func parseAgentSpec(data []byte) (agentSpec, error) {
 		return agentSpec{}, err
 	}
 	if err := spec.Jules.validate(); err != nil {
+		return agentSpec{}, err
+	}
+	if err := spec.Stream.validate(); err != nil {
 		return agentSpec{}, err
 	}
 	return spec, nil

@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"gopkg.in/yaml.v3"
@@ -578,9 +579,10 @@ func TestResolveRoleDynamicStaticBeforeClassifierAndGracefulFallback(t *testing.
 }
 
 const testAutoCompactYAML = "auto_compact: {default_mode: manual, provider_modes: {}, watchdog_grace_ms: 20000, codex_on_demand_limit_tokens: 50000, codex_status_prompt: status}\n"
+const testStreamYAML = "stream: {confirm_timeout_ms: 10000, heartbeat_schedule_ms: [30000, 60000], heartbeat_repeat_ms: 300000, async_deadline_ms: 60000, jules_create_poll_ms: 50, wait_poll_ms: 100}\n"
 
 func TestParseAgentSpecRejectsBrokenRoles(t *testing.T) {
-	base := "default_model: codex:luna:low\nrole_classify_timeout_ms: 1500\nreply_history_limit: 20\ncompact_threshold_tokens: 200000\n" + testAutoCompactYAML + testExternalSessionSpecYAML
+	base := "default_model: codex:luna:low\nrole_classify_timeout_ms: 1500\nreply_history_limit: 20\ncompact_threshold_tokens: 200000\n" + testAutoCompactYAML + testStreamYAML + testExternalSessionSpecYAML
 	for name, doc := range map[string]string{
 		"default role undefined": base + "default_role: nobody\nroles:\n  a: {description: fine, spawns: [], rules: x}\n",
 		"spawns undefined role":  base + "default_role: a\nroles:\n  a: {description: fine, spawns: [b], rules: x}\n",
@@ -611,7 +613,7 @@ func TestParseAgentSpecRejectsBrokenRoles(t *testing.T) {
 
 func TestParseAgentSpecDoesNotMutateModelAliases(t *testing.T) {
 	before := KnownModels()
-	if _, err := parseAgentSpec([]byte("default_model: custom:x:low\nrole_classify_timeout_ms: 1500\nreply_history_limit: 20\ndefault_role: a\ncompact_threshold_tokens: 200000\n" + testAutoCompactYAML + testExternalSessionSpecYAML + "models:\n  custom:x: {provider: custom, name: x, tier: low}\nroles:\n  a: {description: fine, spawns: [], rules: fine}\n")); err != nil {
+	if _, err := parseAgentSpec([]byte("default_model: custom:x:low\nrole_classify_timeout_ms: 1500\nreply_history_limit: 20\ndefault_role: a\ncompact_threshold_tokens: 200000\n" + testAutoCompactYAML + testStreamYAML + testExternalSessionSpecYAML + "models:\n  custom:x: {provider: custom, name: x, tier: low}\nroles:\n  a: {description: fine, spawns: [], rules: fine}\n")); err != nil {
 		t.Fatal(err)
 	}
 	after := KnownModels()
@@ -672,6 +674,38 @@ func TestModelCost(t *testing.T) {
 			if got != want || ok != (want > 0) {
 				t.Errorf("ModelCost(%q) = (%d, %v), want (%d, %v)", spec, got, ok, want, want > 0)
 			}
+		}
+	}
+}
+
+func TestStreamSettingsComeFromSpec(t *testing.T) {
+	tm, err := StreamSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tm.ConfirmTimeout != 10*time.Second || tm.HeartbeatRepeat != 5*time.Minute || tm.AsyncDeadline != time.Minute || tm.JulesCreatePoll != 50*time.Millisecond || tm.WaitPoll != 100*time.Millisecond {
+		t.Fatalf("stream timings = %+v", tm)
+	}
+	if len(tm.HeartbeatSchedule) != 6 || tm.HeartbeatSchedule[0] != 30*time.Second || tm.HeartbeatSchedule[5] != 10*time.Minute {
+		t.Fatalf("heartbeat schedule = %v", tm.HeartbeatSchedule)
+	}
+}
+
+func TestParseAgentSpecRejectsBrokenStream(t *testing.T) {
+	base := "default_model: codex:luna:low\nrole_classify_timeout_ms: 1500\nreply_history_limit: 20\ncompact_threshold_tokens: 200000\n" + testAutoCompactYAML + testExternalSessionSpecYAML + "default_role: a\nroles:\n  a: {description: fine, spawns: [], rules: fine}\n"
+	for name, stream := range map[string]string{
+		"missing stream":        "",
+		"zero confirm":          "stream: {confirm_timeout_ms: 0, heartbeat_schedule_ms: [30000], heartbeat_repeat_ms: 300000, async_deadline_ms: 60000, jules_create_poll_ms: 50, wait_poll_ms: 100}\n",
+		"empty schedule":        "stream: {confirm_timeout_ms: 1, heartbeat_schedule_ms: [], heartbeat_repeat_ms: 1, async_deadline_ms: 1, jules_create_poll_ms: 1, wait_poll_ms: 1}\n",
+		"descending schedule":   "stream: {confirm_timeout_ms: 1, heartbeat_schedule_ms: [60000, 30000], heartbeat_repeat_ms: 1, async_deadline_ms: 1, jules_create_poll_ms: 1, wait_poll_ms: 1}\n",
+		"non-positive schedule": "stream: {confirm_timeout_ms: 1, heartbeat_schedule_ms: [0], heartbeat_repeat_ms: 1, async_deadline_ms: 1, jules_create_poll_ms: 1, wait_poll_ms: 1}\n",
+	} {
+		doc := base
+		if stream != "" {
+			doc = strings.Replace(base, testAutoCompactYAML, testAutoCompactYAML+stream, 1)
+		}
+		if _, err := parseAgentSpec([]byte(doc)); err == nil {
+			t.Fatalf("%s: want error", name)
 		}
 	}
 }

@@ -61,7 +61,7 @@
       "additionalProperties": false
     }
   },
-  "required": ["default_model", "role_classify_timeout_ms", "reply_history_limit", "compact_threshold_tokens", "claude_compact_window_offset_tokens", "claude_compact_window_max_tokens", "auto_compact", "context_modes", "default_role", "models", "roles", "stop", "external_sessions", "model_traits", "jules"],
+  "required": ["default_model", "role_classify_timeout_ms", "reply_history_limit", "compact_threshold_tokens", "claude_compact_window_offset_tokens", "claude_compact_window_max_tokens", "auto_compact", "context_modes", "default_role", "models", "roles", "stop", "stream", "external_sessions", "model_traits", "jules"],
   "properties": {
     "role_classify_timeout_ms": { "type": "integer", "minimum": 1 },
     "reply_history_limit": { "type": "integer", "minimum": 1 },
@@ -229,6 +229,19 @@
       "required": ["background_duration_ms"],
       "properties": {
         "background_duration_ms": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "stream": {
+      "type": "object",
+      "required": ["confirm_timeout_ms", "heartbeat_schedule_ms", "heartbeat_repeat_ms", "async_deadline_ms", "jules_create_poll_ms", "wait_poll_ms"],
+      "properties": {
+        "confirm_timeout_ms": { "type": "integer", "minimum": 1 },
+        "heartbeat_schedule_ms": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 1 } },
+        "heartbeat_repeat_ms": { "type": "integer", "minimum": 1 },
+        "async_deadline_ms": { "type": "integer", "minimum": 1 },
+        "jules_create_poll_ms": { "type": "integer", "minimum": 1 },
+        "wait_poll_ms": { "type": "integer", "minimum": 1 }
       },
       "additionalProperties": false
     },

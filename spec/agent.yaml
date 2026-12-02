@@ -100,6 +100,15 @@ stop:
   poll_ms: 25
 selftest:
   background_duration_ms: 30000
+# Agent turn stream watchdogs and async poll pacing (issue 1319). The selftest
+# wait is selftest.background_duration_ms above.
+stream:
+  confirm_timeout_ms: 10000
+  heartbeat_schedule_ms: [30000, 60000, 120000, 240000, 360000, 600000]
+  heartbeat_repeat_ms: 300000
+  async_deadline_ms: 60000
+  jules_create_poll_ms: 50
+  wait_poll_ms: 100
 
 # Provider CLI stderr lines (line prefixes) that mean the session to resume is
 # gone; harnez tui and agent resume then start a fresh session with a note.

@@ -82,10 +82,10 @@ func (d *streamDriver) ResumeStream(_ context.Context, _, _ string, _ subagent.M
 
 func TestAgentStartStreamsLabeledBlocks(t *testing.T) {
 	skipShort(t, "waits for a heartbeat in the real stream watchdog")
-	old, oldSched, oldRepeat := agentDriver, heartbeatSchedule, heartbeatRepeat
+	old := agentDriver
 	agentDriver = func(subagent.Model, string) subagent.Driver { return &streamDriver{} }
-	heartbeatSchedule, heartbeatRepeat = []time.Duration{20 * time.Millisecond}, 20*time.Millisecond
-	defer func() { agentDriver, heartbeatSchedule, heartbeatRepeat = old, oldSched, oldRepeat }()
+	overrideStreamTimings(t, fastHeartbeats)
+	defer func() { agentDriver = old }()
 	var out bytes.Buffer
 	cmd := newAgentCmd()
 	cmd.SetOut(&out)
@@ -132,10 +132,40 @@ func TestAgentResumeStreamsCompactionAckLabel(t *testing.T) {
 	}
 }
 
+// overrideStreamTimings replaces the loaded spec/agent.yaml stream timings for
+// one test; change edits the loaded values and the loader is restored on cleanup.
+func overrideStreamTimings(t *testing.T, change func(*subagent.StreamTimings)) {
+	t.Helper()
+	old := loadStreamTimings
+	loadStreamTimings = func() (subagent.StreamTimings, error) {
+		tm, err := subagent.StreamSettings()
+		if err != nil {
+			return tm, err
+		}
+		change(&tm)
+		return tm, nil
+	}
+	t.Cleanup(func() { loadStreamTimings = old })
+}
+
+// shortConfirm shortens the confirmation watchdog for a test.
+func shortConfirm(tm *subagent.StreamTimings) {
+	tm.ConfirmTimeout = 30 * time.Millisecond
+}
+
+// fastHeartbeats shortens the heartbeat schedule for a test.
+func fastHeartbeats(tm *subagent.StreamTimings) {
+	tm.HeartbeatSchedule, tm.HeartbeatRepeat = []time.Duration{20 * time.Millisecond}, 20*time.Millisecond
+}
+
 func TestHeartbeatSchedule(t *testing.T) {
 	want := []time.Duration{30 * time.Second, time.Minute, 2 * time.Minute, 4 * time.Minute, 6 * time.Minute, 10 * time.Minute, 15 * time.Minute, 20 * time.Minute}
+	tm, err := subagent.StreamSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
 	for i, w := range want {
-		if got := heartbeatAt(i); got != w {
+		if got := heartbeatAt(tm, i); got != w {
 			t.Fatalf("heartbeatAt(%d) = %s, want %s", i, got, w)
 		}
 	}
@@ -143,10 +173,10 @@ func TestHeartbeatSchedule(t *testing.T) {
 
 func TestAgentStartStatsModeShowsOnlyHeartbeatsAndReply(t *testing.T) {
 	skipShort(t, "waits for a heartbeat in the real stream watchdog")
-	old, oldSched, oldRepeat := agentDriver, heartbeatSchedule, heartbeatRepeat
+	old := agentDriver
 	agentDriver = func(subagent.Model, string) subagent.Driver { return &streamDriver{} }
-	heartbeatSchedule, heartbeatRepeat = []time.Duration{20 * time.Millisecond}, 20*time.Millisecond
-	defer func() { agentDriver, heartbeatSchedule, heartbeatRepeat = old, oldSched, oldRepeat }()
+	overrideStreamTimings(t, fastHeartbeats)
+	defer func() { agentDriver = old }()
 	var out bytes.Buffer
 	cmd := newAgentCmd()
 	cmd.SetOut(&out)

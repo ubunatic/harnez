@@ -20,20 +20,23 @@ const (
 	streamStats = agent.StreamStats
 )
 
-// confirmTimeout is how long an agent may stay silent before harnez warns that
-// the early confirmation is missing.
-var confirmTimeout = 10 * time.Second
+// loadStreamTimings reads the agent stream timings from spec/agent.yaml; tests
+// replace it to shorten the watchdogs.
+var loadStreamTimings = subagent.StreamSettings
+
+// mustStreamTimings returns the embedded stream timings. The embedded spec is
+// validated by the subagent tests, so a load error is a build defect.
+func mustStreamTimings() subagent.StreamTimings {
+	timings, err := loadStreamTimings()
+	if err != nil {
+		panic(err)
+	}
+	return timings
+}
 
 // confirmTimer is replaceable in tests so warning order can be asserted with
 // an event instead of delaying a fake provider reply.
 var confirmTimer = func(d time.Duration) <-chan time.Time { return time.After(d) }
-
-// heartbeatSchedule lists the elapsed times of the first heartbeats; after the
-// last one a heartbeat follows every heartbeatRepeat.
-var (
-	heartbeatSchedule = []time.Duration{30 * time.Second, time.Minute, 2 * time.Minute, 4 * time.Minute, 6 * time.Minute, 10 * time.Minute}
-	heartbeatRepeat   = 5 * time.Minute
-)
 
 // withProtocol prepends the dispatch protocol, optional provider-family
 // preamble (start only), the rules of the session's role (spec/agent.yaml) and,
@@ -46,11 +49,10 @@ func withResumeNote(prompt string, idle time.Duration) string {
 	return agent.WithResumeNote(prompt, idle)
 }
 
-// heartbeatSchedule lists the elapsed times of the first heartbeats; after the
-// last one a heartbeat follows every heartbeatRepeat.
-// heartbeatAt returns the elapsed time of heartbeat i (0-based).
-func heartbeatAt(i int) time.Duration {
-	return agent.HeartbeatAt(i, heartbeatSchedule, heartbeatRepeat)
+// heartbeatAt returns the elapsed time of heartbeat i (0-based): the stream
+// timings schedule, then a heartbeat every HeartbeatRepeat.
+func heartbeatAt(tm subagent.StreamTimings, i int) time.Duration {
+	return agent.HeartbeatAt(i, tm.HeartbeatSchedule, tm.HeartbeatRepeat)
 }
 
 func checkStreamMode(mode string) error {
@@ -63,6 +65,7 @@ func checkStreamMode(mode string) error {
 type turnStream struct {
 	w         io.Writer
 	began     time.Time
+	timings   subagent.StreamTimings
 	mode      string
 	compacted bool   // the first message acknowledges a queued /compact
 	stopCmd   string // shown when the agent violates the confirmation rule
@@ -92,7 +95,7 @@ type turnDoneMeta struct {
 }
 
 func newTurnStream(cmd *cobra.Command, mode string, compacted bool) *turnStream {
-	return &turnStream{w: cmd.OutOrStdout(), began: time.Now(), mode: mode, compacted: compacted, stop: make(chan struct{})}
+	return &turnStream{w: cmd.OutOrStdout(), began: time.Now(), timings: mustStreamTimings(), mode: mode, compacted: compacted, stop: make(chan struct{})}
 }
 
 // humanCount renders 1230742 as 1.2M and 32700 as 32.7k.
@@ -175,13 +178,13 @@ func (t *turnStream) watchConfirmation() {
 		select {
 		case <-t.stop:
 			return
-		case <-confirmTimer(confirmTimeout):
+		case <-confirmTimer(t.timings.ConfirmTimeout):
 		}
 		t.mu.Lock()
 		defer t.mu.Unlock()
 		if !t.confirmed && !t.warned && !t.violated {
 			t.warned = true
-			fmt.Fprintf(t.w, "[warning: no confirmation after %s; caller may stop the agent: %s]\n", shortDur(confirmTimeout), t.stopCmd)
+			fmt.Fprintf(t.w, "[warning: no confirmation after %s; caller may stop the agent: %s]\n", shortDur(t.timings.ConfirmTimeout), t.stopCmd)
 		}
 	}()
 }
@@ -197,10 +200,10 @@ func (t *turnStream) watch() {
 			select {
 			case <-t.stop:
 				return
-			case <-time.After(time.Until(t.began.Add(heartbeatAt(i)))):
+			case <-time.After(time.Until(t.began.Add(heartbeatAt(t.timings, i)))):
 			}
 			t.mu.Lock()
-			fmt.Fprintf(t.w, "[heartbeat: %s, ~%s tokens, %d messages, %d commands, next: %s, last: %s]\n", shortDur(time.Since(t.began)), humanCount(t.bytes/4), t.messages, t.commands, shortDur(heartbeatAt(i+1)), t.last)
+			fmt.Fprintf(t.w, "[heartbeat: %s, ~%s tokens, %d messages, %d commands, next: %s, last: %s]\n", shortDur(time.Since(t.began)), humanCount(t.bytes/4), t.messages, t.commands, shortDur(heartbeatAt(t.timings, i+1)), t.last)
 			t.mu.Unlock()
 		}
 	}()

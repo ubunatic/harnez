@@ -106,10 +106,10 @@ func (d *scriptDriver) ResumeStream(_ context.Context, id, p string, _ subagent.
 
 func runScripted(t *testing.T, d *scriptDriver, args ...string) string {
 	t.Helper()
-	old, oldTimeout := agentDriver, confirmTimeout
+	old := agentDriver
 	agentDriver = func(subagent.Model, string) subagent.Driver { return d }
-	confirmTimeout = 30 * time.Millisecond
-	defer func() { agentDriver, confirmTimeout = old, oldTimeout }()
+	overrideStreamTimings(t, shortConfirm)
+	defer func() { agentDriver = old }()
 	var out bytes.Buffer
 	cmd := newAgentCmd()
 	cmd.SetOut(&out)
@@ -155,11 +155,11 @@ func TestSilentAgentGetsWarning(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	oldDriver, oldTimeout, oldTimer := agentDriver, confirmTimeout, confirmTimer
+	oldDriver, oldTimer := agentDriver, confirmTimer
 	started, release, timer := make(chan struct{}, 1), make(chan struct{}), make(chan time.Time, 1)
 	d := &warningGateDriver{started: started, release: release}
 	agentDriver = func(subagent.Model, string) subagent.Driver { return d }
-	confirmTimeout = 30 * time.Millisecond
+	overrideStreamTimings(t, shortConfirm)
 	confirmTimer = func(time.Duration) <-chan time.Time { return timer }
 	out := &warningEventWriter{warned: make(chan struct{})}
 	cmd := &cobra.Command{}
@@ -186,7 +186,7 @@ func TestSilentAgentGetsWarning(t *testing.T) {
 				t.Error("silent warning test command did not join")
 			}
 		}
-		agentDriver, confirmTimeout, confirmTimer = oldDriver, oldTimeout, oldTimer
+		agentDriver, confirmTimer = oldDriver, oldTimer
 	})
 	go func() {
 		done <- runStart(t.Context(), cmd, deps, startRequest{Name: "w", Role: "advisor", Prompt: "task", ModelSpec: "codex:luna", Dir: ".", StreamMode: streamFull})
