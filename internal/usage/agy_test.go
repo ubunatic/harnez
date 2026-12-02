@@ -434,11 +434,17 @@ func TestCollectAGYFailedFetchPreservesStoreSnapshot(t *testing.T) {
 	}
 }
 
-func TestCollectAGYRecordsProbeDurationAndDoesNotBackoffOnTimeout(t *testing.T) {
+func TestCollectAGYRecordsProbeDurationAndBacksOffOnTimeout(t *testing.T) {
 	isolateUsageTestStorage(t)
-	dir := t.TempDir()
+	home := t.TempDir()
+	dir := filepath.Join(home, ".gemini", "antigravity-cli")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	var calls int32
 	prevFn := runAGYUsageCmdFn
 	runAGYUsageCmdFn = func(context.Context) ([]byte, error) {
+		atomic.AddInt32(&calls, 1)
 		time.Sleep(25 * time.Millisecond)
 		return nil, context.DeadlineExceeded
 	}
@@ -448,8 +454,13 @@ func TestCollectAGYRecordsProbeDurationAndDoesNotBackoffOnTimeout(t *testing.T) 
 	if got.QuotaFetchDurationMS < 20 {
 		t.Fatalf("probe duration = %dms, want measured duration >= 20ms", got.QuotaFetchDurationMS)
 	}
-	if b := readAGYAuthBackoff(agyAuthBackoffPath(dir)); b != nil {
-		t.Fatalf("timeout created auth backoff: %+v", b)
+	b := readAGYAuthBackoff(agyAuthBackoffPath(home))
+	if b == nil || !time.Now().Before(b.Until) {
+		t.Fatalf("timeout should arm backoff marker, got %+v", b)
+	}
+	_ = CollectAGY(context.Background(), dir, http.DefaultClient)
+	if atomic.LoadInt32(&calls) != 1 {
+		t.Fatalf("expected second poll during backoff not to exec, got %d calls", calls)
 	}
 }
 
@@ -538,7 +549,11 @@ func TestCollectAGYDetectsAuthRequiredAndBacksOff(t *testing.T) {
 	calls, cleanup := agyStubUsageCmd(t, []byte("Please log in to continue using Antigravity.\n"), nil)
 	defer cleanup()
 
-	dir := t.TempDir()
+	home := t.TempDir()
+	dir := filepath.Join(home, ".gemini", "antigravity-cli")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
 	at := time.Now().Add(-time.Hour)
 	seedProviderSnapshot(t, "agy", at, AgentUsage{ModelGroups: []ModelGroup{{Name: "Gemini Models", Windows: []QuotaWindow{{Name: "Weekly Limit Remaining", UsedPercent: 30, RemainingPercent: 70}}}}})
 
@@ -560,7 +575,7 @@ func TestCollectAGYDetectsAuthRequiredAndBacksOff(t *testing.T) {
 	}
 
 	// A backoff marker should now be on disk.
-	backoff := readAGYAuthBackoff(agyAuthBackoffPath(dir))
+	backoff := readAGYAuthBackoff(agyAuthBackoffPath(home))
 	if backoff == nil || !time.Now().Before(backoff.Until) {
 		t.Fatalf("expected an active backoff marker to be written, got %+v", backoff)
 	}
@@ -632,12 +647,27 @@ func TestCollectAGYReportsBackoffWriteFailure(t *testing.T) {
 	}
 	t.Setenv("HOME", home)
 	dir := t.TempDir()
-	path := agyAuthBackoffPath(dir)
+	path := agyAuthBackoffPath(home)
+	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.Mkdir(path, 0700); err != nil {
 		t.Fatal(err)
 	}
 	got := collectAGYWithHome(context.Background(), dir, home, http.DefaultClient)
 	if atomic.LoadInt32(calls) != 1 || !strings.Contains(got.QuotaFetchError, "cannot persist backoff") || strings.Contains(got.QuotaFetchError, "backing off") {
 		t.Fatalf("backoff failure: %+v, calls %d", got, *calls)
+	}
+}
+
+func TestNonInteractiveAGYEnv(t *testing.T) {
+	got := nonInteractiveAGYEnv([]string{"PATH=/usr/bin", "DISPLAY=:0", "WAYLAND_DISPLAY=wayland-0", "BROWSER=firefox"})
+	for _, entry := range got {
+		if strings.HasPrefix(entry, "DISPLAY=") || strings.HasPrefix(entry, "WAYLAND_DISPLAY=") {
+			t.Fatalf("display variable leaked into nonInteractiveAGYEnv: %v", got)
+		}
+		if strings.HasPrefix(entry, "BROWSER=") && entry != "BROWSER=/bin/false" {
+			t.Fatalf("BROWSER not overridden: %v", got)
+		}
 	}
 }

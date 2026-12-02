@@ -47,6 +47,7 @@ func TestProvidersAndWindowsComeFromSpec(t *testing.T) {
 		{"claudeUsageTimeout", claudeUsageTimeout(), spec.Providers.ClaudeUsageTimeout},
 		{"agyUsageTimeout", agyUsageTimeout(), spec.Providers.AGYUsageTimeout},
 		{"AGYTurnQuotaTimeout", AGYTurnQuotaTimeout(), spec.Providers.AGYTurnQuotaTimeout},
+		{"agyAuthBackoffCooldown", agyAuthBackoffCooldown(), spec.Providers.AGYAuthBackoffCooldown},
 		{"WeeklyWindowLength", WeeklyWindowLength(), spec.Windows.WeeklyLength},
 		{"FiveHourWindowLength", FiveHourWindowLength(), spec.Windows.FiveHourLength},
 	}
@@ -205,6 +206,7 @@ providers:
   codex_usage_url: https://chatgpt.com/backend-api/wham/usage
   agy_usage_timeout: 15s
   agy_turn_quota_timeout: 17s
+  agy_auth_backoff_cooldown: 30m
   agy_live_fetch: true
 windows:
   claude_weekly_name: Weekly (7-day)

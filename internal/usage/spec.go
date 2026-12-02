@@ -261,12 +261,13 @@ func turnQuotaPairTolerance() (usagestore.PairTolerance, error) {
 }
 
 type usageProvidersSpec struct {
-	ClaudeUsageURL      string `yaml:"claude_usage_url"`
-	ClaudeUsageTimeout  string `yaml:"claude_usage_timeout"`
-	CodexUsageURL       string `yaml:"codex_usage_url"`
-	AGYUsageTimeout     string `yaml:"agy_usage_timeout"`
-	AGYTurnQuotaTimeout string `yaml:"agy_turn_quota_timeout"`
-	AGYLiveFetch        *bool  `yaml:"agy_live_fetch"`
+	ClaudeUsageURL         string `yaml:"claude_usage_url"`
+	ClaudeUsageTimeout     string `yaml:"claude_usage_timeout"`
+	CodexUsageURL          string `yaml:"codex_usage_url"`
+	AGYUsageTimeout        string `yaml:"agy_usage_timeout"`
+	AGYTurnQuotaTimeout    string `yaml:"agy_turn_quota_timeout"`
+	AGYAuthBackoffCooldown string `yaml:"agy_auth_backoff_cooldown"`
+	AGYLiveFetch           *bool  `yaml:"agy_live_fetch"`
 }
 
 type usageWindowsSpec struct {
@@ -278,11 +279,11 @@ type usageWindowsSpec struct {
 
 // usageEndpoints is the parsed providers and windows block (issue 1317).
 type usageEndpoints struct {
-	ClaudeUsageURL, CodexUsageURL                            string
-	ClaudeWeeklyName, ClaudeFiveHourName                     string
-	ClaudeUsageTimeout, AGYUsageTimeout, AGYTurnQuotaTimeout time.Duration
-	WeeklyLength, FiveHourLength                             time.Duration
-	AGYLiveFetch                                             bool
+	ClaudeUsageURL, CodexUsageURL                                                    string
+	ClaudeWeeklyName, ClaudeFiveHourName                                             string
+	ClaudeUsageTimeout, AGYUsageTimeout, AGYTurnQuotaTimeout, AGYAuthBackoffCooldown time.Duration
+	WeeklyLength, FiveHourLength                                                     time.Duration
+	AGYLiveFetch                                                                     bool
 }
 
 // endpoints parses and validates providers and windows. Nothing defaults them:
@@ -320,6 +321,7 @@ func (s usageSpec) endpoints() (usageEndpoints, error) {
 		{"providers.claude_usage_timeout", s.Providers.ClaudeUsageTimeout, &e.ClaudeUsageTimeout},
 		{"providers.agy_usage_timeout", s.Providers.AGYUsageTimeout, &e.AGYUsageTimeout},
 		{"providers.agy_turn_quota_timeout", s.Providers.AGYTurnQuotaTimeout, &e.AGYTurnQuotaTimeout},
+		{"providers.agy_auth_backoff_cooldown", s.Providers.AGYAuthBackoffCooldown, &e.AGYAuthBackoffCooldown},
 		{"windows.weekly_length", s.Windows.WeeklyLength, &e.WeeklyLength},
 		{"windows.five_hour_length", s.Windows.FiveHourLength, &e.FiveHourLength},
 	} {
@@ -374,6 +376,8 @@ func AGYTurnQuotaTimeout() time.Duration { return mustUsageEndpoints().AGYTurnQu
 func claudeUsageTimeout() time.Duration { return mustUsageEndpoints().ClaudeUsageTimeout }
 
 func agyUsageTimeout() time.Duration { return mustUsageEndpoints().AGYUsageTimeout }
+
+func agyAuthBackoffCooldown() time.Duration { return mustUsageEndpoints().AGYAuthBackoffCooldown }
 
 // AGYLiveFetchDefault reports whether providers.agy_live_fetch is enabled in
 // spec/usage.yaml.

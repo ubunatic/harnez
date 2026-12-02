@@ -64,7 +64,22 @@ func runAGYUsageCmd(ctx context.Context) ([]byte, error) {
 		return nil, err
 	}
 	cmd := exec.CommandContext(ctx, path, "-p", "/usage")
+	cmd.Env = nonInteractiveAGYEnv(os.Environ())
 	return cmd.Output()
+}
+
+// nonInteractiveAGYEnv strips display vars and sets BROWSER=/bin/false so a
+// background `agy -p "/usage"` poll cannot open an interactive browser OAuth
+// window when login has expired (issue 1338).
+func nonInteractiveAGYEnv(env []string) []string {
+	out := make([]string, 0, len(env)+1)
+	for _, entry := range env {
+		if strings.HasPrefix(entry, "DISPLAY=") || strings.HasPrefix(entry, "WAYLAND_DISPLAY=") || strings.HasPrefix(entry, "BROWSER=") {
+			continue
+		}
+		out = append(out, entry)
+	}
+	return append(out, "BROWSER=/bin/false")
 }
 
 // agyAuthRequiredPatterns are lowercase substrings that flag `agy -p
@@ -118,23 +133,10 @@ func isAGYAuthRequired(out []byte, err error) bool {
 	return false
 }
 
-// agyAuthBackoffCooldown is how long CollectAGY skips live-fetching AGY
-// (falling back to cache/history instead) after detecting an
-// auth/login-required response, before trying `agy -p "/usage"` live
-// again. Chosen as a low-cost mitigation (issue 112): once agy needs
-// interactive reauth, retrying on the normal ~5min collector /
-// ~30s-minimum --watch cadence just re-hits the same stuck prompt or
-// abuse-detection surface without making progress, so back off rather
-// than hammer it while the user is (or isn't yet) dealing with the
-// reauth dialog.
-const agyAuthBackoffCooldown = 30 * time.Minute
-
-// agyAuthBackoffFilename is the on-disk marker (sidecar to the shared
-// harnez-quota-cache.json) that records an active auth backoff, shared
-// across every harnez process (collector daemon, --watch, one-shot
-// `usage`) the same way liveFetchCache is — so one process detecting the
-// reauth state stops *all* of them from independently retrying against
-// the same stuck account.
+// agyAuthBackoffFilename is the on-disk marker in StateDir(homeDir) that
+// records an active backoff window, shared across every harnez process
+// (collector daemon, --watch, one-shot `usage`) and writable under the
+// collector unit's ProtectHome=read-only sandbox (issue 1338).
 const agyAuthBackoffFilename = "harnez-agy-auth-backoff.json"
 
 // agyAuthBackoff is the on-disk shape of an active auth backoff window.
@@ -143,9 +145,8 @@ type agyAuthBackoff struct {
 	DetectedAt time.Time `json:"detected_at"`
 }
 
-func agyAuthBackoffPath(geminiDir string) string {
-	dir := geminiDir
-	return filepath.Join(dir, agyAuthBackoffFilename)
+func agyAuthBackoffPath(homeDir string) string {
+	return filepath.Join(StateDir(homeDir), agyAuthBackoffFilename)
 }
 
 // readAGYAuthBackoff reads the backoff marker, returning nil if absent or
@@ -171,6 +172,9 @@ func writeAGYAuthBackoff(path string, b agyAuthBackoff) error {
 	}
 	data, err := json.Marshal(b)
 	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		return err
 	}
 	tmp := path + ".tmp"
@@ -428,7 +432,7 @@ func collectAGYWithHome(ctx context.Context, geminiDir, homeDir string, client *
 			cache = &liveFetchCache[agyQuotaPayload]{FetchedAt: cacheAt, Payload: agyQuotaPayload{ModelGroups: cachedUsage.ModelGroups}}
 		}
 
-		backoff := readAGYAuthBackoff(agyAuthBackoffPath(geminiDir))
+		backoff := readAGYAuthBackoff(agyAuthBackoffPath(homeDir))
 		if !quotaFetchForced(ctx) && cache != nil && time.Since(cache.FetchedAt) < MinWatchInterval && (backoff == nil || !time.Now().Before(backoff.Until)) {
 			usage.ModelGroups = cache.Payload.ModelGroups
 			usage.Sources = append(usage.Sources, "~/.gemini/antigravity-cli/harnez-quota-cache.json")
@@ -445,9 +449,10 @@ func collectAGYWithHome(ctx context.Context, geminiDir, homeDir string, client *
 				defer unlockLiveFetchCache(lockFile)
 			}
 
-			backoffPath := agyAuthBackoffPath(geminiDir)
+			backoffPath := agyAuthBackoffPath(homeDir)
 			var out []byte
 			var err error
+			var groups []ModelGroup
 			if !agyLiveFetchEnabled(homeDir) {
 				err = fmt.Errorf("agy live fetch disabled by config")
 			} else if backoff := readAGYAuthBackoff(backoffPath); backoff != nil && time.Now().Before(backoff.Until) {
@@ -463,19 +468,28 @@ func collectAGYWithHome(ctx context.Context, geminiDir, homeDir string, client *
 				probeStarted := time.Now()
 				out, err = runAGYUsageCmdFn(ctx)
 				usage.QuotaFetchDurationMS = time.Since(probeStarted).Milliseconds()
-				if isAGYAuthRequired(out, err) {
-					until := time.Now().Add(agyAuthBackoffCooldown)
-					if writeErr := writeAGYAuthBackoff(backoffPath, agyAuthBackoff{Until: until, DetectedAt: time.Now()}); writeErr != nil {
-						err = fmt.Errorf(`agy -p "/usage" requires reauthentication (login required); cannot persist backoff: %w`, writeErr)
-					} else {
-						err = fmt.Errorf(`agy -p "/usage" requires reauthentication (login required); backing off live polling until %s`, until.Format(time.RFC3339))
-					}
-					out = nil
+				if err == nil {
+					groups = parseAGYUsageOutput(out)
 				}
-			}
-			var groups []ModelGroup
-			if err == nil {
-				groups = parseAGYUsageOutput(out)
+				if err != nil || len(groups) == 0 {
+					until := time.Now().Add(agyAuthBackoffCooldown())
+					writeErr := writeAGYAuthBackoff(backoffPath, agyAuthBackoff{Until: until, DetectedAt: time.Now()})
+					if isAGYAuthRequired(out, err) {
+						if writeErr != nil {
+							err = fmt.Errorf(`agy -p "/usage" requires reauthentication (login required); cannot persist backoff: %w`, writeErr)
+						} else {
+							err = fmt.Errorf(`agy -p "/usage" requires reauthentication (login required); backing off live polling until %s`, until.Format(time.RFC3339))
+						}
+						out = nil
+						groups = nil
+					} else if writeErr != nil {
+						if err != nil {
+							err = fmt.Errorf("%w; cannot persist backoff: %v", err, writeErr)
+						} else {
+							err = fmt.Errorf("cannot persist backoff: %w", writeErr)
+						}
+					}
+				}
 			}
 			fetched := err == nil && len(groups) > 0
 
